@@ -1,5 +1,9 @@
 #!/usr/bin/env python
-"""Benchmarking script for inference time measurement."""
+"""Report parameters, FLOPs and latency at a stated resolution.
+
+    python scripts/benchmark.py --height 256 --width 256
+    python scripts/benchmark.py --height 400 --width 600 --checkpoint runs/lolv1_seed42/best.pth
+"""
 
 import argparse
 import os
@@ -8,108 +12,59 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import numpy as np
-import torch
-from tqdm import tqdm
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+from torch.utils.flop_counter import FlopCounterMode  # noqa: E402
 
-from freqgan import FrequencyGAN
-
-
-def measure_inference_time(model, device, input_size, warmup_runs=50, test_runs=200):
-    """Measure inference time statistics."""
-    model.generator.eval()
-    model.generator.to(device)
-
-    # Create dummy input
-    dummy_input = torch.randn(input_size).to(device)
-    dummy_input = torch.clamp(dummy_input, -1.0, 1.0)
-    dummy_input_01 = (dummy_input + 1.0) / 2.0
-
-    # Warmup
-    print(f"Warming up with {warmup_runs} runs...")
-    with torch.no_grad():
-        for _ in range(warmup_runs):
-            _ = model.generator(dummy_input_01)
-
-    if device == 'cuda':
-        torch.cuda.synchronize()
-
-    # Measure
-    print(f"Measuring inference time over {test_runs} runs...")
-    times = []
-
-    with torch.no_grad():
-        for _ in tqdm(range(test_runs), desc="Timing"):
-            if device == 'cuda':
-                torch.cuda.synchronize()
-            start = time.perf_counter()
-
-            _ = model.generator(dummy_input_01)
-
-            if device == 'cuda':
-                torch.cuda.synchronize()
-            end = time.perf_counter()
-
-            times.append((end - start) * 1000)
-
-    times = np.array(times)
-
-    return {
-        'input_size': f"{input_size[2]}x{input_size[3]}",
-        'batch_size': input_size[0],
-        'device': device,
-        'mean_ms': np.mean(times),
-        'std_ms': np.std(times),
-        'min_ms': np.min(times),
-        'max_ms': np.max(times),
-        'median_ms': np.median(times),
-        'fps': 1000.0 / np.mean(times),
-    }
-
-
-def benchmark_for_paper(model, device='cuda'):
-    """Generate paper-ready benchmark results."""
-    print("="*60)
-    print("FREQUENCYGAN INFERENCE BENCHMARK")
-    print("="*60)
-
-    results = measure_inference_time(
-        model,
-        device=device,
-        input_size=(1, 3, 256, 256),
-        warmup_runs=100,
-        test_runs=300
-    )
-
-    print("\n" + "="*60)
-    print("RESULTS (256x256 resolution)")
-    print("="*60)
-    print(f"Device: {device.upper()}")
-    print(f"Input Size: {results['input_size']}")
-    print(f"Inference Time: {results['mean_ms']:.2f} +/- {results['std_ms']:.2f} ms")
-    print(f"FPS: {results['fps']:.1f}")
-    print(f"Min/Max: {results['min_ms']:.2f} / {results['max_ms']:.2f} ms")
-    print("="*60)
-
-    return results
+from ddalfnet import DDALFNet  # noqa: E402
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Benchmark FrequencyGAN')
-    parser.add_argument('--checkpoint', type=str, required=True)
+    parser = argparse.ArgumentParser(description='Benchmark DDA-LFNet')
+    parser.add_argument('--checkpoint', default=None, help='optional; architecture is read from it')
+    parser.add_argument('--height', type=int, default=256)
+    parser.add_argument('--width', type=int, default=256)
+    parser.add_argument('--warmup', type=int, default=20)
+    parser.add_argument('--runs', type=int, default=100)
     parser.add_argument('--gpu', type=int, default=0)
     args = parser.parse_args()
 
     device = f'cuda:{args.gpu}' if torch.cuda.is_available() else 'cpu'
+    if args.checkpoint:
+        ckpt = torch.load(args.checkpoint, map_location='cpu', weights_only=False)
+        model = DDALFNet(**ckpt['config']['model'])
+        model.load_state_dict(ckpt['model'])
+    else:
+        model = DDALFNet()
+    model = model.to(device).eval()
+    x = torch.rand(1, 3, args.height, args.width, device=device)
 
-    # Load model
-    checkpoint = torch.load(args.checkpoint, map_location=device, weights_only=False)
-    model = FrequencyGAN(num_bands=3, lpips_net='alex')
-    model.generator.load_state_dict(checkpoint['generator_state_dict'])
-    model.to(device)
+    params = sum(p.numel() for p in model.parameters())
+    with torch.no_grad(), FlopCounterMode(display=False) as counter:
+        model(x)
+    # FlopCounterMode counts multiply and add separately; report MACs as GFLOPs
+    # to match the convention used by most LLIE papers.
+    gmacs = counter.get_total_flops() / 2 / 1e9
 
-    # Run benchmark
-    benchmark_for_paper(model, device=device)
+    def sync():
+        if device.startswith('cuda'):
+            torch.cuda.synchronize()
+
+    times = []
+    with torch.no_grad():
+        for i in range(args.warmup + args.runs):
+            sync()
+            start = time.perf_counter()
+            model(x)
+            sync()
+            if i >= args.warmup:
+                times.append((time.perf_counter() - start) * 1000)
+
+    name = torch.cuda.get_device_name(args.gpu) if device.startswith('cuda') else 'CPU'
+    print(f"Input {args.height}x{args.width} on {name}")
+    print(f"Parameters: {params / 1e6:.3f} M")
+    print(f"GFLOPs (MACs): {gmacs:.2f}")
+    print(f"Latency: {np.mean(times):.2f} ± {np.std(times):.2f} ms  (median {np.median(times):.2f} ms)")
 
 
 if __name__ == '__main__':

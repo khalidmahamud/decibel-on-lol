@@ -1,126 +1,67 @@
 #!/usr/bin/env python
-"""Training script for FrequencyGAN."""
+"""Train DDA-LFNet.
+
+    python scripts/train.py --config configs/lolv1.yaml --seed 42
+    python scripts/train.py --config configs/lolv1.yaml --seed 42 --resume runs/lolv1_seed42/latest.pth
+"""
 
 import argparse
 import os
 import sys
 
-import yaml
-
-# Add parent directory to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import torch
+import torch  # noqa: E402
 
-from freqgan import FrequencyGAN, Trainer
-from freqgan.data import create_dataloaders
-from freqgan.utils import set_seed
-
-
-def parse_args():
-    parser = argparse.ArgumentParser(description='Train FrequencyGAN')
-    parser.add_argument(
-        '--config', type=str, required=True,
-        help='Path to config file'
-    )
-    parser.add_argument(
-        '--resume', type=str, default=None,
-        help='Path to checkpoint to resume'
-    )
-    parser.add_argument(
-        '--seed', type=int, default=None,
-        help='Override seed from config'
-    )
-    parser.add_argument(
-        '--gpu', type=int, default=0,
-        help='GPU device ID'
-    )
-    return parser.parse_args()
-
-
-def load_config(config_path: str) -> dict:
-    """Load and merge config files."""
-    with open(config_path, 'r') as f:
-        config = yaml.safe_load(f)
-
-    # Handle base config inheritance
-    if '_base_' in config:
-        base_path = os.path.join(os.path.dirname(config_path), config['_base_'])
-        base_config = load_config(base_path)
-        # Merge configs (child overrides parent)
-        for key, value in config.items():
-            if key != '_base_':
-                if isinstance(value, dict) and key in base_config:
-                    base_config[key].update(value)
-                else:
-                    base_config[key] = value
-        config = base_config
-
-    return config
+from ddalfnet import DDALFNet  # noqa: E402
+from ddalfnet.data import create_dataloaders  # noqa: E402
+from ddalfnet.engine import Trainer  # noqa: E402
+from ddalfnet.utils import load_config, set_seed  # noqa: E402
 
 
 def main():
-    args = parse_args()
-    config = load_config(args.config)
+    parser = argparse.ArgumentParser(description='Train DDA-LFNet')
+    parser.add_argument('--config', required=True)
+    parser.add_argument('--seed', type=int, default=None, help='overrides the config seed')
+    parser.add_argument('--data_root', default=None, help='overrides data.root')
+    parser.add_argument('--output_dir', default=None, help='defaults to <output_dir>/<config>_seed<seed>')
+    parser.add_argument('--resume', default=None, help='path to latest.pth')
+    parser.add_argument('--epochs', type=int, default=None, help='overrides training.epochs')
+    parser.add_argument('--gpu', type=int, default=0)
+    args = parser.parse_args()
 
-    # Override seed if provided
-    seed = args.seed if args.seed is not None else config.get('seed', 42)
+    config = load_config(args.config)
+    if args.seed is not None:
+        config['seed'] = args.seed
+    if args.data_root:
+        config['data']['root'] = args.data_root
+    if args.epochs:
+        config['training']['epochs'] = args.epochs
+    seed = config['seed']
     set_seed(seed)
 
-    # Setup device
+    name = os.path.splitext(os.path.basename(args.config))[0]
+    output_dir = args.output_dir or os.path.join(config.get('output_dir', './runs'), f'{name}_seed{seed}')
     device = f'cuda:{args.gpu}' if torch.cuda.is_available() else 'cpu'
-    print(f"Using device: {device}")
+    print(f"Device {device} | seed {seed} | output {output_dir}")
 
-    # Create dataloaders
-    train_loader, test_loader = create_dataloaders(
-        data_root=config['data']['root'],
-        batch_size=config['training']['batch_size'],
-        img_size=config['data']['img_size'],
-        patch_size=config['data']['patch_size'],
-        patches_per_image=config['data']['patches_per_image'],
-        low_folder=config['data'].get('low_folder', 'input'),
-        high_folder=config['data'].get('high_folder', 'target'),
-        train_dir=config['data'].get('train_dir', 'Train'),
-        test_dir=config['data'].get('test_dir', 'Test'),
-        augment=config['data'].get('augment', True),
-        num_workers=config['data'].get('num_workers', 4)
+    d = config['data']
+    train_loader, val_loader, _ = create_dataloaders(
+        data_root=d['root'], train_dir=d['train_dir'], test_dir=d['test_dir'],
+        low_folder=d['low_folder'], high_folder=d['high_folder'],
+        batch_size=config['training']['batch_size'], patch_size=d['patch_size'],
+        patches_per_image=d['patches_per_image'], augment=d['augment'],
+        val_fraction=d['val_fraction'], split_seed=d['split_seed'],
+        num_workers=d['num_workers'], seed=seed,
     )
 
-    # Create model
-    model = FrequencyGAN(
-        lr_g=config['training']['lr_g'],
-        lr_d=config['training']['lr_d'],
-        num_bands=config['model']['num_bands'],
-        lpips_net=config['model'].get('lpips_net', 'alex')
-    )
+    model = DDALFNet(**config['model'])
+    print(f"Parameters: {sum(p.numel() for p in model.parameters()) / 1e6:.3f}M")
 
-    # Create trainer
-    checkpoint_dir = f"{config['paths']['checkpoint_dir']}_seed{seed}"
-    result_dir = f"{config['paths']['result_dir']}_seed{seed}"
-
-    trainer = Trainer(
-        model=model,
-        train_loader=train_loader,
-        test_loader=test_loader,
-        checkpoint_dir=checkpoint_dir,
-        result_dir=result_dir,
-        log_dir=config['paths'].get('log_dir', './logs'),
-        device=device,
-        log_interval=config['training'].get('log_interval', 100)
-    )
-
-    # Resume if specified
+    trainer = Trainer(model, train_loader, val_loader, config, output_dir, device)
     if args.resume:
-        trainer.load_checkpoint(args.resume)
-
-    # Train
-    trainer.train(
-        num_epochs=config['training']['epochs'],
-        validate_every=config['training'].get('validate_every', 10)
-    )
-
-    trainer.export_model()
-    print(f"Training complete! Model saved to: {checkpoint_dir}")
+        trainer.resume(args.resume)
+    trainer.train()
 
 
 if __name__ == '__main__':

@@ -1,0 +1,159 @@
+"""Training loop with validation-based checkpoint selection and exact resume."""
+
+import json
+import math
+import os
+import random
+import time
+from typing import Dict, Optional
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+from tqdm import tqdm
+
+from ..losses import EnhancementLoss
+
+
+def rng_state() -> dict:
+    state = {'python': random.getstate(), 'numpy': np.random.get_state(), 'torch': torch.get_rng_state()}
+    if torch.cuda.is_available():
+        state['cuda'] = torch.cuda.get_rng_state_all()
+    return state
+
+
+def set_rng_state(state: dict) -> None:
+    random.setstate(state['python'])
+    np.random.set_state(state['numpy'])
+    torch.set_rng_state(state['torch'])
+    if 'cuda' in state and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(state['cuda'])
+
+
+@torch.no_grad()
+def validate_psnr(model: torch.nn.Module, loader: DataLoader, device: str) -> float:
+    """Mean per-image PSNR at native resolution (used only for checkpoint selection)."""
+    model.eval()
+    scores = []
+    for batch in loader:
+        out = model(batch['low'].to(device))['output'].clamp(0, 1)
+        mse = torch.mean((out - batch['high'].to(device)) ** 2)
+        scores.append(float(10 * torch.log10(1.0 / mse)))
+    model.train()
+    return float(np.mean(scores))
+
+
+class Trainer:
+    def __init__(
+        self,
+        model: torch.nn.Module,
+        train_loader: DataLoader,
+        val_loader: Optional[DataLoader],
+        config: dict,
+        output_dir: str,
+        device: str = 'cuda',
+    ):
+        self.model = model.to(device)
+        self.train_loader = train_loader
+        self.val_loader = val_loader
+        self.config = config
+        self.output_dir = output_dir
+        self.device = device
+        os.makedirs(output_dir, exist_ok=True)
+
+        t = config['training']
+        self.epochs = t['epochs']
+        self.validate_every = t.get('validate_every', 5)
+        self.grad_clip = t.get('grad_clip', 1.0)
+
+        self.criterion = EnhancementLoss(model.split, **config.get('loss', {})).to(device)
+        self.optimizer = torch.optim.Adam(model.parameters(), lr=t['lr'], betas=(0.9, 0.999),
+                                          weight_decay=t.get('weight_decay', 0.0))
+        total_steps = self.epochs * len(train_loader)
+        warmup = min(t.get('warmup_steps', 1000), total_steps // 10)
+        min_ratio = t.get('min_lr', 1e-6) / t['lr']
+
+        def schedule(step: int) -> float:
+            if step < warmup:
+                return (step + 1) / warmup
+            progress = (step - warmup) / max(1, total_steps - warmup)
+            return min_ratio + (1 - min_ratio) * 0.5 * (1 + math.cos(math.pi * min(progress, 1.0)))
+
+        self.scheduler = torch.optim.lr_scheduler.LambdaLR(self.optimizer, schedule)
+
+        self.start_epoch = 0
+        self.best_psnr = -float('inf')
+        self.best_epoch = None
+        self.history = {'train': [], 'val': []}
+
+    # ------------------------------------------------------------------ checkpoints
+    def save(self, name: str, epoch: int) -> None:
+        torch.save({
+            'model': self.model.state_dict(),
+            'optimizer': self.optimizer.state_dict(),
+            'scheduler': self.scheduler.state_dict(),
+            'epoch': epoch,
+            'best_psnr': self.best_psnr,
+            'best_epoch': self.best_epoch,
+            'history': self.history,
+            'config': self.config,
+            'rng': rng_state(),
+        }, os.path.join(self.output_dir, name))
+
+    def resume(self, path: str) -> None:
+        ckpt = torch.load(path, map_location=self.device, weights_only=False)
+        self.model.load_state_dict(ckpt['model'])
+        self.optimizer.load_state_dict(ckpt['optimizer'])
+        self.scheduler.load_state_dict(ckpt['scheduler'])
+        self.start_epoch = ckpt['epoch'] + 1
+        self.best_psnr = ckpt['best_psnr']
+        self.best_epoch = ckpt['best_epoch']
+        self.history = ckpt['history']
+        set_rng_state(ckpt['rng'])
+        print(f"Resumed from {path}: next epoch {self.start_epoch + 1}/{self.epochs}")
+
+    # ------------------------------------------------------------------ training
+    def train_epoch(self, epoch: int) -> Dict[str, float]:
+        self.model.train()
+        sums, n = {}, 0
+        for batch in tqdm(self.train_loader, desc=f"Epoch {epoch + 1}/{self.epochs}", leave=False):
+            low, high = batch['low'].to(self.device), batch['high'].to(self.device)
+            terms = self.criterion(self.model(low), high)
+            self.optimizer.zero_grad(set_to_none=True)
+            terms['total'].backward()
+            if self.grad_clip:
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
+            self.optimizer.step()
+            self.scheduler.step()
+            for k, v in terms.items():
+                sums[k] = sums.get(k, 0.0) + v.item()
+            n += 1
+        return {k: v / n for k, v in sums.items()}
+
+    def train(self) -> None:
+        for epoch in range(self.start_epoch, self.epochs):
+            start = time.time()
+            losses = self.train_epoch(epoch)
+            losses.update(epoch=epoch + 1, lr=self.optimizer.param_groups[0]['lr'], seconds=time.time() - start)
+            self.history['train'].append(losses)
+            msg = f"epoch {epoch + 1}/{self.epochs} loss {losses['total']:.4f} ({losses['seconds']:.0f}s)"
+
+            last = epoch == self.epochs - 1
+            if self.val_loader is not None and ((epoch + 1) % self.validate_every == 0 or last):
+                val = validate_psnr(self.model, self.val_loader, self.device)
+                self.history['val'].append({'epoch': epoch + 1, 'psnr': val})
+                msg += f" | val PSNR {val:.3f}"
+                if val > self.best_psnr:
+                    self.best_psnr, self.best_epoch = val, epoch + 1
+                    self.save('best.pth', epoch)
+                    msg += " (best)"
+            print(msg, flush=True)
+
+            self.save('latest.pth', epoch)
+            with open(os.path.join(self.output_dir, 'history.json'), 'w') as f:
+                json.dump({'history': self.history, 'best_psnr': self.best_psnr,
+                           'best_epoch': self.best_epoch}, f, indent=1)
+
+        if self.val_loader is None:
+            self.save('best.pth', self.epochs - 1)  # no validation split: use the final model
+        print(f"Done. Best val PSNR {self.best_psnr:.3f} at epoch {self.best_epoch}")

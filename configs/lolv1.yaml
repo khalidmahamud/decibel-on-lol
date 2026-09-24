@@ -1,13 +1,9 @@
-# LOLv1 Dataset Configuration
+# LOLv1, official split: 485 training pairs (our485), 15 test pairs (eval15)
 _base_: default.yaml
 
 data:
-  root: './data/LOLv1'          # path to LOLv1 dataset root
-  low_folder: 'low'
-  high_folder: 'high'
-  train_dir: 'train'
-  test_dir: 'val'
-
-training:
-  epochs: 1500
-  batch_size: 32
+  root: ./data/LOLdataset
+  train_dir: our485
+  test_dir: eval15
+  low_folder: low
+  high_folder: high

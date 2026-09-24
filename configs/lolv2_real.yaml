@@ -1,0 +1,11 @@
+# LOLv2-Real, official split: 689 training pairs, 100 test pairs.
+# Note: 93 of the 100 test images also appear in LOLv1, so never train on LOLv1
+# and report LOLv2-Real as a held-out result.
+_base_: default.yaml
+
+data:
+  root: ./data/LOL-v2/Real_captured
+  train_dir: Train
+  test_dir: Test
+  low_folder: Low
+  high_folder: Normal

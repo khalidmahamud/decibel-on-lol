@@ -1,45 +1,34 @@
-# FreqGAN Default Configuration
+# DDA-LFNet default configuration. Dataset configs inherit from this file.
 
-# Model architecture
 model:
-  num_bands: 3
-  lpips_net: 'alex'
+  num_bands: 3        # Laplacian bands of Y: 2 detail bands + 1 base layer
+  num_bins: 64        # bins of the predicted target distribution
+  width: 32           # LocalNet base width (32 -> 64 -> 128 channels)
+  max_gain: 20.0      # upper bound on the base-layer brightening gain
 
-# Training parameters
 training:
-  epochs: 1500
-  batch_size: 32
-  lr_g: 1.0e-4
-  lr_d: 2.0e-4
-  validate_every: 10
-  log_interval: 100
+  epochs: 300
+  batch_size: 16
+  lr: 2.0e-4
+  min_lr: 1.0e-6
+  warmup_steps: 1000
+  weight_decay: 0.0
+  grad_clip: 1.0
+  validate_every: 5
 
-# Data configuration
-data:
-  img_size: 512
-  patch_size: 128
-  patches_per_image: 6
-  augment: true
-  num_workers: 4
-  low_folder: 'input'
-  high_folder: 'target'
-  train_dir: 'Train'
-  test_dir: 'Test'
-
-# Loss weights
 loss:
-  lambda_l1: 50.0
-  lambda_chroma: 80.0
-  lambda_histogram: 50.0
-  lambda_lpips: 8.0
-  lambda_adv: 2.0
-  lambda_saturation: 50.0
+  l1: 1.0
+  ssim: 0.2
+  lpips: 0.05
+  distribution: 1.0   # supervision of the predicted distribution (0 disables)
 
-# Paths
-paths:
-  checkpoint_dir: './checkpoints'
-  result_dir: './results'
-  log_dir: './logs'
+data:
+  patch_size: 256
+  patches_per_image: 4
+  augment: true
+  val_fraction: 0.05  # held out from the training folder for checkpoint selection
+  split_seed: 0       # same validation images for every training seed
+  num_workers: 4
 
-# Random seed
+output_dir: ./runs
 seed: 42

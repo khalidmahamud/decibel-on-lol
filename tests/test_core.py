@@ -1,0 +1,82 @@
+import os
+import sys
+
+import numpy as np
+import pytest
+import torch
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from ddalfnet import DDALFNet  # noqa: E402
+from ddalfnet.data import find_pairs, split_train_val  # noqa: E402
+from ddalfnet.losses import distribution_loss  # noqa: E402
+from ddalfnet.models import LaplacianSplit, histogram, rgb_to_ycbcr, specify, ycbcr_to_rgb  # noqa: E402
+from ddalfnet.models.tone import apply_cdf, apply_quantile, cdf_knots  # noqa: E402
+
+
+def test_ycbcr_round_trip():
+    x = torch.rand(2, 3, 17, 23)
+    assert torch.allclose(ycbcr_to_rgb(rgb_to_ycbcr(x)), x, atol=1e-5)
+
+
+def test_black_stays_black():
+    black = torch.zeros(1, 3, 4, 4)
+    assert ycbcr_to_rgb(rgb_to_ycbcr(black)).abs().max() < 1e-6
+
+
+def test_laplacian_bands_sum_to_input():
+    y = torch.rand(2, 1, 40, 57)
+    bands = LaplacianSplit(num_bands=3)(y)
+    assert len(bands) == 3
+    assert torch.allclose(sum(bands), y, atol=1e-6)
+
+
+def test_specification_towards_own_histogram_is_identity():
+    base = torch.rand(2, 1, 64, 64) * 0.3
+    out = specify(base, histogram(base, 64) + 1e-6)
+    assert torch.allclose(out, base, atol=1e-4)
+
+
+def test_tone_curve_is_monotone_and_differentiable():
+    base = torch.rand(2, 1, 32, 32) * 0.2
+    target = torch.softmax(torch.randn(2, 64), dim=1).requires_grad_()
+    v = torch.linspace(0, 1, 500).view(1, 1, 1, -1).repeat(2, 1, 1, 1)
+    curve = apply_quantile(apply_cdf(v, cdf_knots(histogram(base, 64) + 1e-6)), cdf_knots(target))
+    assert (curve.diff(dim=-1) >= -1e-6).all()
+    specify(base, target).mean().backward()
+    assert target.grad.abs().sum() > 0
+
+
+def test_distribution_loss_zero_for_matching_distribution():
+    base = torch.rand(1, 1, 32, 32)
+    assert distribution_loss(histogram(base, 64) + 1e-6, base) < 1e-4
+
+
+@pytest.mark.parametrize('size', [(5, 7), (67, 93), (128, 128)])
+def test_model_any_size(size):
+    model = DDALFNet().eval()
+    with torch.no_grad():
+        out = model(torch.rand(1, 3, *size))
+    assert out['output'].shape == (1, 3, *size)
+    assert out['output'].min() >= 0 and out['output'].max() <= 1
+    assert torch.allclose(out['target_dist'].sum(1), torch.ones(1))
+
+
+def test_find_pairs_rejects_unmatched(tmp_path):
+    for folder in ('low', 'high'):
+        (tmp_path / folder).mkdir()
+    img = Image.fromarray(np.zeros((8, 8, 3), np.uint8))
+    img.save(tmp_path / 'low' / 'a.png')
+    img.save(tmp_path / 'high' / 'a.png')
+    assert len(find_pairs(str(tmp_path), 'low', 'high')) == 1
+    img.save(tmp_path / 'low' / 'b.png')
+    with pytest.raises(ValueError):
+        find_pairs(str(tmp_path), 'low', 'high')
+
+
+def test_validation_split_is_fixed_and_disjoint():
+    pairs = [(f'l{i}', f'h{i}') for i in range(100)]
+    train, val = split_train_val(pairs, 0.05, seed=0)
+    assert len(val) == 5 and not set(train) & set(val)
+    assert split_train_val(pairs, 0.05, seed=0) == (train, val)

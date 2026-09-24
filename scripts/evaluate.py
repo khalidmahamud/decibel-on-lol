@@ -1,141 +1,100 @@
 #!/usr/bin/env python
-"""Evaluation script for FrequencyGAN."""
+"""Evaluate a checkpoint at native resolution, one image at a time.
+
+Paired (reports every metric with and without GT-mean):
+    python scripts/evaluate.py --checkpoint runs/lolv1_seed42/best.pth \
+        --low data/LOLdataset/eval15/low --high data/LOLdataset/eval15/high --name lolv1
+
+Unpaired (NIQE / BRISQUE, needs pyiqa):
+    python scripts/evaluate.py --checkpoint runs/lolv1_seed42/best.pth --low data/DICM --name dicm
+"""
 
 import argparse
+import csv
+import json
 import os
 import sys
 
-import yaml
-
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import torch
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+from PIL import Image  # noqa: E402
 
-from freqgan.engine import validate_model
-
-
-def load_config(config_path: str) -> dict:
-    """Load and merge config files."""
-    with open(config_path, 'r') as f:
-        config = yaml.safe_load(f)
-
-    if '_base_' in config:
-        base_path = os.path.join(os.path.dirname(config_path), config['_base_'])
-        base_config = load_config(base_path)
-        for key, value in config.items():
-            if key == '_base_':
-                continue
-            if isinstance(value, dict) and key in base_config:
-                base_config[key].update(value)
-            else:
-                base_config[key] = value
-        return base_config
-    return config
+from ddalfnet import DDALFNet  # noqa: E402
+from ddalfnet.data import PairedImageDataset, UnpairedImageDataset, find_pairs  # noqa: E402
+from ddalfnet.metrics import paired_metrics  # noqa: E402
 
 
-def parse_args():
-    parser = argparse.ArgumentParser(description='Evaluate FrequencyGAN')
-    parser.add_argument(
-        '--checkpoint', type=str, required=True,
-        help='Path to model checkpoint'
-    )
-    parser.add_argument(
-        '--config', type=str, default=None,
-        help='Path to config file (e.g. configs/lolv1.yaml). '
-             'If provided, data_root/dataset are read from the config.'
-    )
-    parser.add_argument(
-        '--dataset', type=str, default=None,
-        choices=['lolv1', 'lolv2', 'sice', 'dicm', 'lime', 'mef', 'npe', 'vv'],
-        help='Dataset to evaluate on (optional if --config is provided)'
-    )
-    parser.add_argument(
-        '--data_root', type=str, default=None,
-        help='Path to dataset root (optional if --config is provided)'
-    )
-    parser.add_argument(
-        '--output', type=str, default='./evaluation_results',
-        help='Output directory'
-    )
-    parser.add_argument('--batch_size', type=int, default=32)
-    parser.add_argument('--gpu', type=int, default=0)
-    parser.add_argument(
-        '--use_gt_mean', action='store_true',
-        help='Adjust generated image mean to match ground truth mean before computing metrics'
-    )
-    parser.add_argument(
-        '--resize_for_metrics', action='store_true',
-        help='Resize images to 512x512 for metric computation (default: keep original resolution)'
-    )
-    return parser.parse_args()
+def load_model(path: str, device: str) -> DDALFNet:
+    ckpt = torch.load(path, map_location=device, weights_only=False)
+    model = DDALFNet(**ckpt['config']['model'])
+    model.load_state_dict(ckpt['model'])
+    return model.to(device).eval()
+
+
+def save_image(tensor: torch.Tensor, path: str) -> None:
+    arr = (tensor.squeeze(0).clamp(0, 1).permute(1, 2, 0).cpu().numpy() * 255.0).round().astype(np.uint8)
+    Image.fromarray(arr).save(path)
 
 
 def main():
-    args = parse_args()
+    parser = argparse.ArgumentParser(description='Evaluate DDA-LFNet')
+    parser.add_argument('--checkpoint', required=True)
+    parser.add_argument('--low', required=True, help='folder of low-light images')
+    parser.add_argument('--high', default=None, help='folder of targets (omit for unpaired data)')
+    parser.add_argument('--name', required=True, help='dataset name used for output files')
+    parser.add_argument('--output', default='./results')
+    parser.add_argument('--no_save', action='store_true', help='do not write enhanced images')
+    parser.add_argument('--gpu', type=int, default=0)
+    args = parser.parse_args()
 
     device = f'cuda:{args.gpu}' if torch.cuda.is_available() else 'cpu'
+    model = load_model(args.checkpoint, device)
+    out_dir = os.path.join(args.output, args.name)
+    os.makedirs(out_dir, exist_ok=True)
 
-    # Dataset configurations (fallback when no config file)
-    dataset_configs = {
-        'lolv1': {'low_folder': 'low', 'high_folder': 'high', 'type': 'paired'},
-        'lolv2': {'low_folder': 'Low', 'high_folder': 'Normal', 'type': 'paired'},
-        'sice': {'low_folder': 'test', 'high_folder': 'target', 'type': 'paired'},
-        'dicm': {'type': 'unpaired'},
-        'lime': {'type': 'unpaired'},
-        'mef': {'type': 'unpaired'},
-        'npe': {'type': 'unpaired'},
-        'vv': {'type': 'unpaired'},
-    }
-
-    if args.config:
-        config = load_config(args.config)
-        data_cfg = config.get('data', {})
-        root = args.data_root or data_cfg.get('root', '')
-        test_dir = data_cfg.get('test_dir', 'Test')
-        data_root = os.path.join(root, test_dir)
-        low_folder = data_cfg.get('low_folder', 'input')
-        high_folder = data_cfg.get('high_folder', 'target')
-        # Infer dataset name from config filename if not provided
-        dataset_name = args.dataset
-        if not dataset_name:
-            dataset_name = os.path.splitext(os.path.basename(args.config))[0]
-        dataset_type = dataset_configs.get(dataset_name, {}).get('type', 'paired')
+    if args.high:
+        low_root, low_folder = os.path.split(os.path.normpath(args.low))
+        high_root, high_folder = os.path.split(os.path.normpath(args.high))
+        if low_root != high_root:
+            raise ValueError('--low and --high must be sibling folders')
+        dataset = PairedImageDataset(find_pairs(low_root, low_folder, high_folder))
+        import lpips
+        lpips_fn = lpips.LPIPS(net='alex', verbose=False).to(device).eval()
     else:
-        if not args.dataset or not args.data_root:
-            print("Error: --dataset and --data_root are required when --config is not provided.")
-            sys.exit(1)
-        dataset_name = args.dataset
-        data_root = args.data_root
-        cfg = dataset_configs[dataset_name]
-        low_folder = cfg.get('low_folder', 'input')
-        high_folder = cfg.get('high_folder', 'target')
-        dataset_type = cfg['type']
+        dataset = UnpairedImageDataset(args.low)
+        import pyiqa
+        nr = {m: pyiqa.create_metric(m, device=device) for m in ('niqe', 'brisque')}
 
-    metrics = validate_model(
-        model_path=args.checkpoint,
-        dataset=dataset_name,
-        data_root=data_root,
-        low_folder=low_folder,
-        high_folder=high_folder,
-        dataset_type=dataset_type,
-        ref_dir=os.path.join(
-            data_root, high_folder
-        ) if dataset_type == 'paired' else None,
-        batch_size=args.batch_size,
-        device=device,
-        result_dir=args.output,
-        use_gt_mean=args.use_gt_mean,
-        resize_for_metrics=args.resize_for_metrics
-    )
+    rows = []
+    with torch.no_grad():
+        for item in dataset:
+            low = item['low'].unsqueeze(0).to(device)
+            out = model(low)['output']
+            if args.high:
+                row = paired_metrics(out, item['high'].unsqueeze(0).to(device), lpips_fn)
+            else:
+                row = {m: float(fn(out.clamp(0, 1)).item()) for m, fn in nr.items()}
+            row = {'file': item['name'], **row}
+            rows.append(row)
+            if not args.no_save:
+                save_image(out, os.path.join(out_dir, os.path.splitext(item['name'])[0] + '.png'))
+            print(' '.join(f"{k}={v:.4f}" if isinstance(v, float) else str(v) for k, v in row.items()), flush=True)
 
-    print("\n" + "="*50)
-    print("EVALUATION RESULTS")
-    print("="*50)
-    for key, value in metrics.items():
-        if isinstance(value, float):
-            print(f"{key}: {value:.4f}")
-        else:
-            print(f"{key}: {value}")
+    keys = [k for k in rows[0] if k != 'file']
+    summary = {k: float(np.mean([r[k] for r in rows])) for k in keys}
+    summary.update(checkpoint=args.checkpoint, num_images=len(rows),
+                   protocol='native resolution, per-image mean; *_gtmean = output scaled to GT mean gray level')
+
+    with open(os.path.join(args.output, f'{args.name}_per_image.csv'), 'w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=['file'] + keys)
+        writer.writeheader()
+        writer.writerows(rows)
+    with open(os.path.join(args.output, f'{args.name}_summary.json'), 'w') as f:
+        json.dump(summary, f, indent=2)
+
+    print('\n' + '\n'.join(f"{k}: {v:.4f}" for k, v in summary.items() if isinstance(v, float)))
 
 
 if __name__ == '__main__':

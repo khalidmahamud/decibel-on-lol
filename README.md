@@ -1,164 +1,100 @@
-# FreqGAN: Frequency-Aware Generative Adversarial Network for Low-Light Image Enhancement
+# DDA-LFNet
 
-A PyTorch implementation of FreqGAN for enhancing low-light images using frequency decomposition and adversarial training.
+Low-light image enhancement by **differentiable distribution alignment** in a decoupled
+**luminance-frequency** space. About 1.08M parameters and 7.26 GMACs at 256×256.
 
-## Features
+## Method
 
-- **Frequency Decomposition**: Processes images in YCbCr space with learnable frequency band filters
-- **Differentiable Histogram Alignment**: CDF-based color matching for accurate color reproduction
-- **Multi-Loss Training**: Combines L1, perceptual (LPIPS), histogram, chroma, and saturation losses
-- **Adaptive Training**: Dynamic discriminator/generator training ratios for stable training
+1. The input is converted to YCbCr with a fixed BT.601 transform, and the luminance Y is
+   split exactly into two detail bands and a smooth base (illumination) layer with a
+   Laplacian decomposition.
+2. A small network predicts the **target luminance distribution** of the enhanced image.
+   The base layer is brightened by histogram specification toward that distribution,
+   `T(v) = F_target⁻¹(F_input(v))`. The mapping is monotone by construction, and the
+   predicted distribution is supervised directly with the ground-truth histogram.
+3. The resulting brightening gain is transferred to the detail bands and chroma. A
+   lightweight U-Net attenuates it per pixel to limit noise amplification and adds small
+   bounded corrections.
+
+Training uses L1 + SSIM + LPIPS losses and a 1-Wasserstein loss on the predicted
+distribution. There is no adversarial loss.
 
 ## Installation
 
 ```bash
-# Clone the repository
-git clone https://github.com/username/FreqGAN.git
-cd FreqGAN
-
-# Install dependencies
+git clone https://github.com/khalidmahamud/DDA-LFNet.git
+cd DDA-LFNet
 pip install -r requirements.txt
-
-# Install the package
-pip install -e .
 ```
 
-## Quick Start
+## Data
 
-### Training
+Use the official splits:
+
+```
+data/LOLdataset/our485/{low,high}      # LOLv1 train (485 pairs)
+data/LOLdataset/eval15/{low,high}      # LOLv1 test (15 pairs)
+data/LOL-v2/Real_captured/Train/{Low,Normal}   # LOLv2-Real train (689 pairs)
+data/LOL-v2/Real_captured/Test/{Low,Normal}    # LOLv2-Real test (100 pairs)
+```
+
+Pairs are matched by filename, and any unmatched file is an error. For checkpoint
+selection, 5% of the training pairs are held out as a validation set. The test set is
+never used during training.
+
+> **LOLv1 and LOLv2-Real overlap.** 93 of the 100 LOLv2-Real test images also appear in
+> LOLv1 (`python scripts/check_overlap.py --train <LOLv1>/our485/low --test
+> <LOLv2>/Real_captured/Test/Low`). A model trained on LOLv1 must not be reported as
+> zero-shot on LOLv2-Real. Train on each dataset's own training split.
+
+## Training
 
 ```bash
-python scripts/train.py --config configs/lolv1.yaml
+python scripts/train.py --config configs/lolv1.yaml --seed 42
+python scripts/train.py --config configs/lolv2_real.yaml --seed 42 --data_root /path/to/Real_captured
+# resume
+python scripts/train.py --config configs/lolv1.yaml --seed 42 --resume runs/lolv1_seed42/latest.pth
 ```
 
-### Evaluation
+## Evaluation
+
+All metrics are computed per image at native resolution and then averaged. Every
+full-reference metric is reported both **without** and **with** GT-mean correction
+(`*_gtmean`: the output is scaled so that its mean gray level matches the ground truth).
 
 ```bash
-python scripts/evaluate.py \
-    --checkpoint checkpoints/best_checkpoint.pth \
-    --dataset lolv1 \
-    --data_root /path/to/LOLv1/Test
+python scripts/evaluate.py --checkpoint runs/lolv1_seed42/best.pth \
+    --low data/LOLdataset/eval15/low --high data/LOLdataset/eval15/high --name lolv1
+python scripts/evaluate.py --checkpoint runs/lolv1_seed42/best.pth --low data/DICM --name dicm  # NIQE/BRISQUE
 ```
 
-### Single Image Inference
+## Efficiency
 
 ```bash
-python scripts/inference.py \
-    --input /path/to/image.jpg \
-    --output ./output \
-    --checkpoint checkpoints/best_checkpoint.pth
+python scripts/benchmark.py --height 256 --width 256
 ```
 
-## Pretrained Models
+This reports parameters, GMACs and GPU-synchronised latency at the stated resolution.
 
-Pretrained checkpoints for all 3 seeds (42, 123, 456) are available on [Google Drive](https://drive.google.com/drive/folders/1Hgcf2dn-KEkMZTH_M_cLSjXBrGC9xXUJ?usp=sharing).
+## Tests
 
-## Project Structure
-
-```
-FreqGAN/
-├── configs/                    # YAML configuration files
-│   ├── default.yaml
-│   ├── lolv1.yaml
-│   └── lolv2.yaml
-├── freqgan/                    # Main package
-│   ├── models/                 # Model architectures
-│   │   ├── generator.py
-│   │   ├── discriminator.py
-│   │   ├── frequency_gan.py
-│   │   └── modules/            # Sub-modules
-│   ├── losses/                 # Loss functions
-│   ├── data/                   # Dataset classes
-│   ├── engine/                 # Training and validation
-│   ├── metrics/                # Quality metrics
-│   └── utils/                  # Utilities
-├── scripts/                    # Entry point scripts
-│   ├── train.py
-│   ├── evaluate.py
-│   ├── inference.py
-│   └── benchmark.py
-├── pretrained/                 # Pretrained model weights
-├── requirements.txt
-├── setup.py
-└── README.md
+```bash
+pytest tests
 ```
 
-## Configuration
+## Changes from the SSRN preprint (FreqGAN)
 
-Configuration files are in YAML format. Key parameters:
+This version replaces the preprint's implementation. The main differences:
 
-```yaml
-model:
-  num_bands: 3          # Number of frequency bands
-  lpips_net: 'alex'     # LPIPS backbone
-
-training:
-  epochs: 1500
-  batch_size: 32
-  lr_g: 1.0e-4          # Generator learning rate
-  lr_d: 2.0e-4          # Discriminator learning rate
-
-data:
-  patch_size: 128       # Training patch size
-  patches_per_image: 6  # Patches extracted per image
-```
-
-## Supported Datasets
-
-- **LOL-v1**: Low-light dataset with paired images
-- **LOL-v2**: Extended version with real and synthetic pairs
-- **SICE**: Multi-exposure image dataset
-- **DICM, LIME, MEF, NPE, VV**: Unpaired evaluation datasets
-
-## Model Architecture
-
-![FreqGAN Architecture](assets/generator_architecture.jpg)
-
-## Results
-
-Results reported as mean ± std over 3 seeds (42, 123, 456). Model: **0.96M params, 6.98 GFLOPs**.
-
-### Full-Reference Metrics (PSNR↑ / SSIM↑ / LPIPS↓)
-
-| Dataset | PSNR | SSIM | LPIPS |
-|---------|------|------|-------|
-| LOLv1 | 27.43 ± 0.19 | **0.922** ± 0.001 | 0.122 ± 0.007 |
-| LOLv2-Real | **30.21** ± 0.09 | **0.924** ± 0.001 | 0.101 ± 0.004 |
-| LOLv2-Synthetic | 20.97 ± 0.30 | 0.817 ± 0.010 | 0.255 ± 0.010 |
-| SICE | **19.39** | **0.72** | - |
-| Sony-Total-Dark | 20.55 | 0.69 | - |
-
-### No-Reference Metrics (BRISQUE↓ / NIQE↓)
-
-| Dataset | BRISQUE | NIQE |
-|---------|---------|------|
-| DICM | 26.36 | 4.29 |
-| LIME | 27.93 | 4.73 |
-| MEF | 31.40 | 4.57 |
-| NPE | 21.52 | 3.83 |
-| VV | **19.56** | 3.72 |
-
-## Datasets
-
-| Dataset | Type | Split | Source |
-|---------|------|-------|--------|
-| LOLv1 | Paired | 485 train / 15 test | [Chen Wei et al.](https://daooshee.github.io/BMVC2018website/) |
-| LOLv2-Real | Paired | 689 train / 100 test | [Wenhan Yang et al.](https://github.com/flyywh/CVPR-2020-Semi-Low-Light) |
-| LOLv2-Synthetic | Paired | 900 train / 100 test | [Wenhan Yang et al.](https://github.com/flyywh/CVPR-2020-Semi-Low-Light) |
-| SICE | Paired | 589 test | [Jianrui Cai et al.](https://github.com/csjcai/SICE) |
-| Sony-Total-Dark | Paired | 93 test | [Chen et al. (SID)](https://github.com/cchen156/Learning-to-See-in-the-Dark) |
-| DICM | Unpaired | 64 test | [Chulwoo Lee et al.](https://mcl.korea.ac.kr/projects/LDR/LDR_TEST_IMAGES_DICM.zip) |
-| LIME | Unpaired | 10 test | [Xiaojie Guo et al.](https://sites.google.com/view/xjguo/lime) |
-| MEF | Unpaired | 17 test | [Kede Ma et al.](https://ece.uwaterloo.ca/~k29ma/papers/15_TIP_MEF.html) |
-| NPE | Unpaired | 84 test | [Shuhang Wang et al.](https://blog.sina.com.cn/s/blog_a26c5e2c0102v1bk.html) |
-| VV | Unpaired | 24 test | [Vassilios Vonikakis](https://sites.google.com/site/voaborje/natural-images) |
+- No GAN, and no histogram alignment toward the low-light input. In the preprint's trained
+  models, that alignment's learned weights had gone to about zero.
+- The YCbCr transform is fixed and correctly inverted, and the frequency bands are an
+  exact Laplacian split.
+- Training and test use the official splits, with checkpoints selected on a validation
+  split.
+- Evaluation is at native resolution, reported with and without GT-mean. The preprint's
+  numbers used 512×512 resizing plus GT-mean.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Acknowledgements
-
-- [LPIPS](https://github.com/richzhang/PerceptualSimilarity) for perceptual loss
-- [pyiqa](https://github.com/chaofengc/IQA-PyTorch) for image quality metrics
-- LOL dataset authors for the benchmark data
+MIT

@@ -1,21 +1,14 @@
-# FreqGAN Requirements
-
-# Core dependencies
-torch>=2.10.0
-torchvision>=0.25.0
-numpy>=1.26.0
-Pillow>=10.0.0
-tqdm>=4.66.0
-pyyaml>=6.0.0
-
-# Perceptual metrics
+torch>=2.1
+torchvision>=0.16
+numpy>=1.24
+Pillow>=9.0
+tqdm>=4.60
+pyyaml>=6.0
 lpips>=0.1.4
+scikit-image>=0.21
 
-# Image quality assessment
-pyiqa>=0.1.0
+# Only for no-reference evaluation (NIQE / BRISQUE) on unpaired datasets
+pyiqa>=0.1.10
 
-# FID computation
-pytorch-fid>=0.3.0
-
-# Optional: for advanced metrics
-scipy>=1.12.0
+# Only for running the tests
+pytest>=7.0

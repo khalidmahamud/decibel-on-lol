@@ -38,7 +38,7 @@ def find_pairs(root: str, low_folder: str, high_folder: str) -> List[Tuple[str, 
 
 
 def load_rgb(path: str) -> np.ndarray:
-    return np.asarray(Image.open(path).convert('RGB'), dtype=np.uint8)
+    return np.array(Image.open(path).convert('RGB'), dtype=np.uint8)
 
 
 def to_tensor(img: np.ndarray) -> torch.Tensor:

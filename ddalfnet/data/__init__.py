@@ -1,6 +1,8 @@
 """Datasets and data loaders."""
 
 from .datasets import (
+    load_rgb,
+    to_tensor,
     PairedPatchDataset,
     PairedImageDataset,
     UnpairedImageDataset,
@@ -10,6 +12,8 @@ from .datasets import (
 )
 
 __all__ = [
+    "load_rgb",
+    "to_tensor",
     "PairedPatchDataset",
     "PairedImageDataset",
     "UnpairedImageDataset",
