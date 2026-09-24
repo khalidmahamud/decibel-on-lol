@@ -12,6 +12,7 @@ Low-light image enhancement by **differentiable distribution alignment** in a de
    The base layer is brightened by histogram specification toward that distribution,
    `T(v) = F_target⁻¹(F_input(v))`. The mapping is monotone by construction, and the
    predicted distribution is supervised directly with the ground-truth histogram.
+   The same branch predicts a global 2×2 chroma transform (colour balance).
 3. The resulting brightening gain is transferred to the detail bands and chroma. A
    lightweight U-Net attenuates it per pixel to limit noise amplification and adds small
    bounded corrections.

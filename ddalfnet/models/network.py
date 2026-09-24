@@ -100,10 +100,11 @@ class DDALFNet(nn.Module):
 
     1. RGB -> fixed YCbCr; Y is split into detail bands and a smooth base layer.
     2. A predicted target distribution brightens the base layer by histogram
-       specification (a monotone global tone curve).
+       specification (a monotone global tone curve); a predicted global 2x2
+       chroma transform corrects the colour balance.
     3. The resulting base gain is transferred to the detail bands and chroma,
        each attenuated per pixel by LocalNet to control noise amplification,
-       plus small bounded luminance/chroma corrections.
+       plus bounded luminance/chroma corrections.
     """
 
     def __init__(
@@ -127,8 +128,8 @@ class DDALFNet(nn.Module):
         nn.init.normal_(last.weight, std=1e-3)
         nn.init.zeros_(last.bias)
         with torch.no_grad():
-            # start with detail/chroma gains of 1.0 (= 1.5 * sigmoid(ln 2))
-            last.bias[:self.num_details + 1] = math.log(2.0)
+            # start with detail gains of 1.0 (= 1.5 * sigmoid(ln 2)) and chroma gain 1.0 (= 2 * sigmoid(0))
+            last.bias[:self.num_details] = math.log(2.0)
 
     def forward(self, x: torch.Tensor) -> Dict[str, torch.Tensor]:
         """x: RGB in [0, 1], (B, 3, H, W), any H and W."""
@@ -139,7 +140,9 @@ class DDALFNet(nn.Module):
         y, chroma = ycbcr[:, :1], ycbcr[:, 1:] - 0.5
         *details, base = self.split(y)
 
-        target = self.predictor(x_pad, base, histogram(base, self.predictor.num_bins))
+        target, chroma_matrix, chroma_offset = self.predictor(
+            x_pad, base, histogram(base, self.predictor.num_bins))
+        chroma = torch.einsum('bij,bjhw->bihw', chroma_matrix, chroma) + chroma_offset[:, :, None, None]
         base_out = specify(base, target)
         gain = ((base_out + self.gain_eps) / (base.clamp_min(0) + self.gain_eps)).clamp(max=self.max_gain)
 
@@ -147,9 +150,9 @@ class DDALFNet(nn.Module):
         o = self.local(feats)
         nd = self.num_details
         detail_gain = 1.5 * torch.sigmoid(o[:, :nd])
-        chroma_gain = 1.5 * torch.sigmoid(o[:, nd:nd + 1])
-        d_chroma = 0.1 * torch.tanh(o[:, nd + 1:nd + 3])
-        d_y = 0.1 * torch.tanh(o[:, nd + 3:nd + 4])
+        chroma_gain = 2.0 * torch.sigmoid(o[:, nd:nd + 1])
+        d_chroma = 0.2 * torch.tanh(o[:, nd + 1:nd + 3])
+        d_y = 0.2 * torch.tanh(o[:, nd + 3:nd + 4])
 
         y_out = base_out + gain * sum(detail_gain[:, i:i + 1] * d for i, d in enumerate(details)) + d_y
         chroma_out = chroma_gain * gain * chroma + d_chroma
@@ -159,6 +162,8 @@ class DDALFNet(nn.Module):
         return {
             'output': rgb[crop],
             'target_dist': target,
+            'chroma_matrix': chroma_matrix,
+            'chroma_offset': chroma_offset,
             'base': base[crop],
             'base_out': base_out[crop],
             'gain': gain[crop],
