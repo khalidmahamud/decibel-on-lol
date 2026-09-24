@@ -107,8 +107,8 @@ runs/
 events.out.tfevents.*
 
 # Data and datasets
-data/
-datasets/
+/data/
+/datasets/
 
 # Pretrained models (keep .gitkeep)
 pretrained/*.pth
