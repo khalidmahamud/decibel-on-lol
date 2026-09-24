@@ -1,0 +1,45 @@
+# FreqGAN Default Configuration
+
+# Model architecture
+model:
+  num_bands: 3
+  lpips_net: 'alex'
+
+# Training parameters
+training:
+  epochs: 1500
+  batch_size: 32
+  lr_g: 1.0e-4
+  lr_d: 2.0e-4
+  validate_every: 10
+  log_interval: 100
+
+# Data configuration
+data:
+  img_size: 512
+  patch_size: 128
+  patches_per_image: 6
+  augment: true
+  num_workers: 4
+  low_folder: 'input'
+  high_folder: 'target'
+  train_dir: 'Train'
+  test_dir: 'Test'
+
+# Loss weights
+loss:
+  lambda_l1: 50.0
+  lambda_chroma: 80.0
+  lambda_histogram: 50.0
+  lambda_lpips: 8.0
+  lambda_adv: 2.0
+  lambda_saturation: 50.0
+
+# Paths
+paths:
+  checkpoint_dir: './checkpoints'
+  result_dir: './results'
+  log_dir: './logs'
+
+# Random seed
+seed: 42

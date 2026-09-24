@@ -1,0 +1,18 @@
+
+== lolv2_real [all]  (mean ± std over seeds; per-seed = mean over images)
+  paper_protocol           PSNR  30.35±0.02  SSIM 0.928±0.000  LPIPS 0.100  (seeds=3, n=100)
+  resize512_no_gtmean      PSNR  25.02±0.34  SSIM 0.895±0.002  LPIPS 0.111  (seeds=3, n=100)
+  native_no_gtmean         PSNR  24.33±0.47  SSIM 0.857±0.001  LPIPS 0.122  (seeds=3, n=100)
+  native_gtmean_standard   PSNR  29.09±0.12  SSIM 0.875±0.001  LPIPS 0.116  (seeds=3, n=100)
+
+== lolv2_real [clean]  (mean ± std over seeds; per-seed = mean over images)
+  paper_protocol           PSNR  27.11±0.13  SSIM 0.896±0.002  LPIPS 0.151  (seeds=3, n=7)
+  resize512_no_gtmean      PSNR  18.11±0.25  SSIM 0.822±0.006  LPIPS 0.178  (seeds=3, n=7)
+  native_no_gtmean         PSNR  17.06±0.29  SSIM 0.781±0.003  LPIPS 0.193  (seeds=3, n=7)
+  native_gtmean_standard   PSNR  27.89±0.18  SSIM 0.857±0.002  LPIPS 0.172  (seeds=3, n=7)
+
+== lolv1_eval15 [all]  (mean ± std over seeds; per-seed = mean over images)
+  paper_protocol           PSNR  27.55±0.14  SSIM 0.925±0.001  LPIPS 0.119  (seeds=3, n=15)
+  resize512_no_gtmean      PSNR  24.64±0.12  SSIM 0.867±0.002  LPIPS 0.126  (seeds=3, n=15)
+  native_no_gtmean         PSNR  23.98±0.05  SSIM 0.829±0.000  LPIPS 0.137  (seeds=3, n=15)
+  native_gtmean_standard   PSNR  25.98±0.05  SSIM 0.835±0.001  LPIPS 0.135  (seeds=3, n=15)
