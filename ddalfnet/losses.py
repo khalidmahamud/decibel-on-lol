@@ -1,6 +1,6 @@
 """Training objective."""
 
-from typing import Dict
+from typing import Dict, Optional
 
 import torch
 import torch.nn as nn
@@ -39,12 +39,16 @@ def distribution_loss(pred_masses: torch.Tensor, target_base: torch.Tensor) -> t
 
 
 class EnhancementLoss(nn.Module):
-    """L1 + (1 - SSIM) + LPIPS on the output, plus distribution supervision."""
+    """L1 + (1 - SSIM) + LPIPS on the output, plus supervision of the global
+    parameters: the predicted distribution (always) and, when closed-form
+    targets are supplied, the predicted chroma transform."""
 
     def __init__(self, split: nn.Module, l1: float = 1.0, ssim: float = 0.2,
-                 lpips: float = 0.05, distribution: float = 1.0, lpips_net: str = 'alex'):
+                 lpips: float = 0.05, distribution: float = 1.0, chroma_params: float = 0.0,
+                 lpips_net: str = 'alex'):
         super().__init__()
-        self.weights = {'l1': l1, 'ssim': ssim, 'lpips': lpips, 'distribution': distribution}
+        self.weights = {'l1': l1, 'ssim': ssim, 'lpips': lpips, 'distribution': distribution,
+                        'chroma_params': chroma_params}
         self.split = split
         self.register_buffer('window', gaussian_window(), persistent=False)
         self.lpips = None
@@ -54,7 +58,8 @@ class EnhancementLoss(nn.Module):
             for p in self.lpips.parameters():
                 p.requires_grad = False
 
-    def forward(self, out: Dict[str, torch.Tensor], target: torch.Tensor) -> Dict[str, torch.Tensor]:
+    def forward(self, out: Dict[str, torch.Tensor], target: torch.Tensor,
+                global_targets: Optional[Dict[str, torch.Tensor]] = None) -> Dict[str, torch.Tensor]:
         pred = out['output']
         terms = {'l1': F.l1_loss(pred, target)}
         if self.weights['ssim'] > 0:
@@ -64,5 +69,8 @@ class EnhancementLoss(nn.Module):
         if self.weights['distribution'] > 0:
             target_base = self.split(rgb_to_ycbcr(target)[:, :1])[-1]
             terms['distribution'] = distribution_loss(out['target_dist'], target_base)
+        if self.weights['chroma_params'] > 0 and global_targets is not None:
+            terms['chroma_params'] = (F.mse_loss(out['chroma_matrix'], global_targets['chroma_matrix'])
+                                      + F.mse_loss(out['chroma_offset'], global_targets['chroma_offset']))
         terms['total'] = sum(self.weights[k] * v for k, v in terms.items())
         return terms

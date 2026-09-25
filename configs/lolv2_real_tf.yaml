@@ -1,0 +1,10 @@
+# lolv2_real with global-local disentangled training: each training sample uses the
+# closed-form global targets (ground-truth base distribution + chroma fit) with
+# probability 0.5; the global head is trained only by its parameter losses.
+_base_: lolv2_real.yaml
+
+training:
+  teacher_forcing: 0.5
+
+loss:
+  chroma_params: 1.0

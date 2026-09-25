@@ -46,6 +46,9 @@ def main():
     parser.add_argument('--name', required=True, help='dataset name used for output files')
     parser.add_argument('--output', default='./results')
     parser.add_argument('--no_save', action='store_true', help='do not write enhanced images')
+    parser.add_argument('--oracle', action='store_true',
+                        help='also report metrics with the global stage conditioned on the ground truth\'s '
+                             'closed-form global parameters (keys oracle_*; uses GT, like GT-mean)')
     parser.add_argument('--gpu', type=int, default=0)
     args = parser.parse_args()
 
@@ -73,7 +76,11 @@ def main():
             low = item['low'].unsqueeze(0).to(device)
             out = model(low)['output']
             if args.high:
-                row = paired_metrics(out, item['high'].unsqueeze(0).to(device), lpips_fn)
+                high = item['high'].unsqueeze(0).to(device)
+                row = paired_metrics(out, high, lpips_fn)
+                if args.oracle:
+                    oracle_out = model(low, teacher=model.global_targets(low, high))['output']
+                    row.update({f'oracle_{k}': v for k, v in paired_metrics(oracle_out, high, lpips_fn).items()})
             else:
                 row = {m: float(fn(out.clamp(0, 1)).item()) for m, fn in nr.items()}
             row = {'file': item['name'], **row}
@@ -85,7 +92,8 @@ def main():
     keys = [k for k in rows[0] if k != 'file']
     summary = {k: float(np.mean([r[k] for r in rows])) for k in keys}
     summary.update(checkpoint=args.checkpoint, num_images=len(rows),
-                   protocol='native resolution, per-image mean; *_gtmean = output scaled to GT mean gray level')
+                   protocol='native resolution, per-image mean; *_gtmean = output scaled to GT mean gray level; '
+                            'oracle_* = global stage conditioned on ground-truth global parameters')
 
     with open(os.path.join(args.output, f'{args.name}_per_image.csv'), 'w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=['file'] + keys)

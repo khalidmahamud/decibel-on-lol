@@ -1,7 +1,7 @@
 """DDA-LFNet: distribution alignment in a decoupled luminance-frequency space."""
 
 import math
-from typing import Dict
+from typing import Dict, Optional
 
 import torch
 import torch.nn as nn
@@ -140,8 +140,66 @@ class DDALFNet(nn.Module):
             if chroma_split:
                 last.bias[self.num_details + 4:] = math.log(2.0)
 
-    def forward(self, x: torch.Tensor) -> Dict[str, torch.Tensor]:
-        """x: RGB in [0, 1], (B, 3, H, W), any H and W."""
+    # ------------------------------------------------------------------ helpers
+    def _gain(self, base: torch.Tensor, base_out: torch.Tensor) -> torch.Tensor:
+        return ((base_out + self.gain_eps) / (base.clamp_min(0) + self.gain_eps)).clamp(max=self.max_gain)
+
+    def _smooth(self, c: torch.Tensor) -> torch.Tensor:
+        """Blur each channel with the finest Gaussian of the Laplacian split."""
+        b, ch, h, w = c.shape
+        return self.split.blur(c.reshape(b * ch, 1, h, w), 0).view(b, ch, h, w)
+
+    @torch.no_grad()
+    def global_targets(self, x: torch.Tensor, gt: torch.Tensor, ridge: float = 1e-2) -> Dict[str, torch.Tensor]:
+        """Closed-form global parameters that best explain ``gt`` from ``x``.
+
+        * target_dist: histogram of the ground truth's base layer, i.e. the
+          distribution the global stage should produce;
+        * chroma_matrix, chroma_offset: ridge-regularised least-squares fit of
+          the ground-truth chroma as ``gain * (A c + b)`` on smoothed chroma,
+          clamped to the range the predictor can represent.
+        """
+        h, w = x.shape[-2:]
+        pad = (0, -w % 4, 0, -h % 4)
+        x_pad, gt_pad = F.pad(x, pad, mode='replicate'), F.pad(gt, pad, mode='replicate')
+        yc, gtc = rgb_to_ycbcr(x_pad), rgb_to_ycbcr(gt_pad)
+        base, gt_base = self.split(yc[:, :1])[-1], self.split(gtc[:, :1])[-1]
+
+        k = self.predictor.num_bins
+        target = histogram(gt_base, k) + 1e-6
+        target = target / target.sum(dim=1, keepdim=True)
+        gain = self._gain(base, specify(base, target))
+
+        c_in = self._smooth(yc[:, 1:] - 0.5).flatten(2)                # (B, 2, N)
+        c_gt = self._smooth(gtc[:, 1:] - 0.5).flatten(2).transpose(1, 2)  # (B, N, 2)
+        g = gain.flatten(2)                                            # (B, 1, N)
+        X = torch.cat([g * c_in, g], dim=1).transpose(1, 2)            # (B, N, 3)
+        theta0 = torch.tensor([[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]], device=x.device, dtype=x.dtype)
+        xtx = X.transpose(1, 2) @ X
+        lam = ridge * xtx.diagonal(dim1=1, dim2=2).mean(dim=1).clamp_min(1e-8)[:, None, None]
+        eye = torch.eye(3, device=x.device, dtype=x.dtype)
+        theta = torch.linalg.solve(xtx + lam * eye, X.transpose(1, 2) @ c_gt + lam * theta0)  # (B, 3, 2)
+
+        eye2 = torch.eye(2, device=x.device, dtype=x.dtype)
+        matrix = theta[:, :2, :].transpose(1, 2)
+        matrix = eye2 + (matrix - eye2).clamp(-0.49, 0.49)
+        offset = theta[:, 2, :].clamp(-0.099, 0.099)
+        return {'target_dist': target, 'chroma_matrix': matrix, 'chroma_offset': offset}
+
+    # ------------------------------------------------------------------ forward
+    def forward(self, x: torch.Tensor, teacher: Optional[Dict[str, torch.Tensor]] = None,
+                detach_predictor: bool = False) -> Dict[str, torch.Tensor]:
+        """
+        Args:
+            x: RGB in [0, 1], (B, 3, H, W), any H and W.
+            teacher: optional global parameters to use instead of the predicted
+                ones (keys as returned by :meth:`global_targets`). An optional
+                boolean ``mask`` (B,) selects which samples use them.
+            detach_predictor: block gradients from the image into the predictor
+                (it is then trained only by its own parameter losses).
+
+        The returned ``target_dist`` / ``chroma_*`` are always the predictions.
+        """
         h, w = x.shape[-2:]
         x_pad = F.pad(x, (0, -w % 4, 0, -h % 4), mode='replicate')
 
@@ -151,9 +209,22 @@ class DDALFNet(nn.Module):
 
         target, chroma_matrix, chroma_offset = self.predictor(
             x_pad, base, histogram(base, self.predictor.num_bins))
-        chroma = torch.einsum('bij,bjhw->bihw', chroma_matrix, chroma) + chroma_offset[:, :, None, None]
-        base_out = specify(base, target)
-        gain = ((base_out + self.gain_eps) / (base.clamp_min(0) + self.gain_eps)).clamp(max=self.max_gain)
+        used = {'target_dist': target, 'chroma_matrix': chroma_matrix, 'chroma_offset': chroma_offset}
+        if detach_predictor:
+            used = {k: v.detach() for k, v in used.items()}
+        if teacher is not None:
+            mask = teacher.get('mask')
+            for key in used:
+                if mask is None:
+                    used[key] = teacher[key]
+                else:
+                    m = mask.view(-1, *([1] * (used[key].dim() - 1))).to(used[key].dtype)
+                    used[key] = m * teacher[key] + (1 - m) * used[key]
+
+        chroma = (torch.einsum('bij,bjhw->bihw', used['chroma_matrix'], chroma)
+                  + used['chroma_offset'][:, :, None, None])
+        base_out = specify(base, used['target_dist'])
+        gain = self._gain(base, base_out)
 
         feats = torch.cat([x_pad, y, base_out, gain.log() / math.log(self.max_gain)], dim=1)
         o = self.local(feats)

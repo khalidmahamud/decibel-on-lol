@@ -52,7 +52,10 @@ class Trainer:
         config: dict,
         output_dir: str,
         device: str = 'cuda',
+        monitor_loader: Optional[DataLoader] = None,
     ):
+        """``monitor_loader`` (optional) is scored at every validation for
+        analysis only (e.g. the test set); it never affects checkpoint selection."""
         self.model = model.to(device)
         self.train_loader = train_loader
         self.val_loader = val_loader
@@ -65,6 +68,9 @@ class Trainer:
         self.epochs = t['epochs']
         self.validate_every = t.get('validate_every', 5)
         self.grad_clip = t.get('grad_clip', 1.0)
+        # probability that a training sample uses closed-form global targets instead of predictions
+        self.teacher_forcing = t.get('teacher_forcing', 0.0)
+        self.monitor_loader = monitor_loader
 
         self.criterion = EnhancementLoss(model.split, **config.get('loss', {})).to(device)
         self.optimizer = torch.optim.Adam(model.parameters(), lr=t['lr'], betas=(0.9, 0.999),
@@ -84,7 +90,7 @@ class Trainer:
         self.start_epoch = 0
         self.best_psnr = -float('inf')
         self.best_epoch = None
-        self.history = {'train': [], 'val': []}
+        self.history = {'train': [], 'val': [], 'monitor': []}
 
     # ------------------------------------------------------------------ checkpoints
     def save(self, name: str, epoch: int) -> None:
@@ -109,6 +115,7 @@ class Trainer:
         self.best_psnr = ckpt['best_psnr']
         self.best_epoch = ckpt['best_epoch']
         self.history = ckpt['history']
+        self.history.setdefault('monitor', [])
         set_rng_state(ckpt['rng'])
         print(f"Resumed from {path}: next epoch {self.start_epoch + 1}/{self.epochs}")
 
@@ -118,7 +125,14 @@ class Trainer:
         sums, n = {}, 0
         for batch in tqdm(self.train_loader, desc=f"Epoch {epoch + 1}/{self.epochs}", leave=False):
             low, high = batch['low'].to(self.device), batch['high'].to(self.device)
-            terms = self.criterion(self.model(low), high)
+            if self.teacher_forcing > 0:
+                targets = self.model.global_targets(low, high)
+                teacher = dict(targets, mask=torch.rand(low.shape[0], device=low.device) < self.teacher_forcing)
+                # the global head learns only from its own parameter targets
+                out = self.model(low, teacher=teacher, detach_predictor=True)
+                terms = self.criterion(out, high, targets)
+            else:
+                terms = self.criterion(self.model(low), high)
             self.optimizer.zero_grad(set_to_none=True)
             terms['total'].backward()
             if self.grad_clip:
@@ -147,6 +161,10 @@ class Trainer:
                     self.best_psnr, self.best_epoch = val, epoch + 1
                     self.save('best.pth', epoch)
                     msg += " (best)"
+                if self.monitor_loader is not None:
+                    mon = validate_psnr(self.model, self.monitor_loader, self.device)
+                    self.history['monitor'].append({'epoch': epoch + 1, 'psnr': mon})
+                    msg += f" | monitor PSNR {mon:.3f} (analysis only, not used for selection)"
             print(msg, flush=True)
 
             self.save('latest.pth', epoch)

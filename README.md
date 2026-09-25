@@ -57,11 +57,27 @@ python scripts/train.py --config configs/lolv2_real.yaml --seed 42 --data_root /
 python scripts/train.py --config configs/lolv1.yaml --seed 42 --resume runs/lolv1_seed42/latest.pth
 ```
 
+### Global-local disentangled training (experimental)
+
+`configs/*_tf.yaml` trains with teacher forcing of the global stage. For each training
+sample, with probability 0.5, the global parameters are replaced by their closed-form
+targets: the ground truth's base-layer distribution and a least-squares chroma fit
+(`DDALFNet.global_targets`). The global head is then trained only by its own parameter
+losses, so pixel losses do not push it toward ambiguous exposure. At test time the model
+runs automatically with predicted parameters.
+
+`--monitor_test` also scores the test set at every validation. It is logged for analysis
+only (for example, to measure what test-set checkpoint selection would add) and is never
+used to select checkpoints.
+
 ## Evaluation
 
 All metrics are computed per image at native resolution and then averaged. Every
 full-reference metric is reported both **without** and **with** GT-mean correction
 (`*_gtmean`: the output is scaled so that its mean gray level matches the ground truth).
+`--oracle` additionally reports `oracle_*` metrics with the global stage conditioned on the
+ground truth's closed-form global parameters. Like GT-mean, this uses ground-truth information
+and is reported separately.
 
 ```bash
 python scripts/evaluate.py --checkpoint runs/lolv1_seed42/best.pth \

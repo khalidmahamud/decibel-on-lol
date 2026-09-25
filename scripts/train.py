@@ -28,6 +28,9 @@ def main():
     parser.add_argument('--resume', default=None, help='path to latest.pth')
     parser.add_argument('--epochs', type=int, default=None, help='overrides training.epochs')
     parser.add_argument('--num_workers', type=int, default=None, help='overrides data.num_workers')
+    parser.add_argument('--monitor_test', action='store_true',
+                        help='also score the test set at every validation, logged for analysis only '
+                             '(never used for checkpoint selection)')
     parser.add_argument('--gpu', type=int, default=0)
     args = parser.parse_args()
 
@@ -49,7 +52,7 @@ def main():
     print(f"Device {device} | seed {seed} | output {output_dir}")
 
     d = config['data']
-    train_loader, val_loader, _ = create_dataloaders(
+    train_loader, val_loader, test_loader = create_dataloaders(
         data_root=d['root'], train_dir=d['train_dir'], test_dir=d['test_dir'],
         low_folder=d['low_folder'], high_folder=d['high_folder'],
         batch_size=config['training']['batch_size'], patch_size=d['patch_size'],
@@ -61,7 +64,8 @@ def main():
     model = DDALFNet(**config['model'])
     print(f"Parameters: {sum(p.numel() for p in model.parameters()) / 1e6:.3f}M")
 
-    trainer = Trainer(model, train_loader, val_loader, config, output_dir, device)
+    trainer = Trainer(model, train_loader, val_loader, config, output_dir, device,
+                      monitor_loader=test_loader if args.monitor_test else None)
     if args.resume:
         trainer.resume(args.resume)
     trainer.train()

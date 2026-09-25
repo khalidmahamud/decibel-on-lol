@@ -110,3 +110,53 @@ def test_validation_split_is_fixed_and_disjoint():
     train, val = split_train_val(pairs, 0.05, seed=0)
     assert len(val) == 5 and not set(train) & set(val)
     assert split_train_val(pairs, 0.05, seed=0) == (train, val)
+
+
+def test_global_targets_identity_pair():
+    """If the ground truth equals the input, the targets are the identity."""
+    torch.manual_seed(0)
+    model = DDALFNet().eval()
+    x = torch.rand(2, 3, 64, 80) * 0.5
+    t = model.global_targets(x, x)
+    assert torch.allclose(t['chroma_matrix'], torch.eye(2).expand(2, 2, 2), atol=0.02)
+    assert t['chroma_offset'].abs().max() < 0.01
+    with torch.no_grad():
+        out = model(x, teacher=t)
+    assert (out['base_out'] - out['base']).abs().mean() < 0.01
+
+
+def test_global_targets_recover_known_chroma_transform():
+    torch.manual_seed(0)
+    model = DDALFNet().eval()
+    x = torch.rand(1, 3, 64, 64)
+    ycc = rgb_to_ycbcr(x)
+    a = torch.tensor([[1.2, 0.1], [-0.05, 0.9]])
+    c = torch.einsum('ij,bjhw->bihw', a, ycc[:, 1:] - 0.5) + 0.03
+    gt = ycbcr_to_rgb(torch.cat([ycc[:, :1], c + 0.5], 1))   # same luminance -> gain ~ 1
+    t = model.global_targets(x, gt, ridge=1e-6)
+    assert torch.allclose(t['chroma_matrix'][0], a, atol=0.03)
+    assert torch.allclose(t['chroma_offset'][0], torch.full((2,), 0.03), atol=0.01)
+
+
+def test_teacher_forcing_matches_target_distribution():
+    torch.manual_seed(0)
+    model = DDALFNet().eval()
+    x, gt = torch.rand(1, 3, 96, 96) * 0.1, torch.rand(1, 3, 96, 96) * 0.6 + 0.2
+    t = model.global_targets(x, gt)
+    with torch.no_grad():
+        out = model(x, teacher=t)
+    from ddalfnet.losses import distribution_loss
+    gt_base = model.split(rgb_to_ycbcr(gt)[:, :1])[-1]
+    assert distribution_loss(histogram(out['base_out'], 64) + 1e-6, gt_base) < 0.02
+
+
+def test_detached_predictor_gets_no_image_gradient():
+    torch.manual_seed(0)
+    model = DDALFNet()
+    x, gt = torch.rand(2, 3, 32, 32), torch.rand(2, 3, 32, 32)
+    t = model.global_targets(x, gt)
+    t['mask'] = torch.tensor([True, False])
+    out = model(x, teacher=t, detach_predictor=True)
+    out['output'].mean().backward()
+    assert all(p.grad is None or p.grad.abs().sum() == 0 for p in model.predictor.parameters())
+    assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in model.local.parameters())
