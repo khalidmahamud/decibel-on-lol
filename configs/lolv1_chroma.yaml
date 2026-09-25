@@ -1,0 +1,5 @@
+# LOLv1 with chroma decomposed like luminance (gain transferred to smooth chroma)
+_base_: lolv1.yaml
+
+model:
+  chroma_split: true

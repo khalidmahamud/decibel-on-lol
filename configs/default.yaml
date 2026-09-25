@@ -5,6 +5,7 @@ model:
   num_bins: 64        # bins of the predicted target distribution
   width: 32           # LocalNet base width (32 -> 64 -> 128 channels)
   max_gain: 20.0      # upper bound on the base-layer brightening gain
+  chroma_split: false # true: decompose chroma like luminance (see configs/*_chroma.yaml)
 
 training:
   epochs: 300

@@ -105,6 +105,10 @@ class DDALFNet(nn.Module):
     3. The resulting base gain is transferred to the detail bands and chroma,
        each attenuated per pixel by LocalNet to control noise amplification,
        plus bounded luminance/chroma corrections.
+
+    With ``chroma_split=True`` chroma is decomposed like luminance, so the gain
+    is transferred to the smooth chroma layer and each chroma detail band gets
+    its own attenuation (low-light chroma noise is mostly high-frequency).
     """
 
     def __init__(
@@ -114,15 +118,18 @@ class DDALFNet(nn.Module):
         width: int = 32,
         max_gain: float = 20.0,
         gain_eps: float = 0.01,
+        chroma_split: bool = False,
     ):
         super().__init__()
         self.num_details = num_bands - 1
         self.max_gain = max_gain
         self.gain_eps = gain_eps
+        self.chroma_split = chroma_split
         self.split = LaplacianSplit(num_bands)
         self.predictor = DistributionPredictor(num_bins)
-        # outputs: detail gains, chroma gain, dCb, dCr, dY
-        self.local = LocalNet(in_channels=6, out_channels=self.num_details + 4, width=width)
+        # outputs: detail gains, chroma (base) gain, dCb, dCr, dY[, chroma detail gains]
+        n_out = self.num_details + 4 + (self.num_details if chroma_split else 0)
+        self.local = LocalNet(in_channels=6, out_channels=n_out, width=width)
 
         last = self.local.head
         nn.init.normal_(last.weight, std=1e-3)
@@ -130,6 +137,8 @@ class DDALFNet(nn.Module):
         with torch.no_grad():
             # start with detail gains of 1.0 (= 1.5 * sigmoid(ln 2)) and chroma gain 1.0 (= 2 * sigmoid(0))
             last.bias[:self.num_details] = math.log(2.0)
+            if chroma_split:
+                last.bias[self.num_details + 4:] = math.log(2.0)
 
     def forward(self, x: torch.Tensor) -> Dict[str, torch.Tensor]:
         """x: RGB in [0, 1], (B, 3, H, W), any H and W."""
@@ -155,7 +164,14 @@ class DDALFNet(nn.Module):
         d_y = 0.2 * torch.tanh(o[:, nd + 3:nd + 4])
 
         y_out = base_out + gain * sum(detail_gain[:, i:i + 1] * d for i, d in enumerate(details)) + d_y
-        chroma_out = chroma_gain * gain * chroma + d_chroma
+        if self.chroma_split:
+            b, _, hh, ww = chroma.shape
+            *c_details, c_base = [c.view(b, 2, hh, ww) for c in self.split(chroma.reshape(b * 2, 1, hh, ww))]
+            c_detail_gain = 1.5 * torch.sigmoid(o[:, nd + 4:])
+            chroma_out = gain * (chroma_gain * c_base
+                                 + sum(c_detail_gain[:, i:i + 1] * d for i, d in enumerate(c_details))) + d_chroma
+        else:
+            chroma_out = chroma_gain * gain * chroma + d_chroma
         rgb = ycbcr_to_rgb(torch.cat([y_out, chroma_out + 0.5], dim=1)).clamp(0, 1)
 
         crop = (..., slice(0, h), slice(0, w))

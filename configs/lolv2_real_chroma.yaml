@@ -1,0 +1,5 @@
+# LOLv2-Real with chroma decomposed like luminance (gain transferred to smooth chroma)
+_base_: lolv2_real.yaml
+
+model:
+  chroma_split: true

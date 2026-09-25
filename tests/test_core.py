@@ -63,6 +63,24 @@ def test_model_any_size(size):
     assert torch.allclose(out['target_dist'].sum(1), torch.ones(1))
 
 
+def test_chroma_split_reduces_to_plain_model_when_all_gains_are_one():
+    """With a zero head, every gain is exactly 1 and every correction 0: splitting
+    chroma into base + detail bands must then give the same output."""
+    torch.manual_seed(0)
+    plain = DDALFNet().eval()
+    split = DDALFNet(chroma_split=True).eval()
+    state = split.state_dict()
+    for k, v in plain.state_dict().items():
+        state[k] = v.clone() if state[k].shape == v.shape else state[k]
+    split.load_state_dict(state)
+    with torch.no_grad():
+        for m in (plain, split):
+            m.local.head.weight.zero_()
+        split.local.head.bias[:plain.local.head.bias.numel()] = plain.local.head.bias
+        x = torch.rand(1, 3, 48, 64)
+        assert torch.allclose(plain(x)['output'], split(x)['output'], atol=1e-5)
+
+
 def test_find_pairs_rejects_unmatched(tmp_path):
     for folder in ('low', 'high'):
         (tmp_path / folder).mkdir()

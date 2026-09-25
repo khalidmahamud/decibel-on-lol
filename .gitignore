@@ -130,3 +130,10 @@ _extracted/
 # OS
 .DS_Store
 Thumbs.db
+
+# Paper drafts stay local until submission
+/paper/
+
+# Kaggle outputs and downloaded archives (large; kept locally)
+/kaggle_runs/
+/*.zip
