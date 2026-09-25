@@ -70,6 +70,9 @@ class Trainer:
         self.grad_clip = t.get('grad_clip', 1.0)
         # probability that a training sample uses closed-form global targets instead of predictions
         self.teacher_forcing = t.get('teacher_forcing', 0.0)
+        # if > 0: teacher forcing decays linearly to 0 at this fraction of training
+        # (the local stage then finishes training on predicted global parameters)
+        self.teacher_forcing_anneal = t.get('teacher_forcing_anneal', 0.0)
         self.monitor_loader = monitor_loader
 
         self.criterion = EnhancementLoss(model.split, **config.get('loss', {})).to(device)
@@ -120,14 +123,20 @@ class Trainer:
         print(f"Resumed from {path}: next epoch {self.start_epoch + 1}/{self.epochs}")
 
     # ------------------------------------------------------------------ training
+    def teacher_forcing_prob(self, epoch: int) -> float:
+        if self.teacher_forcing_anneal <= 0:
+            return self.teacher_forcing
+        return self.teacher_forcing * max(0.0, 1.0 - epoch / (self.teacher_forcing_anneal * self.epochs))
+
     def train_epoch(self, epoch: int) -> Dict[str, float]:
         self.model.train()
+        p_tf = self.teacher_forcing_prob(epoch)
         sums, n = {}, 0
         for batch in tqdm(self.train_loader, desc=f"Epoch {epoch + 1}/{self.epochs}", leave=False):
             low, high = batch['low'].to(self.device), batch['high'].to(self.device)
             if self.teacher_forcing > 0:
                 targets = self.model.global_targets(low, high)
-                teacher = dict(targets, mask=torch.rand(low.shape[0], device=low.device) < self.teacher_forcing)
+                teacher = dict(targets, mask=torch.rand(low.shape[0], device=low.device) < p_tf)
                 # the global head learns only from its own parameter targets
                 out = self.model(low, teacher=teacher, detach_predictor=True)
                 terms = self.criterion(out, high, targets)
@@ -142,7 +151,10 @@ class Trainer:
             for k, v in terms.items():
                 sums[k] = sums.get(k, 0.0) + v.item()
             n += 1
-        return {k: v / n for k, v in sums.items()}
+        avg = {k: v / n for k, v in sums.items()}
+        if self.teacher_forcing > 0:
+            avg['teacher_forcing'] = p_tf
+        return avg
 
     def train(self) -> None:
         for epoch in range(self.start_epoch, self.epochs):

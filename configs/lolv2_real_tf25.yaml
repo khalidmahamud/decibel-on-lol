@@ -1,0 +1,5 @@
+# lolv2_real, disentangled training with a constant teacher-forcing rate of 0.25.
+_base_: lolv2_real_tf.yaml
+
+training:
+  teacher_forcing: 0.25

@@ -160,3 +160,14 @@ def test_detached_predictor_gets_no_image_gradient():
     out['output'].mean().backward()
     assert all(p.grad is None or p.grad.abs().sum() == 0 for p in model.predictor.parameters())
     assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in model.local.parameters())
+
+
+def test_teacher_forcing_anneal_schedule():
+    from ddalfnet.engine.trainer import Trainer
+    t = Trainer.__new__(Trainer)
+    t.teacher_forcing, t.teacher_forcing_anneal, t.epochs = 0.5, 0.5, 100
+    assert t.teacher_forcing_prob(0) == 0.5
+    assert abs(t.teacher_forcing_prob(25) - 0.25) < 1e-9
+    assert t.teacher_forcing_prob(50) == 0.0 and t.teacher_forcing_prob(99) == 0.0
+    t.teacher_forcing_anneal = 0.0
+    assert t.teacher_forcing_prob(99) == 0.5

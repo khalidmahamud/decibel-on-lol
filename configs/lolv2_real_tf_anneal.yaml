@@ -1,0 +1,7 @@
+# lolv2_real, disentangled training with a curriculum: teacher forcing starts at 0.5 and
+# decays linearly to 0 at 2/3 of training, so the local stage finishes on
+# predicted global parameters (counters exposure bias).
+_base_: lolv2_real_tf.yaml
+
+training:
+  teacher_forcing_anneal: 0.667
