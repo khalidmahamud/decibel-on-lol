@@ -27,6 +27,7 @@ def main():
     parser.add_argument('--output_dir', default=None, help='defaults to <output_dir>/<config>_seed<seed>')
     parser.add_argument('--resume', default=None, help='path to latest.pth')
     parser.add_argument('--epochs', type=int, default=None, help='overrides training.epochs')
+    parser.add_argument('--num_workers', type=int, default=None, help='overrides data.num_workers')
     parser.add_argument('--gpu', type=int, default=0)
     args = parser.parse_args()
 
@@ -37,6 +38,8 @@ def main():
         config['data']['root'] = args.data_root
     if args.epochs:
         config['training']['epochs'] = args.epochs
+    if args.num_workers is not None:
+        config['data']['num_workers'] = args.num_workers
     seed = config['seed']
     set_seed(seed)
 

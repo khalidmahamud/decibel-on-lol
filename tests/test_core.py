@@ -75,6 +75,18 @@ def test_find_pairs_rejects_unmatched(tmp_path):
         find_pairs(str(tmp_path), 'low', 'high')
 
 
+def test_find_pairs_handles_lolv2_prefixes(tmp_path):
+    for folder in ('Low', 'Normal'):
+        (tmp_path / folder).mkdir()
+    img = Image.fromarray(np.zeros((8, 8, 3), np.uint8))
+    for i in (1, 2):
+        img.save(tmp_path / 'Low' / f'low{i:05d}.png')
+        img.save(tmp_path / 'Normal' / f'normal{i:05d}.png')
+    pairs = find_pairs(str(tmp_path), 'Low', 'Normal')
+    assert [(os.path.basename(a), os.path.basename(b)) for a, b in pairs] == [
+        ('low00001.png', 'normal00001.png'), ('low00002.png', 'normal00002.png')]
+
+
 def test_validation_split_is_fixed_and_disjoint():
     pairs = [(f'l{i}', f'h{i}') for i in range(100)]
     train, val = split_train_val(pairs, 0.05, seed=0)

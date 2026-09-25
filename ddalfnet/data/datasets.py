@@ -1,12 +1,13 @@
 """Paired and unpaired low-light datasets.
 
-Pairs are matched by filename, never by sort order, so a missing or extra
+Pairs are matched by filename (ignoring a low/normal/high prefix), never by sort order, so a missing or extra
 file raises an error instead of silently misaligning every later pair.
 All tensors are returned in [0, 1] at the image's native resolution.
 """
 
 import os
 import random
+import re
 from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -21,20 +22,38 @@ def list_images(folder: str) -> List[str]:
     return sorted(f for f in os.listdir(folder) if f.lower().endswith(IMG_EXTENSIONS))
 
 
+_PAIR_PREFIX = re.compile(r'^(low|normal|high|gt|input|target)[_-]?', re.IGNORECASE)
+
+
+def pair_key(filename: str) -> str:
+    """Filename without extension and without a low/normal/high-style prefix,
+    so LOLv2's ``low00001.png`` and ``normal00001.png`` form a pair."""
+    return _PAIR_PREFIX.sub('', os.path.splitext(filename)[0]).lower()
+
+
+def _keyed(folder: str) -> dict:
+    keyed = {}
+    for f in list_images(folder):
+        key = pair_key(f)
+        if key in keyed:
+            raise ValueError(f"Ambiguous pairing in {folder}: {keyed[key]} and {f}")
+        keyed[key] = f
+    return keyed
+
+
 def find_pairs(root: str, low_folder: str, high_folder: str) -> List[Tuple[str, str]]:
-    """Return (low_path, high_path) pairs matched by filename."""
+    """Return (low_path, high_path) pairs matched by filename (see ``pair_key``)."""
     low_dir = os.path.join(root, low_folder)
     high_dir = os.path.join(root, high_folder)
-    low_files = list_images(low_dir)
-    high_files = set(list_images(high_dir))
-    missing = [f for f in low_files if f not in high_files]
-    extra = sorted(high_files.difference(low_files))
+    low, high = _keyed(low_dir), _keyed(high_dir)
+    missing = sorted(low[k] for k in low.keys() - high.keys())
+    extra = sorted(high[k] for k in high.keys() - low.keys())
     if missing or extra:
         raise ValueError(
             f"Unpaired files under {root}: {len(missing)} low images without a target "
             f"(e.g. {missing[:3]}), {len(extra)} targets without a low image (e.g. {extra[:3]})"
         )
-    return [(os.path.join(low_dir, f), os.path.join(high_dir, f)) for f in low_files]
+    return [(os.path.join(low_dir, low[k]), os.path.join(high_dir, high[k])) for k in sorted(low)]
 
 
 def load_rgb(path: str) -> np.ndarray:
