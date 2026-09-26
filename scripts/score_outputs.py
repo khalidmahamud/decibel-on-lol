@@ -25,15 +25,33 @@ from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
 from ddalfnet.metrics import paired_metrics  # noqa: E402
 
 
+def score_no_reference(args):
+    import pyiqa
+    metrics = {m: pyiqa.create_metric(m, device='cpu') for m in ('niqe', 'brisque')}
+    rows = []
+    for f in list_images(args.pred):
+        x = to_tensor(load_rgb(os.path.join(args.pred, f)))[None]
+        with torch.no_grad():
+            rows.append({'file': f, **{m: float(fn(x).item()) for m, fn in metrics.items()}})
+    summary = {m: float(np.mean([r[m] for r in rows])) for m in metrics}
+    summary.update(pred=args.pred, num_images=len(rows), protocol='no-reference, per-image mean (pyiqa)')
+    os.makedirs(args.output, exist_ok=True)
+    with open(os.path.join(args.output, f'{args.name}_summary.json'), 'w') as fh:
+        json.dump(summary, fh, indent=2)
+    print(args.name, ' '.join(f"{m}={summary[m]:.4f}" for m in metrics))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--pred', required=True, help='folder of enhanced images')
-    parser.add_argument('--gt', required=True, help='folder of ground-truth images')
+    parser.add_argument('--gt', default=None, help='folder of ground-truth images (omit for no-reference NIQE/BRISQUE)')
     parser.add_argument('--name', required=True)
     parser.add_argument('--output', default='./scores')
     parser.add_argument('--no_lpips', action='store_true')
     args = parser.parse_args()
 
+    if args.gt is None:
+        return score_no_reference(args)
     gts = {pair_key(f): f for f in list_images(args.gt)}
     preds = {pair_key(f): f for f in list_images(args.pred)}
     missing = sorted(set(gts) - set(preds))

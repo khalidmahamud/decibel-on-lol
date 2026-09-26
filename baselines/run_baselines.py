@@ -23,7 +23,21 @@ from PIL import Image
 TEST_SETS = {
     'lolv1': 'LOLdataset/eval15/low',
     'lolv2_real': 'LOL-v2/Real_captured/Test/Low',
+    # cross-dataset: evaluated with the LOLv1-trained weights
+    'lsrw_huawei': 'LSRW/Huawei/low',
+    'lsrw_nikon': 'LSRW/Nikon/low',
+    'lsrw_huawei_v2': 'LSRW/Huawei/low',
+    'lsrw_nikon_v2': 'LSRW/Nikon/low',
+    # unpaired (no reference); LOLv1 weights
+    'dicm': 'DICM',
+    'lime': 'LIME',
+    'mef': 'MEF',
+    'npe': '49859913_NPE/NPE',
 }
+WEIGHTS_FOR = {'lolv1': 'lolv1', 'lolv2_real': 'lolv2_real',
+               'lsrw_huawei': 'lolv1', 'lsrw_nikon': 'lolv1',
+               'lsrw_huawei_v2': 'lolv2_real', 'lsrw_nikon_v2': 'lolv2_real',
+               'dicm': 'lolv1', 'lime': 'lolv1', 'mef': 'lolv1', 'npe': 'lolv1'}
 
 
 def load_image(path):
@@ -60,6 +74,13 @@ def retinexformer(code_root, dataset):
 
 
 # ----------------------------------------------------------------------------- HVI-CIDNet
+def pad8(model, x):
+    """Reflect-pad to a multiple of 8 (required by the architecture) and crop back."""
+    h, w = x.shape[-2:]
+    y = model(F.pad(x, (0, -w % 8, 0, -h % 8), 'reflect'))
+    return y[..., :h, :w]
+
+
 def hvi_cidnet(code_root, dataset):
     """Official eval.py: LOLv1 sets trans.gated (saturation x1.3);
     LOLv2-Real sets trans.gated2 with a per-checkpoint output gain alpha."""
@@ -73,11 +94,11 @@ def hvi_cidnet(code_root, dataset):
 
             def official(x, m=model):
                 m.trans.gated, m.trans.gated2 = True, False
-                return m(x)
+                return pad8(m, x)
 
             def raw(x, m=model):
                 m.trans.gated, m.trans.gated2 = False, False
-                return m(x)
+                return pad8(m, x)
             variants[f'{tag}_official'] = official
             variants[f'{tag}_raw'] = raw
     else:
@@ -87,11 +108,11 @@ def hvi_cidnet(code_root, dataset):
 
             def official(x, m=model, a=alpha):
                 m.trans.gated, m.trans.gated2, m.trans.alpha = False, True, a
-                return m(x)
+                return pad8(m, x)
 
             def raw(x, m=model):
                 m.trans.gated, m.trans.gated2, m.trans.alpha = False, False, 1.0
-                return m(x)
+                return pad8(m, x)
             variants[f'{tag}_official'] = official
             variants[f'{tag}_raw'] = raw
     return variants
@@ -113,9 +134,9 @@ def main():
 
     for method in args.methods:
         for dataset in args.datasets:
-            variants = METHODS[method](args.code_root, dataset)
+            variants = METHODS[method](args.code_root, WEIGHTS_FOR[dataset])
             low_dir = os.path.join(args.data_root, TEST_SETS[dataset])
-            files = sorted(f for f in os.listdir(low_dir) if f.lower().endswith(('.png', '.jpg')))
+            files = sorted(f for f in os.listdir(low_dir) if f.lower().endswith(('.png', '.jpg', '.jpeg', '.bmp')))
             for tag, fn in variants.items():
                 name = method if tag == 'official' else f'{method}_{tag}'
                 out_dir = os.path.join(args.output, name, dataset)
