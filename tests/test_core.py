@@ -171,3 +171,71 @@ def test_teacher_forcing_anneal_schedule():
     assert t.teacher_forcing_prob(50) == 0.0 and t.teacher_forcing_prob(99) == 0.0
     t.teacher_forcing_anneal = 0.0
     assert t.teacher_forcing_prob(99) == 0.5
+
+
+def test_tile_histograms_single_tile_equals_global():
+    from ddalfnet.models.tone import tile_histograms
+    v = torch.rand(2, 1, 40, 60)
+    assert torch.allclose(tile_histograms(v, 1, 1, 64)[:, 0], histogram(v, 64), atol=1e-6)
+
+
+def test_local_specify_single_tile_equals_global_and_identity():
+    from ddalfnet.models.tone import local_specify, tile_histograms
+    base = torch.rand(2, 1, 48, 64) * 0.3
+    target = torch.softmax(torch.randn(2, 64), 1)
+    assert torch.allclose(local_specify(base, target[:, None], 1, 1), specify(base, target), atol=1e-5)
+    own = tile_histograms(base, 3, 4, 64) + 1e-6
+    assert (local_specify(base, own, 3, 4) - base).abs().max() < 1e-3
+
+
+def test_local_specify_monotone_per_pixel():
+    """Raising the base value everywhere must never lower the output anywhere."""
+    from ddalfnet.models.tone import local_specify
+    torch.manual_seed(0)
+    base = torch.rand(1, 1, 64, 96) * 0.4
+    target = torch.softmax(torch.randn(1, 6, 64), -1)
+    # same tile histograms for both inputs: shift only inside one bin-free direction via fixed CDFs
+    from ddalfnet.models.tone import tile_histograms, cdf_knots, apply_cdf, apply_quantile, interpolation_weights
+    in_knots = cdf_knots((tile_histograms(base, 2, 3, 64) + 1e-6).reshape(6, 64))
+    tgt_knots = cdf_knots(target.reshape(6, 64))
+    wts = interpolation_weights(64, 96, 2, 3, base.device, base.dtype)
+    def f(v):
+        m = apply_quantile(apply_cdf(v.expand(1, 6, 64, 96).reshape(6, 1, 64, 96), in_knots), tgt_knots).view(1, 6, 64, 96)
+        return (wts[None] * m).sum(1)
+    assert (f(base + 0.05) - f(base) >= -1e-6).all()
+
+
+def test_tiled_model_shapes_teacher_and_loss():
+    from ddalfnet.losses import distribution_loss
+    torch.manual_seed(0)
+    model = DDALFNet(tile_size=32)
+    x, gt = torch.rand(2, 3, 64, 96) * 0.2, torch.rand(2, 3, 64, 96)
+    out = model(x)
+    assert out['grid'] == (2, 3) and out['target_dist'].shape == (2, 6, 64)
+    t = model.global_targets(x, gt)
+    assert t['target_dist'].shape == (2, 6, 64)
+    t['mask'] = torch.tensor([True, False])
+    out = model(x, teacher=t, detach_predictor=True)
+    gt_base = model.split(rgb_to_ycbcr(gt)[:, :1])[-1]
+    loss = distribution_loss(out['target_dist'], gt_base, out['grid'])
+    loss.backward()
+    assert model.predictor.tile_head[0].weight.grad.abs().sum() > 0
+    with torch.no_grad():
+        assert model(torch.rand(1, 3, 37, 53))['output'].shape == (1, 3, 37, 53)
+
+
+def test_global_model_state_dict_unchanged_by_tiling_code():
+    keys = set(DDALFNet().state_dict())
+    assert not any('tile_head' in k for k in keys)
+
+
+def test_lit_local_input_runs_and_trains():
+    torch.manual_seed(0)
+    model = DDALFNet(local_input='lit')
+    x = torch.rand(2, 3, 40, 56) * 0.1
+    out = model(x)
+    assert out['output'].shape == (2, 3, 40, 56)
+    out['output'].mean().backward()
+    assert model.local.encoder1[0].weight.grad.abs().sum() > 0
+    with pytest.raises(ValueError):
+        DDALFNet(local_input='other')

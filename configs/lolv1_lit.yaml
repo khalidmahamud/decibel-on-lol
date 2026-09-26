@@ -1,0 +1,5 @@
+# LOLv1; the local stage restores the preliminary brightened image instead of the dark input
+_base_: lolv1.yaml
+
+model:
+  local_input: lit

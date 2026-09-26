@@ -1,0 +1,5 @@
+# LOLv1; teacher-forcing curriculum + local stage on the preliminary brightened image
+_base_: lolv1_tf_anneal.yaml
+
+model:
+  local_input: lit

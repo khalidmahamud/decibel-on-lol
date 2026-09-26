@@ -6,6 +6,8 @@ model:
   width: 32           # LocalNet base width (32 -> 64 -> 128 channels)
   max_gain: 20.0      # upper bound on the base-layer brightening gain
   chroma_split: false # true: decompose chroma like luminance (see configs/*_chroma.yaml)
+  tile_size: 0        # >0: local target distributions on tiles of about this many pixels
+  local_input: raw    # raw | lit: local stage sees the dark input or the preliminary brightened image
 
 training:
   epochs: 300

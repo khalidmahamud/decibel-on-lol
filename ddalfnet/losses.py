@@ -7,7 +7,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .models.color import rgb_to_ycbcr
-from .models.tone import cdf_knots, histogram
+from .models.tone import cdf_knots, histogram, tile_histograms
 
 
 def gaussian_window(size: int = 11, sigma: float = 1.5) -> torch.Tensor:
@@ -31,11 +31,16 @@ def ssim(pred: torch.Tensor, target: torch.Tensor, window: torch.Tensor) -> torc
     return s.mean()
 
 
-def distribution_loss(pred_masses: torch.Tensor, target_base: torch.Tensor) -> torch.Tensor:
-    """1-Wasserstein distance between predicted and ground-truth base-layer distributions."""
-    k = pred_masses.shape[1]
-    gt_knots = cdf_knots(histogram(target_base, k) + 1e-6)
-    return (cdf_knots(pred_masses) - gt_knots).abs().mean()
+def distribution_loss(pred_masses: torch.Tensor, target_base: torch.Tensor, grid=None) -> torch.Tensor:
+    """1-Wasserstein distance between predicted and ground-truth base-layer
+    distributions: global (B, K), or per tile (B, gh*gw, K) with ``grid``."""
+    k = pred_masses.shape[-1]
+    if grid is None:
+        gt_knots = cdf_knots(histogram(target_base, k) + 1e-6)
+        return (cdf_knots(pred_masses) - gt_knots).abs().mean()
+    b, t, _ = pred_masses.shape
+    gt_knots = cdf_knots((tile_histograms(target_base, *grid, k) + 1e-6).reshape(b * t, k))
+    return (cdf_knots(pred_masses.reshape(b * t, k)) - gt_knots).abs().mean()
 
 
 class EnhancementLoss(nn.Module):
@@ -68,7 +73,7 @@ class EnhancementLoss(nn.Module):
             terms['lpips'] = self.lpips(pred * 2 - 1, target * 2 - 1).mean()
         if self.weights['distribution'] > 0:
             target_base = self.split(rgb_to_ycbcr(target)[:, :1])[-1]
-            terms['distribution'] = distribution_loss(out['target_dist'], target_base)
+            terms['distribution'] = distribution_loss(out['target_dist'], target_base, out.get('grid'))
         if self.weights['chroma_params'] > 0 and global_targets is not None:
             terms['chroma_params'] = (F.mse_loss(out['chroma_matrix'], global_targets['chroma_matrix'])
                                       + F.mse_loss(out['chroma_offset'], global_targets['chroma_offset']))

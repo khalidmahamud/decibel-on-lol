@@ -8,7 +8,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .color import LaplacianSplit, rgb_to_ycbcr, ycbcr_to_rgb
-from .tone import DistributionPredictor, histogram, specify
+from .tone import (DistributionPredictor, grid_shape, histogram, local_specify, specify,
+                   tile_histograms)
 
 
 class ResidualBlock(nn.Module):
@@ -119,14 +120,23 @@ class DDALFNet(nn.Module):
         max_gain: float = 20.0,
         gain_eps: float = 0.01,
         chroma_split: bool = False,
+        tile_size: int = 0,
+        local_input: str = 'raw',
     ):
         super().__init__()
         self.num_details = num_bands - 1
         self.max_gain = max_gain
         self.gain_eps = gain_eps
         self.chroma_split = chroma_split
+        # 0: one global target distribution; > 0: a grid of tiles of about this many pixels
+        self.tile_size = tile_size
+        # 'raw': the local stage sees the low-light input;
+        # 'lit': it sees the preliminary brightened image (pure gain transfer) instead
+        if local_input not in ('raw', 'lit'):
+            raise ValueError("local_input must be 'raw' or 'lit'")
+        self.local_input = local_input
         self.split = LaplacianSplit(num_bands)
-        self.predictor = DistributionPredictor(num_bins)
+        self.predictor = DistributionPredictor(num_bins, tiled=tile_size > 0)
         # outputs: detail gains, chroma (base) gain, dCb, dCr, dY[, chroma detail gains]
         n_out = self.num_details + 4 + (self.num_details if chroma_split else 0)
         self.local = LocalNet(in_channels=6, out_channels=n_out, width=width)
@@ -143,6 +153,12 @@ class DDALFNet(nn.Module):
     # ------------------------------------------------------------------ helpers
     def _gain(self, base: torch.Tensor, base_out: torch.Tensor) -> torch.Tensor:
         return ((base_out + self.gain_eps) / (base.clamp_min(0) + self.gain_eps)).clamp(max=self.max_gain)
+
+    def _grid(self, base: torch.Tensor):
+        return grid_shape(base.shape[-2], base.shape[-1], self.tile_size) if self.tile_size else None
+
+    def _specify(self, base: torch.Tensor, target: torch.Tensor, grid) -> torch.Tensor:
+        return specify(base, target) if grid is None else local_specify(base, target, *grid)
 
     def _smooth(self, c: torch.Tensor) -> torch.Tensor:
         """Blur each channel with the finest Gaussian of the Laplacian split."""
@@ -166,9 +182,10 @@ class DDALFNet(nn.Module):
         base, gt_base = self.split(yc[:, :1])[-1], self.split(gtc[:, :1])[-1]
 
         k = self.predictor.num_bins
-        target = histogram(gt_base, k) + 1e-6
-        target = target / target.sum(dim=1, keepdim=True)
-        gain = self._gain(base, specify(base, target))
+        grid = self._grid(base)
+        target = (histogram(gt_base, k) if grid is None else tile_histograms(gt_base, *grid, k)) + 1e-6
+        target = target / target.sum(dim=-1, keepdim=True)
+        gain = self._gain(base, self._specify(base, target, grid))
 
         c_in = self._smooth(yc[:, 1:] - 0.5).flatten(2)                # (B, 2, N)
         c_gt = self._smooth(gtc[:, 1:] - 0.5).flatten(2).transpose(1, 2)  # (B, N, 2)
@@ -207,8 +224,11 @@ class DDALFNet(nn.Module):
         y, chroma = ycbcr[:, :1], ycbcr[:, 1:] - 0.5
         *details, base = self.split(y)
 
+        k = self.predictor.num_bins
+        grid = self._grid(base)
         target, chroma_matrix, chroma_offset = self.predictor(
-            x_pad, base, histogram(base, self.predictor.num_bins))
+            x_pad, base, histogram(base, k),
+            tile_hist=None if grid is None else tile_histograms(base, *grid, k), grid=grid)
         used = {'target_dist': target, 'chroma_matrix': chroma_matrix, 'chroma_offset': chroma_offset}
         if detach_predictor:
             used = {k: v.detach() for k, v in used.items()}
@@ -223,10 +243,17 @@ class DDALFNet(nn.Module):
 
         chroma = (torch.einsum('bij,bjhw->bihw', used['chroma_matrix'], chroma)
                   + used['chroma_offset'][:, :, None, None])
-        base_out = specify(base, used['target_dist'])
+        base_out = self._specify(base, used['target_dist'], grid)
         gain = self._gain(base, base_out)
 
-        feats = torch.cat([x_pad, y, base_out, gain.log() / math.log(self.max_gain)], dim=1)
+        log_gain = gain.log() / math.log(self.max_gain)
+        if self.local_input == 'lit':
+            # preliminary result: global exposure/colour applied, full gain on details and chroma
+            y_pre = base_out + gain * sum(details)
+            rgb_pre = ycbcr_to_rgb(torch.cat([y_pre, gain * chroma + 0.5], dim=1)).clamp(0, 1)
+            feats = torch.cat([rgb_pre, y_pre.clamp(0, 1), base_out, log_gain], dim=1)
+        else:
+            feats = torch.cat([x_pad, y, base_out, log_gain], dim=1)
         o = self.local(feats)
         nd = self.num_details
         detail_gain = 1.5 * torch.sigmoid(o[:, :nd])
@@ -249,6 +276,7 @@ class DDALFNet(nn.Module):
         return {
             'output': rgb[crop],
             'target_dist': target,
+            'grid': grid,
             'chroma_matrix': chroma_matrix,
             'chroma_offset': chroma_offset,
             'base': base[crop],
