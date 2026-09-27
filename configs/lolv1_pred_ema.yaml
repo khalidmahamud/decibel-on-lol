@@ -1,0 +1,5 @@
+# higher-resolution predictor + EMA
+_base_: lolv1_pred.yaml
+
+training:
+  ema_decay: 0.999

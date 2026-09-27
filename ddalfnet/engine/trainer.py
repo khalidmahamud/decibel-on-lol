@@ -1,5 +1,6 @@
 """Training loop with validation-based checkpoint selection and exact resume."""
 
+import copy
 import json
 import math
 import os
@@ -74,6 +75,13 @@ class Trainer:
         # (the local stage then finishes training on predicted global parameters)
         self.teacher_forcing_anneal = t.get('teacher_forcing_anneal', 0.0)
         self.monitor_loader = monitor_loader
+        # exponential moving average of the weights (0 = off); used for validation and saved as 'model'
+        self.ema_decay = t.get('ema_decay', 0.0)
+        self.ema = None
+        if self.ema_decay > 0:
+            self.ema = copy.deepcopy(self.model).eval()
+            for p in self.ema.parameters():
+                p.requires_grad_(False)
 
         self.criterion = EnhancementLoss(model.split, **config.get('loss', {})).to(device)
         self.optimizer = torch.optim.Adam(model.parameters(), lr=t['lr'], betas=(0.9, 0.999),
@@ -96,9 +104,21 @@ class Trainer:
         self.history = {'train': [], 'val': [], 'monitor': []}
 
     # ------------------------------------------------------------------ checkpoints
+    @torch.no_grad()
+    def update_ema(self) -> None:
+        for e, p in zip(self.ema.parameters(), self.model.parameters()):
+            e.mul_(self.ema_decay).add_(p.detach(), alpha=1 - self.ema_decay)
+        for e, b in zip(self.ema.buffers(), self.model.buffers()):
+            e.copy_(b)
+
+    @property
+    def eval_model(self) -> torch.nn.Module:
+        return self.ema if self.ema is not None else self.model
+
     def save(self, name: str, epoch: int) -> None:
         torch.save({
-            'model': self.model.state_dict(),
+            'model': self.eval_model.state_dict(),
+            'model_train': self.model.state_dict() if self.ema is not None else None,
             'optimizer': self.optimizer.state_dict(),
             'scheduler': self.scheduler.state_dict(),
             'epoch': epoch,
@@ -111,7 +131,11 @@ class Trainer:
 
     def resume(self, path: str) -> None:
         ckpt = torch.load(path, map_location=self.device, weights_only=False)
-        self.model.load_state_dict(ckpt['model'])
+        if self.ema is not None:
+            self.ema.load_state_dict(ckpt['model'])
+            self.model.load_state_dict(ckpt['model_train'])
+        else:
+            self.model.load_state_dict(ckpt['model'])
         self.optimizer.load_state_dict(ckpt['optimizer'])
         self.scheduler.load_state_dict(ckpt['scheduler'])
         self.start_epoch = ckpt['epoch'] + 1
@@ -148,6 +172,8 @@ class Trainer:
                 torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
             self.optimizer.step()
             self.scheduler.step()
+            if self.ema is not None:
+                self.update_ema()
             for k, v in terms.items():
                 sums[k] = sums.get(k, 0.0) + v.item()
             n += 1
@@ -166,7 +192,7 @@ class Trainer:
 
             last = epoch == self.epochs - 1
             if self.val_loader is not None and ((epoch + 1) % self.validate_every == 0 or last):
-                val = validate_psnr(self.model, self.val_loader, self.device)
+                val = validate_psnr(self.eval_model, self.val_loader, self.device)
                 self.history['val'].append({'epoch': epoch + 1, 'psnr': val})
                 msg += f" | val PSNR {val:.3f}"
                 if val > self.best_psnr:
@@ -174,7 +200,7 @@ class Trainer:
                     self.save('best.pth', epoch)
                     msg += " (best)"
                 if self.monitor_loader is not None:
-                    mon = validate_psnr(self.model, self.monitor_loader, self.device)
+                    mon = validate_psnr(self.eval_model, self.monitor_loader, self.device)
                     self.history['monitor'].append({'epoch': epoch + 1, 'psnr': mon})
                     msg += f" | monitor PSNR {mon:.3f} (analysis only, not used for selection)"
             print(msg, flush=True)

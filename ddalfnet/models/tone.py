@@ -70,10 +70,13 @@ class DistributionPredictor(nn.Module):
     """Predict, from global image statistics, the target luminance distribution
     and a global chroma transform (2x2 matrix + offset on Cb/Cr)."""
 
-    def __init__(self, num_bins: int = 64, width: int = 32, size: int = 128, tiled: bool = False):
+    def __init__(self, num_bins: int = 64, width: int = 32, size: int = 128, tiled: bool = False,
+                 keep_aspect: bool = False, extra_blocks: int = 0):
         super().__init__()
         self.num_bins = num_bins
         self.size = size
+        # keep_aspect: resize so the short side is ``size`` instead of squashing to size x size
+        self.keep_aspect = keep_aspect
 
         def block(cin, cout):
             return nn.Sequential(
@@ -85,6 +88,7 @@ class DistributionPredictor(nn.Module):
         self.features = nn.Sequential(
             block(4, width // 2), block(width // 2, width),
             block(width, 2 * width), block(2 * width, 2 * width),
+            *[block(2 * width, 2 * width) for _ in range(extra_blocks)],
         )
         self.head = nn.Sequential(
             nn.Linear(4 * width + num_bins, 128),
@@ -108,7 +112,12 @@ class DistributionPredictor(nn.Module):
         (B, K), or (B, gh*gw, K) when ``grid`` and ``tile_hist`` are given --
         chroma matrix (B, 2, 2), chroma offset (B, 2))."""
         x = torch.cat([rgb, base], dim=1)
-        x = F.interpolate(x, size=(self.size, self.size), mode='bilinear', align_corners=False)
+        if self.keep_aspect:
+            h, w = x.shape[-2:]
+            size = (self.size, max(1, round(self.size * w / h))) if h <= w else (max(1, round(self.size * h / w)), self.size)
+        else:
+            size = (self.size, self.size)
+        x = F.interpolate(x, size=size, mode='bilinear', align_corners=False)
         f = self.features(x)
         pooled = torch.cat([f.mean(dim=(2, 3)), f.amax(dim=(2, 3))], dim=1)
         out = self.head(torch.cat([pooled, input_hist], dim=1))

@@ -122,6 +122,10 @@ class DDALFNet(nn.Module):
         chroma_split: bool = False,
         tile_size: int = 0,
         local_input: str = 'raw',
+        predictor_size: int = 128,
+        predictor_width: int = 32,
+        predictor_keep_aspect: bool = False,
+        predictor_extra_blocks: int = 0,
     ):
         super().__init__()
         self.num_details = num_bands - 1
@@ -136,7 +140,9 @@ class DDALFNet(nn.Module):
             raise ValueError("local_input must be 'raw' or 'lit'")
         self.local_input = local_input
         self.split = LaplacianSplit(num_bands)
-        self.predictor = DistributionPredictor(num_bins, tiled=tile_size > 0)
+        self.predictor = DistributionPredictor(num_bins, width=predictor_width, size=predictor_size,
+                                               tiled=tile_size > 0, keep_aspect=predictor_keep_aspect,
+                                               extra_blocks=predictor_extra_blocks)
         # outputs: detail gains, chroma (base) gain, dCb, dCr, dY[, chroma detail gains]
         n_out = self.num_details + 4 + (self.num_details if chroma_split else 0)
         self.local = LocalNet(in_channels=6, out_channels=n_out, width=width)

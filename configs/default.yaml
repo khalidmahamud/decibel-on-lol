@@ -8,6 +8,10 @@ model:
   chroma_split: false # true: decompose chroma like luminance (see configs/*_chroma.yaml)
   tile_size: 0        # >0: local target distributions on tiles of about this many pixels
   local_input: raw    # raw | lit: local stage sees the dark input or the preliminary brightened image
+  predictor_size: 128          # predictor input: size x size, or short side when keep_aspect
+  predictor_width: 32
+  predictor_keep_aspect: false
+  predictor_extra_blocks: 0    # extra stride-2 blocks (larger receptive field)
 
 training:
   epochs: 300

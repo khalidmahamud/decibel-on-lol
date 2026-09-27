@@ -239,3 +239,36 @@ def test_lit_local_input_runs_and_trains():
     assert model.local.encoder1[0].weight.grad.abs().sum() > 0
     with pytest.raises(ValueError):
         DDALFNet(local_input='other')
+
+
+def test_predictor_options_shapes_and_default_state_dict():
+    torch.manual_seed(0)
+    default_keys = set(DDALFNet().state_dict())
+    assert set(DDALFNet(predictor_keep_aspect=True, predictor_size=128).state_dict()) == default_keys
+    model = DDALFNet(predictor_size=192, predictor_width=48, predictor_keep_aspect=True, predictor_extra_blocks=1)
+    for shape in [(1, 3, 40, 96), (1, 3, 96, 40)]:
+        out = model(torch.rand(*shape) * 0.1)
+        assert out['output'].shape == shape
+        assert torch.allclose(out['target_dist'].sum(-1), torch.ones(1))
+
+
+def test_ema_tracks_weights_and_resumes(tmp_path):
+    from ddalfnet.engine.trainer import Trainer
+    torch.manual_seed(0)
+    model = DDALFNet()
+    batch = {'low': torch.rand(2, 3, 32, 32) * 0.1, 'high': torch.rand(2, 3, 32, 32)}
+    config = {'training': {'epochs': 1, 'lr': 1e-3, 'warmup_steps': 1, 'ema_decay': 0.5},
+              'loss': {'lpips': 0.0}}
+    trainer = Trainer(model, [batch], None, config, str(tmp_path), device='cpu')
+    before = [p.clone() for p in trainer.ema.parameters()]
+    trainer.train_epoch(0)
+    moved = [e for e, b, p in zip(trainer.ema.parameters(), before, model.parameters()) if not torch.equal(e, b)]
+    assert moved   # EMA follows the trained weights ...
+    assert any(not torch.equal(e, p) for e, p in zip(trainer.ema.parameters(), model.parameters()))  # ... with lag
+    trainer.save('latest.pth', 0)
+    other = Trainer(DDALFNet(), [batch], None, config, str(tmp_path), device='cpu')
+    other.resume(str(tmp_path / 'latest.pth'))
+    for a, b in zip(other.model.parameters(), model.parameters()):
+        assert torch.equal(a, b)
+    for a, b in zip(other.ema.parameters(), trainer.ema.parameters()):
+        assert torch.equal(a, b)

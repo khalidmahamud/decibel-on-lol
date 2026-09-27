@@ -1,0 +1,5 @@
+# lolv1 + exponential moving average of the weights (validation and best.pth use the EMA weights)
+_base_: lolv1.yaml
+
+training:
+  ema_decay: 0.999

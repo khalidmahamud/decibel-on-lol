@@ -1,0 +1,8 @@
+# lolv1 with a higher-resolution global predictor: aspect-preserving input (short side 256)
+# and one extra stride-2 block, so exposure is estimated from more image detail
+_base_: lolv1.yaml
+
+model:
+  predictor_size: 256
+  predictor_keep_aspect: true
+  predictor_extra_blocks: 1
