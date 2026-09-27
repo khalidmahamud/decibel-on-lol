@@ -308,7 +308,16 @@ def llflow(code_root, dataset):
         his = torch.from_numpy(his.astype(np.float32) / 255).permute(2, 0, 1)[None]
         lq = torch.cat([torch.log(torch.clamp(x + 1e-3, min=1e-3)), his], 1)
         return model.get_sr(lq=lq, heat=None)
-    return {'official': lambda x: pad_to(x, 2, net)}
+    def run(x):
+        h, w = x.shape[-2:]
+        if h % 8 == 0 and w % 8 == 0:   # LOL/LSRW sizes: as in test.py (pad to a multiple of 2)
+            return pad_to(x, 2, net)
+        # other sizes: as in test_unpaired.py, centred cv2.BORDER_REFLECT padding by 16 - (size % 16)
+        ph, pw = 16 - h % 16, 16 - w % 16
+        t, l = ph // 2, pw // 2
+        z = torch.from_numpy(np.pad(x[0].numpy(), ((0, 0), (t, ph - t), (l, pw - l)), 'symmetric'))[None]
+        return net(z)[..., t:t + h, l:l + w]
+    return {'official': run}
 
 
 def gsad(code_root, dataset):
