@@ -1,0 +1,5 @@
+# EMA without distribution supervision: the predictor is trained end to end by the pixel losses only
+_base_: lolv1_ema.yaml
+
+loss:
+  distribution: 0.0

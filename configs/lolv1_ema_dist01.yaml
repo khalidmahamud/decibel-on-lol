@@ -1,0 +1,6 @@
+# EMA + weaker distribution supervision (0.1 instead of 1.0): the predictor's exposure is then
+# driven mainly by the pixel losses (the W1 term was ~45% of the total loss at weight 1.0)
+_base_: lolv1_ema.yaml
+
+loss:
+  distribution: 0.1
