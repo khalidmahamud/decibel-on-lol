@@ -47,7 +47,7 @@ class ChannelAttention(nn.Module):
 class LocalNet(nn.Module):
     """Encoder-context-decoder that predicts per-pixel modulation maps."""
 
-    def __init__(self, in_channels: int, out_channels: int, width: int = 32):
+    def __init__(self, in_channels: int, out_channels: int, width: int = 32, exposure_head: bool = False):
         super().__init__()
         w1, w2, w3 = width, 2 * width, 4 * width
 
@@ -84,16 +84,26 @@ class LocalNet(nn.Module):
         self.up1 = up(w2, w1)
         self.decoder1 = conv(2 * w1, w1)
         self.head = nn.Conv2d(w1, out_channels, 3, 1, 1)
+        # optional scalar log-exposure correction from the pooled full-resolution context
+        self.exposure_head = nn.Linear(w3, 1) if exposure_head else None
+        if exposure_head:
+            nn.init.zeros_(self.exposure_head.weight)
+            nn.init.zeros_(self.exposure_head.bias)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Input height and width must be multiples of 4."""
+    def forward(self, x: torch.Tensor):
+        """Input height and width must be multiples of 4. Returns the modulation maps, and
+        also a (B,) log-exposure correction when the exposure head is enabled."""
         e1 = self.encoder1(x)
         e2 = self.encoder2(e1)
         e3 = self.encoder3(e2)
-        m = self.middle(e3) + self.global_context(e3)
+        context = self.global_context(e3)
+        m = self.middle(e3) + context
         d2 = self.decoder2(torch.cat([self.up2(m), e2], dim=1))
         d1 = self.decoder1(torch.cat([self.up1(d2), e1], dim=1))
-        return self.head(d1)
+        maps = self.head(d1)
+        if self.exposure_head is None:
+            return maps
+        return maps, self.exposure_head(context.flatten(1))[:, 0]
 
 
 class DDALFNet(nn.Module):
@@ -126,6 +136,7 @@ class DDALFNet(nn.Module):
         predictor_width: int = 32,
         predictor_keep_aspect: bool = False,
         predictor_extra_blocks: int = 0,
+        exposure_refine: bool = False,
     ):
         super().__init__()
         self.num_details = num_bands - 1
@@ -145,7 +156,10 @@ class DDALFNet(nn.Module):
                                                extra_blocks=predictor_extra_blocks)
         # outputs: detail gains, chroma (base) gain, dCb, dCr, dY[, chroma detail gains]
         n_out = self.num_details + 4 + (self.num_details if chroma_split else 0)
-        self.local = LocalNet(in_channels=6, out_channels=n_out, width=width)
+        # exposure_refine: the local stage, which sees the full-resolution image and is trained by the
+        # pixel losses, also predicts a bounded global exposure factor exp(0.5 tanh(c)) on the output
+        self.exposure_refine = exposure_refine
+        self.local = LocalNet(in_channels=6, out_channels=n_out, width=width, exposure_head=exposure_refine)
 
         last = self.local.head
         nn.init.normal_(last.weight, std=1e-3)
@@ -261,6 +275,9 @@ class DDALFNet(nn.Module):
         else:
             feats = torch.cat([x_pad, y, base_out, log_gain], dim=1)
         o = self.local(feats)
+        if self.exposure_refine:
+            o, log_exposure = o
+            log_exposure = 0.5 * torch.tanh(log_exposure)
         nd = self.num_details
         detail_gain = 1.5 * torch.sigmoid(o[:, :nd])
         chroma_gain = 2.0 * torch.sigmoid(o[:, nd:nd + 1])
@@ -276,6 +293,9 @@ class DDALFNet(nn.Module):
                                  + sum(c_detail_gain[:, i:i + 1] * d for i, d in enumerate(c_details))) + d_chroma
         else:
             chroma_out = chroma_gain * gain * chroma + d_chroma
+        if self.exposure_refine:
+            factor = log_exposure.exp().view(-1, 1, 1, 1)
+            y_out, chroma_out = y_out * factor, chroma_out * factor
         rgb = ycbcr_to_rgb(torch.cat([y_out, chroma_out + 0.5], dim=1)).clamp(0, 1)
 
         crop = (..., slice(0, h), slice(0, w))
@@ -288,4 +308,5 @@ class DDALFNet(nn.Module):
             'base': base[crop],
             'base_out': base_out[crop],
             'gain': gain[crop],
+            'exposure': log_exposure.exp() if self.exposure_refine else None,
         }

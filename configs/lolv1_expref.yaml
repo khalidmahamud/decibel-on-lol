@@ -1,0 +1,6 @@
+# lolv1 + exposure refinement: the local stage (full resolution, pixel-supervised) predicts a
+# bounded global exposure factor on the output, correcting the predicted distribution's exposure
+_base_: lolv1.yaml
+
+model:
+  exposure_refine: true

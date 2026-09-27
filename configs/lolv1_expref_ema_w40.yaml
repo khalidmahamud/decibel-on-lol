@@ -1,0 +1,5 @@
+# exposure refinement + EMA + wider local stage (40 -> 80 -> 160 channels)
+_base_: lolv1_expref_ema.yaml
+
+model:
+  width: 40

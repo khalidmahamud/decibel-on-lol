@@ -272,3 +272,17 @@ def test_ema_tracks_weights_and_resumes(tmp_path):
         assert torch.equal(a, b)
     for a, b in zip(other.ema.parameters(), trainer.ema.parameters()):
         assert torch.equal(a, b)
+
+
+def test_exposure_refine_starts_as_identity_and_learns():
+    torch.manual_seed(0)
+    refined = DDALFNet(exposure_refine=True)
+    plain = DDALFNet()
+    plain.load_state_dict({k: v for k, v in refined.state_dict().items() if 'exposure_head' not in k})
+    x = torch.rand(2, 3, 40, 56) * 0.1
+    out = refined(x)
+    assert torch.allclose(out['output'], plain(x)['output'], atol=1e-6)
+    assert torch.allclose(out['exposure'], torch.ones(2))
+    out['output'].mean().backward()
+    assert refined.local.exposure_head.bias.grad.abs() > 0
+    assert set(plain.state_dict()) == set(DDALFNet().state_dict())

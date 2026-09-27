@@ -12,6 +12,7 @@ model:
   predictor_width: 32
   predictor_keep_aspect: false
   predictor_extra_blocks: 0    # extra stride-2 blocks (larger receptive field)
+  exposure_refine: false       # local stage also predicts a global exposure factor
 
 training:
   epochs: 300

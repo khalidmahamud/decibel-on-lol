@@ -1,0 +1,5 @@
+# exposure refinement + EMA
+_base_: lolv1_expref.yaml
+
+training:
+  ema_decay: 0.999
