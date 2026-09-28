@@ -6,8 +6,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .models.color import rgb_to_ycbcr
-from .models.tone import cdf_knots, histogram, tile_histograms
+from .models.color import rgb_to_ycbcr, ycbcr_to_rgb
+from .models.tone import apply_cdf, apply_quantile, cdf_knots, histogram, tile_histograms
 
 
 def gaussian_window(size: int = 11, sigma: float = 1.5) -> torch.Tensor:
@@ -43,6 +43,44 @@ def distribution_loss(pred_masses: torch.Tensor, target_base: torch.Tensor, grid
     return (cdf_knots(pred_masses.reshape(b * t, k)) - gt_knots).abs().mean()
 
 
+def _ridge_fit(x: torch.Tensor, y: torch.Tensor, ridge: float) -> torch.Tensor:
+    """Per-image least squares y ~ [x, 1] @ W with ridge towards the identity map; x (B, N, c), y (B, N, d)."""
+    X = torch.cat([x, torch.ones_like(x[..., :1])], dim=-1)
+    xtx = X.transpose(1, 2) @ X
+    lam = ridge * xtx.diagonal(dim1=1, dim2=2).mean(dim=1).clamp_min(1e-8)[:, None, None]
+    eye = torch.eye(X.shape[-1], device=x.device, dtype=x.dtype)
+    w0 = torch.zeros(X.shape[-1], y.shape[-1], device=x.device, dtype=x.dtype)
+    w0[:min(x.shape[-1], y.shape[-1]), :min(x.shape[-1], y.shape[-1])] = torch.eye(min(x.shape[-1], y.shape[-1]))
+    return torch.linalg.solve(xtx + lam * eye, X.transpose(1, 2) @ y + lam * w0)
+
+
+def photometric_align(pred: torch.Tensor, target: torch.Tensor, mode: str = 'affine',
+                      ridge: float = 1e-3, num_bins: int = 64) -> torch.Tensor:
+    """Align ``pred`` to ``target`` with a closed-form global map whose parameters receive no gradient
+    (the map is still applied differentiably to ``pred``).
+
+    affine:   per-image RGB 3x3 matrix + bias (as in PAL, Li et al. 2026).
+    monotone: the model's own global form -- a monotone tone curve on Y (histogram specification of the
+              prediction's Y to the target's Y) and a 2x2 matrix + offset on the chroma."""
+    b = pred.shape[0]
+    if mode == 'affine':
+        x = pred.reshape(b, 3, -1).transpose(1, 2)
+        w = _ridge_fit(x.detach(), target.reshape(b, 3, -1).transpose(1, 2), ridge)
+        aligned = torch.cat([x, torch.ones_like(x[..., :1])], dim=-1) @ w
+        return aligned.transpose(1, 2).reshape(pred.shape)
+    if mode != 'monotone':
+        raise ValueError("mode must be 'affine' or 'monotone'")
+    p, t = rgb_to_ycbcr(pred), rgb_to_ycbcr(target)
+    y = p[:, :1]
+    knots_p = cdf_knots(histogram(y, num_bins) + 1e-6)
+    knots_t = cdf_knots(histogram(t[:, :1], num_bins) + 1e-6)
+    y_al = apply_quantile(apply_cdf(y, knots_p), knots_t)         # knots are constants; gradient w.r.t. y only
+    c = (p[:, 1:] - 0.5).reshape(b, 2, -1).transpose(1, 2)
+    w = _ridge_fit(c.detach(), (t[:, 1:] - 0.5).reshape(b, 2, -1).transpose(1, 2), ridge)
+    c_al = (torch.cat([c, torch.ones_like(c[..., :1])], dim=-1) @ w).transpose(1, 2).reshape(b, 2, *pred.shape[-2:])
+    return ycbcr_to_rgb(torch.cat([y_al, c_al + 0.5], dim=1))
+
+
 class EnhancementLoss(nn.Module):
     """L1 + (1 - SSIM) + LPIPS on the output, plus supervision of the global
     parameters: the predicted distribution (always) and, when closed-form
@@ -50,10 +88,12 @@ class EnhancementLoss(nn.Module):
 
     def __init__(self, split: nn.Module, l1: float = 1.0, ssim: float = 0.2,
                  lpips: float = 0.05, distribution: float = 1.0, chroma_params: float = 0.0,
-                 dense: float = 0.0, lpips_net: str = 'alex'):
+                 dense: float = 0.0, pal: float = 0.0, pal_mode: str = 'affine', lpips_net: str = 'alex'):
         super().__init__()
         self.weights = {'l1': l1, 'ssim': ssim, 'lpips': lpips, 'distribution': distribution,
-                        'chroma_params': chroma_params, 'dense': dense}
+                        'chroma_params': chroma_params, 'dense': dense, 'pal': pal}
+        # photometric alignment loss: L1 after a closed-form, stop-gradient global alignment to the target
+        self.pal_mode = pal_mode
         self.split = split
         self.register_buffer('window', gaussian_window(), persistent=False)
         self.lpips = None
@@ -81,6 +121,8 @@ class EnhancementLoss(nn.Module):
             log_map = out['illum_map']
             ref = F.adaptive_avg_pool2d(target_base, log_map.shape[-2:]).clamp_min(0)
             terms['dense'] = F.l1_loss(log_map, torch.log(ref + 1e-3))
+        if self.weights['pal'] > 0:
+            terms['pal'] = F.l1_loss(photometric_align(pred, target, self.pal_mode), target)
         if self.weights['chroma_params'] > 0 and global_targets is not None:
             terms['chroma_params'] = (F.mse_loss(out['chroma_matrix'], global_targets['chroma_matrix'])
                                       + F.mse_loss(out['chroma_offset'], global_targets['chroma_offset']))

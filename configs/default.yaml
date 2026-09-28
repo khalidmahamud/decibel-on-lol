@@ -31,6 +31,8 @@ loss:
   lpips: 0.05
   distribution: 1.0   # supervision of the predicted distribution (0 disables)
   dense: 0.0          # dense supervision of the illumination map (predictor_mode: dense)
+  pal: 0.0            # photometric alignment loss weight (L1 after stop-gradient global alignment)
+  pal_mode: affine    # affine (RGB 3x3 + bias) | monotone (tone curve on Y + chroma 2x2)
 
 data:
   patch_size: 256

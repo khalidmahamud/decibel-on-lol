@@ -1,0 +1,7 @@
+# lolv1 + photometric alignment loss (PAL, Li et al. 2026): + 0.6 * L1 after a closed-form,
+# stop-gradient per-image RGB affine alignment of the output to the reference
+_base_: lolv1.yaml
+
+loss:
+  pal: 0.6
+  pal_mode: affine

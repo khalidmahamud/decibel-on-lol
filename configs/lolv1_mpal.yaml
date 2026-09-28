@@ -1,0 +1,7 @@
+# lolv1 + monotone photometric alignment: alignment in the model's own global form, i.e. a monotone
+# tone curve on Y (histogram specification) and a 2x2 + offset chroma transform, stop-gradient
+_base_: lolv1.yaml
+
+loss:
+  pal: 0.6
+  pal_mode: monotone

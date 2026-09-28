@@ -4,6 +4,7 @@ import sys
 import numpy as np
 import pytest
 import torch
+import torch.nn.functional as F
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -313,3 +314,27 @@ def test_dense_predictor_model_and_loss():
     with pytest.raises(ValueError):
         DDALFNet(predictor_mode='other')
     assert set(DDALFNet().state_dict()) == set(DDALFNet(predictor_mode='hist').state_dict())
+
+
+@pytest.mark.parametrize('mode', ['affine', 'monotone'])
+def test_photometric_align_recovers_global_distortion_and_passes_gradient(mode):
+    from ddalfnet.losses import photometric_align
+    torch.manual_seed(0)
+    target = F.avg_pool2d(torch.rand(2, 3, 64, 64), 5, 1, 2) * 0.8 + 0.1     # smooth, in-gamut
+    pred = (0.55 * target + 0.02).requires_grad_(True)                           # global photometric distortion
+    aligned = photometric_align(pred, target, mode)
+    assert aligned.shape == target.shape
+    assert (aligned - target).abs().mean() < (pred - target).abs().mean() * 0.1
+    aligned.sum().backward()
+    assert pred.grad.abs().sum() > 0
+    with pytest.raises(ValueError):
+        photometric_align(pred, target, 'other')
+
+
+def test_pal_term_in_loss():
+    from ddalfnet.losses import EnhancementLoss
+    model = DDALFNet()
+    x, y = torch.rand(2, 3, 32, 32) * 0.1, torch.rand(2, 3, 32, 32)
+    for mode in ('affine', 'monotone'):
+        terms = EnhancementLoss(model.split, lpips=0.0, pal=0.6, pal_mode=mode)(model(x), y)
+        assert 'pal' in terms and torch.isfinite(terms['total'])
