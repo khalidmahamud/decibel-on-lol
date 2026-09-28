@@ -50,10 +50,10 @@ class EnhancementLoss(nn.Module):
 
     def __init__(self, split: nn.Module, l1: float = 1.0, ssim: float = 0.2,
                  lpips: float = 0.05, distribution: float = 1.0, chroma_params: float = 0.0,
-                 lpips_net: str = 'alex'):
+                 dense: float = 0.0, lpips_net: str = 'alex'):
         super().__init__()
         self.weights = {'l1': l1, 'ssim': ssim, 'lpips': lpips, 'distribution': distribution,
-                        'chroma_params': chroma_params}
+                        'chroma_params': chroma_params, 'dense': dense}
         self.split = split
         self.register_buffer('window', gaussian_window(), persistent=False)
         self.lpips = None
@@ -71,9 +71,16 @@ class EnhancementLoss(nn.Module):
             terms['ssim'] = 1 - ssim(pred, target, self.window)
         if self.lpips is not None:
             terms['lpips'] = self.lpips(pred * 2 - 1, target * 2 - 1).mean()
+        target_base = None
         if self.weights['distribution'] > 0:
             target_base = self.split(rgb_to_ycbcr(target)[:, :1])[-1]
             terms['distribution'] = distribution_loss(out['target_dist'], target_base, out.get('grid'))
+        if self.weights['dense'] > 0 and out.get('illum_map') is not None:
+            if target_base is None:
+                target_base = self.split(rgb_to_ycbcr(target)[:, :1])[-1]
+            log_map = out['illum_map']
+            ref = F.adaptive_avg_pool2d(target_base, log_map.shape[-2:]).clamp_min(0)
+            terms['dense'] = F.l1_loss(log_map, torch.log(ref + 1e-3))
         if self.weights['chroma_params'] > 0 and global_targets is not None:
             terms['chroma_params'] = (F.mse_loss(out['chroma_matrix'], global_targets['chroma_matrix'])
                                       + F.mse_loss(out['chroma_offset'], global_targets['chroma_offset']))

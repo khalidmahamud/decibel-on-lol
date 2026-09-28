@@ -286,3 +286,30 @@ def test_exposure_refine_starts_as_identity_and_learns():
     out['output'].mean().backward()
     assert refined.local.exposure_head.bias.grad.abs() > 0
     assert set(plain.state_dict()) == set(DDALFNet().state_dict())
+
+
+def test_soft_histogram_is_normalised_and_differentiable():
+    from ddalfnet.models.tone import soft_histogram
+    v = torch.rand(2, 1, 8, 8, requires_grad=True)
+    h = soft_histogram(v, 64)
+    assert h.shape == (2, 64) and torch.allclose(h.sum(1), torch.ones(2))
+    (h * torch.arange(64.)).sum().backward()
+    assert v.grad.abs().sum() > 0
+
+
+def test_dense_predictor_model_and_loss():
+    from ddalfnet.losses import EnhancementLoss
+    torch.manual_seed(0)
+    model = DDALFNet(predictor_mode='dense')
+    x, y = torch.rand(2, 3, 64, 96) * 0.1, torch.rand(2, 3, 64, 96)
+    out = model(x)
+    assert out['output'].shape == x.shape
+    assert out['illum_map'].shape == (2, 1, 4, 6)          # 1/16 of the input
+    assert torch.allclose(out['target_dist'].sum(-1), torch.ones(2))
+    terms = EnhancementLoss(model.split, lpips=0.0, dense=1.0)(out, y)
+    assert 'dense' in terms
+    terms['dense'].backward()
+    assert model.predictor.map_head[-1].bias.grad.abs() > 0
+    with pytest.raises(ValueError):
+        DDALFNet(predictor_mode='other')
+    assert set(DDALFNet().state_dict()) == set(DDALFNet(predictor_mode='hist').state_dict())

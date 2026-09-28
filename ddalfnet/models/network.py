@@ -8,7 +8,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .color import LaplacianSplit, rgb_to_ycbcr, ycbcr_to_rgb
-from .tone import (DistributionPredictor, grid_shape, histogram, local_specify, specify,
+from .tone import (DensePredictor, DistributionPredictor, grid_shape, histogram, local_specify, specify,
                    tile_histograms)
 
 
@@ -137,6 +137,7 @@ class DDALFNet(nn.Module):
         predictor_keep_aspect: bool = False,
         predictor_extra_blocks: int = 0,
         exposure_refine: bool = False,
+        predictor_mode: str = 'hist',
     ):
         super().__init__()
         self.num_details = num_bands - 1
@@ -151,9 +152,16 @@ class DDALFNet(nn.Module):
             raise ValueError("local_input must be 'raw' or 'lit'")
         self.local_input = local_input
         self.split = LaplacianSplit(num_bands)
-        self.predictor = DistributionPredictor(num_bins, width=predictor_width, size=predictor_size,
-                                               tiled=tile_size > 0, keep_aspect=predictor_keep_aspect,
-                                               extra_blocks=predictor_extra_blocks)
+        # 'hist': regress the target distribution; 'dense': histogram of a densely supervised
+        # coarse reference-illumination map (DensePredictor)
+        if predictor_mode not in ('hist', 'dense'):
+            raise ValueError("predictor_mode must be 'hist' or 'dense'")
+        if predictor_mode == 'dense' and tile_size > 0:
+            raise ValueError('the dense predictor supports global distributions only')
+        self.predictor = DensePredictor(num_bins, width=predictor_width) if predictor_mode == 'dense' else \
+            DistributionPredictor(num_bins, width=predictor_width, size=predictor_size,
+                                  tiled=tile_size > 0, keep_aspect=predictor_keep_aspect,
+                                  extra_blocks=predictor_extra_blocks)
         # outputs: detail gains, chroma (base) gain, dCb, dCr, dY[, chroma detail gains]
         n_out = self.num_details + 4 + (self.num_details if chroma_split else 0)
         # exposure_refine: the local stage, which sees the full-resolution image and is trained by the
@@ -246,9 +254,11 @@ class DDALFNet(nn.Module):
 
         k = self.predictor.num_bins
         grid = self._grid(base)
-        target, chroma_matrix, chroma_offset = self.predictor(
+        pred = self.predictor(
             x_pad, base, histogram(base, k),
             tile_hist=None if grid is None else tile_histograms(base, *grid, k), grid=grid)
+        target, chroma_matrix, chroma_offset = pred[:3]
+        illum_map = pred[3] if len(pred) > 3 else None
         used = {'target_dist': target, 'chroma_matrix': chroma_matrix, 'chroma_offset': chroma_offset}
         if detach_predictor:
             used = {k: v.detach() for k, v in used.items()}
@@ -309,4 +319,5 @@ class DDALFNet(nn.Module):
             'base_out': base_out[crop],
             'gain': gain[crop],
             'exposure': log_exposure.exp() if self.exposure_refine else None,
+            'illum_map': illum_map,
         }

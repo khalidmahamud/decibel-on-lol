@@ -1,0 +1,9 @@
+# lolv1 with the dense global predictor: the target distribution is the soft histogram of a coarse,
+# densely supervised prediction of the reference illumination (DensePredictor)
+_base_: lolv1.yaml
+
+model:
+  predictor_mode: dense
+
+loss:
+  dense: 1.0          # L1 between the predicted log-illumination map and the downsampled reference base layer

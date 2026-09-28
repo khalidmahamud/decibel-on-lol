@@ -1,0 +1,5 @@
+# dense global predictor, supervised only by the dense map and the pixel losses (no W1 histogram term)
+_base_: lolv1_dense.yaml
+
+loss:
+  distribution: 0.0

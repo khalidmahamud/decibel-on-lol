@@ -12,6 +12,8 @@ the ground-truth histogram.
 Both CDFs are piecewise linear over ``num_bins`` uniform bins on [0, 1].
 """
 
+import math
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -31,6 +33,17 @@ def histogram(values: torch.Tensor, num_bins: int) -> torch.Tensor:
     hist = torch.zeros(b, num_bins, device=values.device, dtype=values.dtype)
     hist.scatter_add_(1, lo.long(), 1 - frac)
     hist.scatter_add_(1, hi.long(), frac)
+    return hist / hist.sum(dim=1, keepdim=True)
+
+
+def soft_histogram(values: torch.Tensor, num_bins: int, sigma: float = 1.0) -> torch.Tensor:
+    """Differentiable histogram (Gaussian kernel density at the bin centres, bandwidth ``sigma`` bins)
+    of (B, 1, H, W) values in [0, 1] -> (B, num_bins), each row summing to 1."""
+    b = values.shape[0]
+    v = values.clamp(0, 1).reshape(b, -1, 1)
+    centres = (torch.arange(num_bins, device=values.device, dtype=values.dtype) + 0.5) / num_bins
+    w = torch.exp(-0.5 * ((v - centres) * num_bins / sigma) ** 2)            # (B, N, K)
+    hist = w.sum(dim=1) + 1e-6
     return hist / hist.sum(dim=1, keepdim=True)
 
 
@@ -134,6 +147,59 @@ class DistributionPredictor(nn.Module):
         matrix = eye + 0.5 * torch.tanh(out[:, k:k + 4]).view(-1, 2, 2)
         offset = 0.1 * torch.tanh(out[:, k + 4:k + 6])
         return masses, matrix, offset
+
+
+class DensePredictor(nn.Module):
+    """Target distribution from a dense prediction.
+
+    Instead of regressing the target histogram, predict a coarse map of the reference
+    illumination (log luminance, 1/16 of the input resolution), supervised at every location
+    by the downsampled ground truth. The target distribution is the soft histogram of that map,
+    so the global tone curve aggregates many locally supervised estimates. The input is first
+    downsampled by a fixed factor, so training crops and full test images are seen at the same scale.
+    Returns (masses, chroma matrix, chroma offset, log illumination map)."""
+
+    def __init__(self, num_bins: int = 64, width: int = 32, scale: float = 0.5, upsample: int = 4):
+        super().__init__()
+        self.num_bins = num_bins
+        self.scale = scale
+        self.upsample = upsample
+
+        def block(cin, cout, stride=2, dilation=1):
+            return nn.Sequential(
+                nn.Conv2d(cin, cout, 3, stride, dilation, dilation=dilation, bias=False),
+                nn.GroupNorm(4, cout),
+                nn.GELU(),
+            )
+        c = 2 * width
+        self.features = nn.Sequential(
+            block(4, width // 2), block(width // 2, width), block(width, c),      # 1/8 of the (downsampled) input
+            block(c, c, stride=1, dilation=2),
+        )
+        self.context = nn.Sequential(nn.Linear(2 * c, c), nn.GELU())
+        self.map_head = nn.Sequential(nn.Conv2d(2 * c, c, 3, 1, 1), nn.GELU(), nn.Conv2d(c, 1, 1))
+        nn.init.zeros_(self.map_head[-1].weight)
+        nn.init.constant_(self.map_head[-1].bias, math.log(0.4))                 # start at a mid-grey reference
+        self.chroma_head = nn.Linear(2 * c, 6)
+        nn.init.zeros_(self.chroma_head.weight)
+        nn.init.zeros_(self.chroma_head.bias)
+
+    def forward(self, rgb: torch.Tensor, base: torch.Tensor, input_hist: torch.Tensor = None,
+                tile_hist: torch.Tensor = None, grid=None):
+        x = torch.cat([rgb, base], dim=1)
+        if self.scale != 1:
+            x = F.interpolate(x, scale_factor=self.scale, mode='bilinear', align_corners=False, antialias=True)
+        f = self.features(x)
+        pooled = torch.cat([f.mean(dim=(2, 3)), f.amax(dim=(2, 3))], dim=1)
+        g = self.context(pooled)[:, :, None, None].expand(-1, -1, *f.shape[-2:])
+        log_map = self.map_head(torch.cat([f, g], dim=1))
+        smooth = F.interpolate(log_map, scale_factor=self.upsample, mode='bilinear', align_corners=False)
+        masses = soft_histogram(smooth.exp(), self.num_bins)
+        out = self.chroma_head(pooled)
+        eye = torch.eye(2, device=out.device, dtype=out.dtype)
+        matrix = eye + 0.5 * torch.tanh(out[:, :4]).view(-1, 2, 2)
+        offset = 0.1 * torch.tanh(out[:, 4:6])
+        return masses, matrix, offset, log_map
 
 
 def specify(base: torch.Tensor, target_masses: torch.Tensor) -> torch.Tensor:

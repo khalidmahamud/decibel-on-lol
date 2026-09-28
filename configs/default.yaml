@@ -13,6 +13,7 @@ model:
   predictor_keep_aspect: false
   predictor_extra_blocks: 0    # extra stride-2 blocks (larger receptive field)
   exposure_refine: false       # local stage also predicts a global exposure factor
+  predictor_mode: hist         # hist: regress the target distribution | dense: histogram of a dense illumination map
 
 training:
   epochs: 300
@@ -29,6 +30,7 @@ loss:
   ssim: 0.2
   lpips: 0.05
   distribution: 1.0   # supervision of the predicted distribution (0 disables)
+  dense: 0.0          # dense supervision of the illumination map (predictor_mode: dense)
 
 data:
   patch_size: 256
