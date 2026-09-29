@@ -51,6 +51,8 @@ def save_image(t, path):
 
 # Retrained weights (e.g. baselines/retrain) replace the released ones: {method: path}, set by --weights.
 WEIGHT_OVERRIDES = {}
+# Device for the methods that support it (GLARE, GSAD), set by --device; all other methods run on the CPU.
+DEVICE = 'cpu'
 
 
 def _state(path, key=None):
@@ -352,9 +354,10 @@ def gsad(code_root, dataset):
     finally:
         sys.path.remove(repo)
     net.set_new_noise_schedule(opt['model']['beta_schedule']['train'], torch.device('cpu'))  # as in DDPM.__init__
-    state = torch.load(weights_dir(code_root, 'gsad', f'{tag}_gen.pth'))
+    state = torch.load(weights_dir(code_root, 'gsad', f'{tag}_gen.pth'), map_location='cpu')
     net.load_state_dict({k.replace('module.', '', 1): v for k, v in state.items()})
-    net.set_new_noise_schedule(opt['model']['beta_schedule']['val'], torch.device('cpu'))
+    net.to(DEVICE)
+    net.set_new_noise_schedule(opt['model']['beta_schedule']['val'], torch.device(DEVICE))
     net.eval()
 
     def run(x):
@@ -362,11 +365,11 @@ def gsad(code_root, dataset):
         ph, pw = -(-(h + 1) // 16) * 16 - h, -(-(w + 1) // 16) * 16 - w
         t, l = ph // 2, pw // 2
         # numpy 'symmetric' == cv2.BORDER_REFLECT used by the official loader
-        z = torch.from_numpy(np.pad(x[0].numpy(), ((0, 0), (t, ph - t), (l, pw - l)), 'symmetric'))[None]
+        z = torch.from_numpy(np.pad(x[0].numpy(), ((0, 0), (t, ph - t), (l, pw - l)), 'symmetric'))[None].to(DEVICE)
         torch.manual_seed(opt['seed'])
         y = net.super_resolution(z * 2 - 1, False)
         y = (y.clamp(-1, 1) + 1) / 2
-        return y.view(1, 3, *z.shape[-2:])[..., t:t + h, l:l + w]
+        return y.view(1, 3, *z.shape[-2:])[..., t:t + h, l:l + w].float().cpu()
     return {'official': run}
 
 
@@ -407,14 +410,18 @@ def glare(code_root, dataset):
                                              dilation=dilation, mask=mask)
     decoder.modulated_deform_conv = modulated_deform_conv
     model.load_network(load_path=weights_dir(code_root, sub, 'net_G.pth'), network=model.netG)
-    model.netG.eval()
+    model.netG.to(DEVICE).eval()
+    model.net_hq.to(DEVICE)
 
     def run(x):
         h, w = x.shape[-2:]
         bottom, left = 20 + (-(h + 20) % 4), 20 + (-(w + 20) % 4)
-        lq = torch.from_numpy(np.pad(x[0].numpy(), ((0, 0), (0, bottom), (left, 0)), 'reflect'))[None]
+        lq = torch.from_numpy(np.pad(x[0].numpy(), ((0, 0), (0, bottom), (left, 0)), 'reflect'))[None].to(DEVICE)
         lq = torch.log(torch.clamp(lq + 1e-3, min=1e-3))
-        return model.get_sr(lq=lq, heat=None)[:, :, :h, left:]
+        # the official inference runs under CUDA mixed precision
+        with torch.autocast('cuda', enabled=DEVICE.startswith('cuda')):
+            y = model.get_sr(lq=lq, heat=None)
+        return y[:, :, :h, left:].float().cpu()
     return {'official': run}
 
 
@@ -434,7 +441,10 @@ def main():
     parser.add_argument('--datasets', nargs='+', default=list(TEST_SETS))
     parser.add_argument('--weights', nargs='*', default=[], metavar='METHOD=PATH',
                         help='use retrained weights instead of the released ones')
+    parser.add_argument('--device', default='cpu', help="device for GLARE and GSAD (e.g. 'cuda')")
     args = parser.parse_args()
+    global DEVICE
+    DEVICE = args.device
     WEIGHT_OVERRIDES.update(dict(w.split('=', 1) for w in args.weights))
     torch.set_grad_enabled(False)
     torch.set_num_threads(os.cpu_count())
