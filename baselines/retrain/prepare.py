@@ -1,0 +1,83 @@
+#!/usr/bin/env python
+"""Prepare retraining of baselines under our protocol on LOLv2-Real.
+
+Builds the SAME split our model uses (5 % of the official training pairs held out for validation, split_seed 0:
+655 training / 34 validation pairs) in the two layouts the official codes expect, and writes training configs
+derived from the official ones with ONLY these changes: data paths (training = our training part, validation =
+our held-out part instead of the test set), GPU count / per-GPU batch (effective batch unchanged), data-loader
+workers, checkpoint frequency and, for quick tests only, the number of iterations.
+
+    python baselines/retrain/prepare.py --lolv2 <.../Real_captured> --repos <dir with the three repos> --out <work dir> [--gpus 2] [--quick]
+"""
+import argparse
+import os
+import sys
+
+import yaml
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from ddalfnet.data import find_pairs  # noqa: E402
+from ddalfnet.data.datasets import split_train_val  # noqa: E402
+
+
+def link(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if not os.path.lexists(dst):
+        os.symlink(os.path.abspath(src), dst)
+
+
+def basicsr_config(src, out_path, data, gpus, quick, workers):
+    with open(src) as f:
+        opt = yaml.safe_load(f)
+    tr, va = opt['datasets']['train'], opt['datasets']['val']
+    tr['dataroot_lq'], tr['dataroot_gt'] = f'{data}/Train/Low', f'{data}/Train/Normal'
+    va['dataroot_lq'], va['dataroot_gt'] = f'{data}/Val/Low', f'{data}/Val/Normal'
+    total_batch = tr['batch_size_per_gpu']
+    tr['batch_size_per_gpu'] = total_batch // max(gpus, 1)                  # effective batch unchanged
+    tr['mini_batch_sizes'] = [b // max(gpus, 1) for b in tr.get('mini_batch_sizes', [total_batch])]
+    tr['num_worker_per_gpu'] = workers
+    opt['num_gpu'] = gpus
+    opt['logger']['save_checkpoint_freq'] = 5000
+    opt['logger']['use_tb_logger'] = False
+    opt['logger'].pop('wandb', None)
+    if quick:
+        opt['train']['total_iter'] = 20
+        opt['val']['val_freq'] = 10
+        opt['logger']['save_checkpoint_freq'] = 10
+        opt['logger']['print_freq'] = 5
+        tr['gt_size'], tr['gt_sizes'] = 128, [128]
+    with open(out_path, 'w') as f:
+        yaml.safe_dump(opt, f, sort_keys=False)
+    return opt
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument('--lolv2', required=True, help='.../Real_captured')
+    p.add_argument('--repos', required=True)
+    p.add_argument('--out', required=True)
+    p.add_argument('--gpus', type=int, default=1, help='GPUs for Retinexformer (Multinex always uses 1)')
+    p.add_argument('--workers', type=int, default=2)
+    p.add_argument('--quick', action='store_true')
+    args = p.parse_args()
+    train, val = split_train_val(find_pairs(args.lolv2, 'Train/Low', 'Train/Normal'), 0.05, 0)
+    print(f'split: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
+    same = os.path.join(args.out, 'data_samename')     # basicsr: identical names in Low and Normal
+    orig = os.path.join(args.out, 'data_iat')          # IAT: original low*/normal* names
+    for part, pairs in (('Train', train), ('Val', val)):
+        for lo, hi in pairs:
+            key = os.path.basename(lo)[3:]                                 # 'low00001.png' -> '00001.png'
+            link(lo, f'{same}/{part}/Low/{key}'); link(hi, f'{same}/{part}/Normal/{key}')
+            link(lo, f'{orig}/{part}/Low/{os.path.basename(lo)}'); link(hi, f'{orig}/{part}/Normal/{os.path.basename(hi)}')
+    cfg = os.path.join(args.out, 'configs'); os.makedirs(cfg, exist_ok=True)
+    basicsr_config(f'{args.repos}/Retinexformer/Options/RetinexFormer_LOL_v2_real.yml', f'{cfg}/retinexformer.yml',
+                   same, args.gpus, args.quick, args.workers)
+    basicsr_config(f'{args.repos}/Multinex/Options/Multinex_LOL-v2-real.yaml', f'{cfg}/multinex.yml',
+                   same, 1, args.quick, args.workers)
+    with open(f'{cfg}/iat_args.txt', 'w') as f:
+        f.write(f'--img_path {orig}/Train/Low/ --img_val_path {orig}/Val/Low/ --num_epochs {2 if args.quick else 200}')
+    print('configs in', cfg)
+
+
+if __name__ == '__main__':
+    main()

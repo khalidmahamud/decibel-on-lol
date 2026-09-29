@@ -49,6 +49,16 @@ def save_image(t, path):
     Image.fromarray(arr).save(path)
 
 
+# Retrained weights (e.g. baselines/retrain) replace the released ones: {method: path}, set by --weights.
+WEIGHT_OVERRIDES = {}
+
+
+def _state(path, key=None):
+    ck = torch.load(path, map_location='cpu')
+    ck = ck[key] if key and isinstance(ck, dict) and key in ck else ck
+    return {k.replace('module.', '', 1): v for k, v in ck.items()}
+
+
 # ----------------------------------------------------------------------------- Retinexformer
 def retinexformer(code_root, dataset):
     """Official: reflect-pad to a multiple of 4, no GT-mean, no self-ensemble."""
@@ -62,8 +72,7 @@ def retinexformer(code_root, dataset):
     RetinexFormer = arch.RetinexFormer
     weights = {'lolv1': 'LOL_v1.pth', 'lolv2_real': 'LOL_v2_real.pth'}[dataset]
     model = RetinexFormer(in_channels=3, out_channels=3, n_feat=40, stage=1, num_blocks=[1, 2, 2])
-    ckpt = torch.load(os.path.join(repo, 'pretrained_weights', weights), map_location='cpu')
-    model.load_state_dict(ckpt['params'])
+    model.load_state_dict(_state(WEIGHT_OVERRIDES.get('retinexformer') or os.path.join(repo, 'pretrained_weights', weights), 'params'))
     model.eval()
 
     def run(x):
@@ -209,7 +218,7 @@ def iat(code_root, dataset):
     sys.modules.setdefault('imp', type(sys)('imp'))   # unused `import imp` (module removed in Python 3.12)
     model = repo_import(repo, 'model.IAT_main').IAT()
     weights, norm = {'lolv1': ('best_Epoch_lol_v1.pth', False), 'lolv2_real': ('best_Epoch_lol.pth', True)}[dataset]
-    model.load_state_dict(torch.load(os.path.join(repo, weights)))
+    model.load_state_dict(_state(WEIGHT_OVERRIDES.get('iat') or os.path.join(repo, weights)))
     model.eval()
     return {'official': lambda x: model((x - 0.5) / 0.5 if norm else x)[2]}
 
@@ -239,7 +248,7 @@ def multinex(code_root, dataset):
     with open(os.path.join(repo, 'Options', f'Multinex_{tag}.yaml')) as f:
         kwargs = yaml.safe_load(f)['network_g']
     model = getattr(arch, kwargs.pop('type'))(**kwargs)
-    model.load_state_dict(torch.load(os.path.join(repo, 'pretrained_weights', f'Multinex_{tag}.pth'))['params'])
+    model.load_state_dict(_state(WEIGHT_OVERRIDES.get('multinex') or os.path.join(repo, 'pretrained_weights', f'Multinex_{tag}.pth'), 'params'))
     model.eval()
     return {'official': lambda x: pad_to(x, 2, model)}
 
@@ -423,7 +432,10 @@ def main():
     parser.add_argument('--output', default='baseline_outputs')
     parser.add_argument('--methods', nargs='+', default=list(METHODS))
     parser.add_argument('--datasets', nargs='+', default=list(TEST_SETS))
+    parser.add_argument('--weights', nargs='*', default=[], metavar='METHOD=PATH',
+                        help='use retrained weights instead of the released ones')
     args = parser.parse_args()
+    WEIGHT_OVERRIDES.update(dict(w.split('=', 1) for w in args.weights))
     torch.set_grad_enabled(False)
     torch.set_num_threads(os.cpu_count())
 
