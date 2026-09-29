@@ -13,7 +13,9 @@ model:
   predictor_keep_aspect: false
   predictor_extra_blocks: 0    # extra stride-2 blocks (larger receptive field)
   exposure_refine: false       # local stage also predicts a global exposure factor
-  predictor_mode: hist         # hist: regress the target distribution | dense: histogram of a dense illumination map
+  predictor_mode: hist         # hist: target distribution + histogram specification | dense | curve (ablation: masses are the curve)
+  gain_transfer: true          # ablation: false keeps details/chroma at input scale
+  chroma_transform: true       # ablation: false fixes the chroma transform to the identity
 
 training:
   epochs: 300

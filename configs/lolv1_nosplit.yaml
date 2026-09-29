@@ -1,0 +1,5 @@
+# component ablation: num_bands = 1
+_base_: lolv1.yaml
+
+model:
+  num_bands: 1

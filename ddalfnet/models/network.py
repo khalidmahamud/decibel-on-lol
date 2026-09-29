@@ -9,7 +9,7 @@ import torch.nn.functional as F
 
 from .color import LaplacianSplit, rgb_to_ycbcr, ycbcr_to_rgb
 from .tone import (DensePredictor, DistributionPredictor, grid_shape, histogram, local_specify, specify,
-                   tile_histograms)
+                   tile_histograms, apply_cdf, cdf_knots, soft_histogram)
 
 
 class ResidualBlock(nn.Module):
@@ -138,6 +138,8 @@ class DDALFNet(nn.Module):
         predictor_extra_blocks: int = 0,
         exposure_refine: bool = False,
         predictor_mode: str = 'hist',
+        gain_transfer: bool = True,
+        chroma_transform: bool = True,
     ):
         super().__init__()
         self.num_details = num_bands - 1
@@ -154,8 +156,15 @@ class DDALFNet(nn.Module):
         self.split = LaplacianSplit(num_bands)
         # 'hist': regress the target distribution; 'dense': histogram of a densely supervised
         # coarse reference-illumination map (DensePredictor)
-        if predictor_mode not in ('hist', 'dense'):
-            raise ValueError("predictor_mode must be 'hist' or 'dense'")
+        # 'curve' (ablation): the predicted masses define the tone curve directly (cumulative increments),
+        # instead of a target distribution reached by histogram specification
+        if predictor_mode not in ('hist', 'dense', 'curve'):
+            raise ValueError("predictor_mode must be 'hist', 'dense' or 'curve'")
+        self.predictor_mode = predictor_mode
+        # ablations: gain_transfer=False keeps details and chroma at the input scale (no gain);
+        # chroma_transform=False fixes the global chroma transform to the identity
+        self.gain_transfer = gain_transfer
+        self.chroma_transform = chroma_transform
         if predictor_mode == 'dense' and tile_size > 0:
             raise ValueError('the dense predictor supports global distributions only')
         self.predictor = DensePredictor(num_bins, width=predictor_width) if predictor_mode == 'dense' else \
@@ -271,10 +280,16 @@ class DDALFNet(nn.Module):
                     m = mask.view(-1, *([1] * (used[key].dim() - 1))).to(used[key].dtype)
                     used[key] = m * teacher[key] + (1 - m) * used[key]
 
-        chroma = (torch.einsum('bij,bjhw->bihw', used['chroma_matrix'], chroma)
-                  + used['chroma_offset'][:, :, None, None])
-        base_out = self._specify(base, used['target_dist'], grid)
+        if self.chroma_transform:
+            chroma = (torch.einsum('bij,bjhw->bihw', used['chroma_matrix'], chroma)
+                      + used['chroma_offset'][:, :, None, None])
+        if self.predictor_mode == 'curve':
+            base_out = apply_cdf(base, cdf_knots(used['target_dist']))       # the masses ARE the curve
+            target = soft_histogram(base_out, k)                             # supervise the realised distribution
+        else:
+            base_out = self._specify(base, used['target_dist'], grid)
         gain = self._gain(base, base_out)
+        transfer = gain if self.gain_transfer else torch.ones_like(gain)
 
         log_gain = gain.log() / math.log(self.max_gain)
         if self.local_input == 'lit':
@@ -294,15 +309,15 @@ class DDALFNet(nn.Module):
         d_chroma = 0.2 * torch.tanh(o[:, nd + 1:nd + 3])
         d_y = 0.2 * torch.tanh(o[:, nd + 3:nd + 4])
 
-        y_out = base_out + gain * sum(detail_gain[:, i:i + 1] * d for i, d in enumerate(details)) + d_y
+        y_out = base_out + transfer * sum(detail_gain[:, i:i + 1] * d for i, d in enumerate(details)) + d_y
         if self.chroma_split:
             b, _, hh, ww = chroma.shape
             *c_details, c_base = [c.view(b, 2, hh, ww) for c in self.split(chroma.reshape(b * 2, 1, hh, ww))]
             c_detail_gain = 1.5 * torch.sigmoid(o[:, nd + 4:])
-            chroma_out = gain * (chroma_gain * c_base
+            chroma_out = transfer * (chroma_gain * c_base
                                  + sum(c_detail_gain[:, i:i + 1] * d for i, d in enumerate(c_details))) + d_chroma
         else:
-            chroma_out = chroma_gain * gain * chroma + d_chroma
+            chroma_out = chroma_gain * transfer * chroma + d_chroma
         if self.exposure_refine:
             factor = log_exposure.exp().view(-1, 1, 1, 1)
             y_out, chroma_out = y_out * factor, chroma_out * factor

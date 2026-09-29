@@ -47,10 +47,11 @@ class LaplacianSplit(nn.Module):
 
     def __init__(self, num_bands: int = 3, base_sigma: float = 2.0):
         super().__init__()
-        if num_bands < 2:
-            raise ValueError("num_bands must be at least 2")
+        if num_bands < 1:
+            raise ValueError("num_bands must be at least 1")
+        # num_bands == 1: no split (the "base" is the luminance itself); used only as an ablation
         self.sigmas = [base_sigma * 4 ** k for k in range(num_bands - 1)]
-        for i, sigma in enumerate(self.sigmas):
+        for i, sigma in enumerate(self.sigmas or [base_sigma]):   # blur(x, 0) is also used for smoothing
             self.register_buffer(f'gauss_{i}', gaussian_kernel_1d(sigma), persistent=False)
 
     def blur(self, x: torch.Tensor, index: int) -> torch.Tensor:

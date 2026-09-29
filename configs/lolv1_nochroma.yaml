@@ -1,0 +1,5 @@
+# component ablation: chroma_transform = false
+_base_: lolv1.yaml
+
+model:
+  chroma_transform: false

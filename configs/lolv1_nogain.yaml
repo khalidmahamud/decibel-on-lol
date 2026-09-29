@@ -1,0 +1,5 @@
+# component ablation: gain_transfer = false
+_base_: lolv1.yaml
+
+model:
+  gain_transfer: false

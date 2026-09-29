@@ -338,3 +338,23 @@ def test_pal_term_in_loss():
     for mode in ('affine', 'monotone'):
         terms = EnhancementLoss(model.split, lpips=0.0, pal=0.6, pal_mode=mode)(model(x), y)
         assert 'pal' in terms and torch.isfinite(terms['total'])
+
+
+@pytest.mark.parametrize('kwargs', [dict(gain_transfer=False), dict(chroma_transform=False),
+                                    dict(predictor_mode='curve'), dict(num_bands=1)])
+def test_component_ablations_run_and_train(kwargs):
+    from ddalfnet.losses import EnhancementLoss
+    torch.manual_seed(0)
+    model = DDALFNet(**kwargs)
+    x, y = torch.rand(2, 3, 48, 64) * 0.1, torch.rand(2, 3, 48, 64)
+    out = model(x)
+    assert out['output'].shape == x.shape and torch.isfinite(out['output']).all()
+    assert torch.allclose(out['target_dist'].sum(-1), torch.ones(2), atol=1e-5)
+    EnhancementLoss(model.split, lpips=0.0)(out, y)['total'].backward()
+    assert model.local.head.weight.grad is not None
+    assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
+    model.global_targets(x, y)   # closed-form targets still computable
+
+
+def test_ablation_defaults_leave_model_unchanged():
+    assert set(DDALFNet().state_dict()) == set(DDALFNet(gain_transfer=True, chroma_transform=True).state_dict())
