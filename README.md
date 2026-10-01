@@ -3,6 +3,11 @@
 Low-light image enhancement by **differentiable distribution alignment** in a decoupled
 **luminance-frequency** space. About 1.08M parameters and 7.26 GMACs at 256×256.
 
+![DDA-LFNet architecture](assets/architecture.png)
+
+*Status: manuscript in preparation. This repository replaces the code of the SSRN preprint
+(FreqGAN); see [Changes from the SSRN preprint](#changes-from-the-ssrn-preprint-freqgan).*
+
 ## Method
 
 1. The input is converted to YCbCr with a fixed BT.601 transform, and the luminance Y is
@@ -23,8 +28,8 @@ distribution. There is no adversarial loss.
 ## Installation
 
 ```bash
-git clone https://github.com/khalidmahamud/DDA-LFNet.git
-cd DDA-LFNet
+git clone https://github.com/khalidmahamud/DDA-LFNet-v2.git
+cd DDA-LFNet-v2
 pip install -r requirements.txt
 ```
 
@@ -57,14 +62,17 @@ python scripts/train.py --config configs/lolv2_real.yaml --seed 42 --data_root /
 python scripts/train.py --config configs/lolv1.yaml --seed 42 --resume runs/lolv1_seed42/latest.pth
 ```
 
-### Global-local disentangled training (experimental)
+### Controllable variant (DDA-LFNet-C)
 
-`configs/*_tf.yaml` trains with teacher forcing of the global stage. For each training
-sample, with probability 0.5, the global parameters are replaced by their closed-form
-targets: the ground truth's base-layer distribution and a least-squares chroma fit
-(`DDALFNet.global_targets`). The global head is then trained only by its own parameter
-losses, so pixel losses do not push it toward ambiguous exposure. At test time the model
-runs automatically with predicted parameters.
+`configs/*_tf_anneal.yaml` trains with teacher forcing of the global stage. For each
+training sample, the global parameters are replaced by their closed-form targets (the
+ground truth's base-layer distribution and a least-squares chroma fit,
+`DDALFNet.global_targets`) with a probability that decays linearly from 0.5 to 0 at two
+thirds of training; the global head is then trained only against its own targets. The
+model runs automatically at test time, and follows a supplied target distribution much
+more closely than the default model. `configs/*_tf.yaml` and `*_tf25.yaml` use a constant
+probability, and the remaining `configs/lolv1_*.yaml` files are the ablations reported in
+the paper.
 
 `--monitor_test` also scores the test set at every validation. It is logged for analysis
 only (for example, to measure what test-set checkpoint selection would add) and is never
@@ -92,6 +100,14 @@ python scripts/benchmark.py --height 256 --width 256
 ```
 
 This reports parameters, GMACs and GPU-synchronised latency at the stated resolution.
+
+## Baselines and analyses
+
+`baselines/run_baselines.py` re-evaluates published methods from their released weights
+with their official preprocessing; `baselines/retrain/` and
+`notebooks/kaggle_retrain_baselines.ipynb` retrain baselines under the same protocol as
+this model. `audit/` contains the scripts behind the paper's analyses (error
+decomposition, exposure learnability, dataset overlap, complexity).
 
 ## Tests
 
