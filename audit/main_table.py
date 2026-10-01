@@ -24,6 +24,9 @@ OURS = [('DDA-LFNet', {'lolv1': ('lolv1', {42: 'run4', 123: 'run7a', 456: 'run7a
         ('DDA-LFNet-C', {'lolv1': ('lolv1_tf_anneal', {42: 'run5', 123: 'run7a', 456: 'run7a'}),
                          'lolv2_real': ('lolv2_real_tf_anneal', {42: 'run7a', 123: 'run7b', 456: 'run7b'})})]
 KEYS = ['psnr', 'ssim', 'lpips', 'psnr_gtmean']
+# Baselines retrained by us under our protocol (LOLv2-Real only): (label, summary file under --retrained, params, GMACs)
+RETRAINED = [('Retinexformer, retrained (val.-selected)', 'retinexformer_retrained_lolv2_real', 1.606, 16.66),
+             ('Retinexformer, retrained (final, 150k it.)', 'retinexformer_retrained_final150k_lolv2_real', 1.606, 16.66)]
 
 
 def find(dirs, stem):
@@ -38,6 +41,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--scores', nargs='+', required=True)
     p.add_argument('--runs', default='kaggle_runs')
+    p.add_argument('--retrained', default=None, help='folder with the retrained baselines\' summaries')
     args = p.parse_args()
     fmt = lambda v, k: '--' if v is None else (f'{v:.3f}' if k in ('ssim', 'lpips') else f'{v:.2f}')
     for label, stem, par, mac in BASELINES:
@@ -48,6 +52,11 @@ def main():
         num = lambda v: '$<$0.001' if v < 0.001 else (f'{v:.3f}' if v < 1 else (f'{v:.2f}' if v < 100 else f'{v:.0f}'))
         cx = f"{num(par)} & {num(mac)}"
         print(f"{label} & {cx} & " + ' & '.join(cells) + ' \\\\')
+    if args.retrained:
+        for label, stem, par, mac in RETRAINED:
+            r = find([args.retrained], stem)
+            cells = ['--'] * 4 + [fmt(r[k] if r else None, k) for k in KEYS]
+            print(f"{label} & {par:.2f} & {mac:.2f} & " + ' & '.join(cells) + ' \\\\')
     for label, spec in OURS:
         cells = []
         for ds in ('lolv1', 'lolv2_real'):
