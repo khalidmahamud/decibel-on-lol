@@ -12,7 +12,7 @@ setup(
     description="DDA-LFNet: distribution alignment in a decoupled luminance-frequency space for low-light image enhancement",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/khalidmahamud/DDA-LFNet",
+    url="https://github.com/khalidmahamud/DDA-LFNet-v2",
     packages=find_packages(exclude=("tests", "audit", "scripts")),
     python_requires=">=3.9",
     install_requires=[
