@@ -8,6 +8,11 @@ our held-out part instead of the test set), GPU count / per-GPU batch (effective
 workers, checkpoint frequency and, for quick tests only, the number of iterations.
 
     python baselines/retrain/prepare.py --lolv2 <.../Real_captured> --repos <dir with the three repos> --out <work dir> [--gpus 2] [--quick]
+
+Also writes retinexformer_dda.yml: the Retinexformer configuration with DDA-LFNet's global stage as a front-end
+(network RetinexFormerDDA, model ImageCleanDDAModel adding the distribution loss; files in baselines/plugin/), stopped
+after --dda_iters iterations (the learning-rate schedule is unchanged, so the first iterations are identical in
+setting to the plain Retinexformer run).
 """
 import argparse
 import os
@@ -59,6 +64,7 @@ def main():
     p.add_argument('--gpus', type=int, default=1, help='GPUs for Retinexformer (Multinex always uses 1)')
     p.add_argument('--workers', type=int, default=2)
     p.add_argument('--quick', action='store_true')
+    p.add_argument('--dda_iters', type=int, default=30000, help='iterations of the Retinexformer + DDA front-end run')
     args = p.parse_args()
     train, val = split_train_val(find_pairs(args.lolv2, 'Train/Low', 'Train/Normal'), 0.05, 0)
     print(f'split: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
@@ -72,6 +78,16 @@ def main():
     cfg = os.path.join(args.out, 'configs'); os.makedirs(cfg, exist_ok=True)
     basicsr_config(f'{args.repos}/Retinexformer/Options/RetinexFormer_LOL_v2_real.yml', f'{cfg}/retinexformer.yml',
                    same, args.gpus, args.quick, args.workers)
+    opt = basicsr_config(f'{args.repos}/Retinexformer/Options/RetinexFormer_LOL_v2_real.yml',
+                         f'{cfg}/retinexformer_dda.yml', same, args.gpus, args.quick, args.workers)
+    opt['name'] = opt['name'] + '_DDA'
+    opt['model_type'] = 'ImageCleanDDAModel'
+    opt['network_g']['type'] = 'RetinexFormerDDA'
+    opt['train']['dist_weight'] = 1.0
+    if not args.quick:
+        opt['train']['total_iter'] = args.dda_iters
+    with open(f'{cfg}/retinexformer_dda.yml', 'w') as f:
+        yaml.safe_dump(opt, f, sort_keys=False)
     basicsr_config(f'{args.repos}/Multinex/Options/Multinex_LOL-v2-real.yaml', f'{cfg}/multinex.yml',
                    same, 1, args.quick, args.workers)
     with open(f'{cfg}/iat_args.txt', 'w') as f:

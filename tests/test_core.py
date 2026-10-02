@@ -358,3 +358,23 @@ def test_component_ablations_run_and_train(kwargs):
 
 def test_ablation_defaults_leave_model_unchanged():
     assert set(DDALFNet().state_dict()) == set(DDALFNet(gain_transfer=True, chroma_transform=True).state_dict())
+
+
+def test_plugin_front_end_identity_and_shapes():
+    """With the input's own distribution, an identity chroma transform and no offset, the front-end returns the
+    input; its outputs keep the input size for sizes that are not multiples of 4."""
+    from ddalfnet.models.plugin import GlobalFrontEnd
+    from ddalfnet.models import histogram, rgb_to_ycbcr
+    torch.manual_seed(0)
+    front = GlobalFrontEnd().eval()
+    x = torch.rand(2, 3, 30, 42) * 0.3 + 0.05
+    with torch.no_grad():
+        out = front(x)
+        assert out['pre'].shape == x.shape and out['target_dist'].shape == (2, 64)
+        base = front._base(torch.nn.functional.pad(x, (0, 2, 0, 2), mode='replicate'))
+        teacher = {'target_dist': histogram(base, 64) + 1e-6, 'chroma_matrix': torch.eye(2).expand(2, 2, 2),
+                   'chroma_offset': torch.zeros(2, 2)}
+        same = front(x, teacher)
+    assert (same['pre'] - x).abs().max() < 0.02
+    loss = front.distribution_loss(front(x), x)
+    assert torch.isfinite(loss) and loss > 0
