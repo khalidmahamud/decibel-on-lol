@@ -1,0 +1,15 @@
+{
+ "psnr": 25.50987745000453,
+ "ssim": 0.8269635918471783,
+ "delta_e2000": 7.537870744476932,
+ "psnr_gtmean": 25.491758333517165,
+ "ssim_gtmean": 0.8267045899261533,
+ "lpips": 0.1639316772421201,
+ "pred": "CLEDiffusion repository, folder \"LOL results\" (released outputs)",
+ "gt": "LOLv1 eval15/high",
+ "num_images": 15,
+ "protocol": "native resolution, per-image mean; *_gtmean = output scaled to GT mean gray level",
+ "brightness_within_2pct": "10/15",
+ "brightness_rel_error_mean": 0.018,
+ "brightness_rel_error_max": 0.064
+}
