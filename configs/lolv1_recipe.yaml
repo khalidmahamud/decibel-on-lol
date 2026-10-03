@@ -1,0 +1,9 @@
+# Training-recipe run of the frozen model on LOLv1: twice the schedule (300 epochs instead of 150) and no LPIPS term.
+# Decision rule fixed before the run: audit/RECIPE.md.
+_base_: lolv1.yaml
+
+training:
+  epochs: 300
+
+loss:
+  lpips: 0.0
