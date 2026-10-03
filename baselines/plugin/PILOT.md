@@ -15,3 +15,16 @@ Decision rule, fixed before the pilot ran (2026-10-02): PASS if the plug-in's me
 least 21.09 dB (baseline + 0.4 dB, about the seed spread of DDA-LFNet on validation). PASS -> full runs (150k
 iterations, 3 seeds, LOLv1 as well) and a module-centred paper. FAIL -> one training-recipe run for DDA-LFNet, then
 submit the current paper. The test set is not used for this decision.
+
+## Result (2026-10-03): FAIL
+
+Plug-in run: Kaggle v13 (`kaggle_runs/run13dda`), configuration identical to the baseline apart from the network and
+the distribution loss (checked by diff), 30k iterations.
+
+| | mean val PSNR 10k-30k | sd | best |
+|---|---|---|---|
+| Retinexformer (run12rf) | 20.69 | 0.30 | 21.25 @ 18k |
+| + DDA global front-end (run13dda) | 20.34 | 0.32 | 20.94 @ 15k |
+
+The plug-in is 0.35 dB below the baseline on average (paired by checkpoint), and above it at only 3 of 21 checkpoints.
+Threshold 21.09 dB not met -> FAIL. Per the rule, the plug-in is not tuned further and the test set was not evaluated.
