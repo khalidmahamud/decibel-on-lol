@@ -1,0 +1,12 @@
+{
+  "psnr": 25.45909403004392,
+  "ssim": 0.8154302507409299,
+  "delta_e2000": 7.415252423942522,
+  "psnr_gtmean": 25.58620974373998,
+  "ssim_gtmean": 0.8150746070793683,
+  "lpips": 0.1512261082728704,
+  "pred": "kaggle_runs/run15/lolv1/k1",
+  "gt": "/home/khalid/Downloads/Research/Datasets/LLIE_DATASETS/LOLdataset/eval15/high",
+  "num_images": 15,
+  "protocol": "native resolution, per-image mean; *_gtmean = output scaled to GT mean gray level"
+}
