@@ -2,9 +2,9 @@
 
 Preprocessing, conditioning and sampling follow the official test.py: the condition is the mean of the reference in
 [-1, 1] (their brightness_level), DDIM with 100 steps. A level multiplier k requests k times the reference's mean
-RGB value instead (k = 1 is their protocol). The only change is that the attention block uses
-torch's scaled_dot_product_attention (the same computation, without materialising the HW x HW matrix), so that
-960x640 images fit on a 16 GB GPU. Outputs are saved as <out>/k<k>/<name>.png at native resolution.
+RGB value instead (k = 1 is their protocol). The only change is that the attention block is computed
+for blocks of queries (the same computation, without materialising the HW x HW matrix), so that 960x720 images fit
+on a 16 GB GPU. Outputs are saved as <out>/k<k>/<name>.png at native resolution.
 
     python baselines/control/cle_diffusion.py --repo CLEDiffusion --ckpt CLEDiffusion/ckpt/lol.pt \
         --low <low dir> --high <high dir> --out outputs/cle_lolv1 --levels 1.0
@@ -21,12 +21,16 @@ import torch
 import torch.nn.functional as F
 
 
-def efficient_attention(self, x):
+def efficient_attention(self, x, chunk=4096):
+    """AttnBlock.forward computed for blocks of queries, so that the HW x HW weight matrix is never held at once."""
     B, C, H, W = x.shape
     h = self.group_norm(x)
     q, k, v = (p(h).flatten(2).transpose(1, 2) for p in (self.proj_q, self.proj_k, self.proj_v))
-    h = F.scaled_dot_product_attention(q[:, None], k[:, None], v[:, None])[:, 0]  # softmax(q k^T / sqrt(C)) v
-    return x + self.proj(h.transpose(1, 2).reshape(B, C, H, W))
+    out = torch.empty_like(q)
+    for i in range(0, H * W, chunk):
+        w = torch.bmm(q[:, i:i + chunk], k.transpose(1, 2)) * (int(C) ** (-0.5))
+        out[:, i:i + chunk] = torch.bmm(F.softmax(w, dim=-1), v)
+    return x + self.proj(out.transpose(1, 2).reshape(B, C, H, W))
 
 
 def load_pair(low_path, high_path):
