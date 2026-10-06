@@ -1,0 +1,12 @@
+{
+  "psnr": 18.25056842174655,
+  "ssim": 0.4659389935867789,
+  "delta_e2000": 9.795335470967867,
+  "psnr_gtmean": 18.432676294787555,
+  "ssim_gtmean": 0.4662721559027502,
+  "lpips": 0.2724396074190736,
+  "pred": "kaggle_runs/run16/cle_outputs/lsrw_Nikon/k1",
+  "gt": "/tmp/claude-1000/-home-khalid-Downloads-DDA-LFNet-main/cdab30b9-b930-4e29-b476-1fd9fc282ca9/scratchpad/lsrw_matched/Nikon/high",
+  "num_images": 16,
+  "protocol": "native resolution, per-image mean; *_gtmean = output scaled to GT mean gray level"
+}
