@@ -27,3 +27,17 @@ affects training or selection.
    sign.
 4. Indication only (two seeds): for the two new full-model seeds, the test exposure error of the test-selected
    checkpoint (highest logged test PSNR) against that of the validation-selected checkpoint.
+
+## Amendment (2026-10-09, before the results of the five-seed run were seen)
+
+A further review pointed out that three to five seeds agreeing in sign is weak evidence (three same-sign seeds
+correspond to p = 0.125 one-sided) and that training is cheap enough for more. Before any result of seeds 789 and
+1011 was available, the analysis is extended to **ten seeds** per configuration: 42, 123, 456, 789, 1011 and
+**1213, 1415, 1617, 1819, 2021** (notebook `PART = 'E1'`, `'E2'`, `'E3'`; same code, settings and logging as part D).
+
+- Primary analysis: all ten seeds of `lolv1`, `lolv1_gamma` and `lolv1_curve`, as in items 2-3 above, with the seed
+  correction sqrt(10/9); additionally a sign test over the ten seed pairs (seed-matched differences).
+- The five-seed analysis originally registered above is also reported, unchanged.
+- The exposure comparison of item 4 uses all seven new full-model seeds (789-2021).
+- Part E3 also times DDA-LFNet on the T4 at 600 x 400 (the LOLv1 resolution), so that the comparison with one
+  CLE Diffusion sampling (timed at 600 x 400) uses one resolution.

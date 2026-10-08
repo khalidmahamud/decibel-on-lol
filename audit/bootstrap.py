@@ -13,6 +13,7 @@ sqrt(n / (n - 1)). 95 % percentile intervals, 10000 resamples. ``ci95_uncorrecte
 """
 import argparse
 import csv
+import glob
 import json
 import os
 import sys
@@ -183,9 +184,14 @@ def main():
         runs_csv([('run9', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema_nodist', files, 'oracle_psnr')[0],
         runs_csv([('run8', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema', files, 'oracle_psnr')[0], g)
     # global stage: one-number stage and direct curve against the full model, selected and final-epoch checkpoints,
-    # with the seeds 789 and 1011 of audit/PROTOCOL_five_seeds.md when available (run20)
-    extra = lambda cfg: [('run20', s) for s in (789, 1011)
-                         if os.path.isfile(f'{RUNS}/run20/results/{cfg}_seed{s}_per_image.csv')]
+    # with the additional seeds of audit/PROTOCOL_five_seeds.md when available (run20, run21*)
+    def extra(cfg, seeds=(789, 1011, 1213, 1415, 1617, 1819, 2021)):
+        found = []
+        for s in seeds:
+            hits = sorted(glob.glob(f'{RUNS}/run2*/results/{cfg}_seed{s}_per_image.csv'))
+            if hits:
+                found.append((hits[0].split(os.sep)[-3], s))
+        return found
     seeds_of = {'lolv1': [('run4', 42), ('run7a', 123), ('run7a', 456)],
                 'lolv1_gamma': [('run19', 42), ('run19', 123), ('run19', 456)],
                 'lolv1_curve': [('run11', 42), ('run18a', 123), ('run18a', 456)]}
