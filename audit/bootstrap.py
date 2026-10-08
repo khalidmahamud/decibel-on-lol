@@ -95,6 +95,24 @@ def main():
     scene = scene_groups(args.lolv2_high, [highs[f] for f in files])
     groups = [scene[highs[f]] for f in files]
     out['lolv2_C_minus_A_psnr'] = boot(c, a, groups)
+    # DDA-LFNet-C minus DDA-LFNet: exposure-conditioned (reference targets supplied) and automatic, selected and final
+    seeds_v1 = {'A': [('run4', 42), ('run7a', 123), ('run7a', 456)], 'C': [('run5', 42), ('run7a', 123), ('run7a', 456)]}
+    a1, files1 = runs_csv(seeds_v1['A'], 'lolv1')
+    g1 = np.arange(len(files1))
+    out['lolv1_C_minus_A_psnr'] = boot(runs_csv(seeds_v1['C'], 'lolv1_tf_anneal', files1)[0], a1, g1)
+    out['lolv1_C_minus_A_oracle_psnr'] = boot(runs_csv(seeds_v1['C'], 'lolv1_tf_anneal', files1, 'oracle_psnr')[0],
+                                              runs_csv(seeds_v1['A'], 'lolv1', files1, 'oracle_psnr')[0], g1)
+    out['lolv2_C_minus_A_oracle_psnr'] = boot(runs_csv(seeds, 'lolv2_real_tf_anneal', files, 'oracle_psnr')[0],
+                                              runs_csv(seeds, 'lolv2_real', files, 'oracle_psnr')[0], groups)
+    final_csv = lambda runs, cfg, fs: np.array([[per_image_csv(f'{RUNS}/{r}/results_final/{cfg}_final_seed{s}_per_image.csv')[f]
+                                                 for f in fs] for r, s in runs])
+    try:
+        out['lolv1_C_minus_A_final_psnr'] = boot(final_csv(seeds_v1['C'], 'lolv1_tf_anneal', files1),
+                                                 final_csv(seeds_v1['A'], 'lolv1', files1), g1)
+        out['lolv2_C_minus_A_final_psnr'] = boot(final_csv(seeds, 'lolv2_real_tf_anneal', files),
+                                                 final_csv(seeds, 'lolv2_real', files), groups)
+    except FileNotFoundError:
+        pass
     for tag, name in (('val', 'retinexformer_retrained_lolv2_real'), ('final', 'retinexformer_retrained_final150k_lolv2_real')):
         for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean'):
             ours, _ = runs_csv(seeds, 'lolv2_real', files, key)
@@ -154,9 +172,16 @@ def main():
                       ('lolv1_nosplit', 'run18a')):
         v, _ = runs_csv([('run11', 42), (part, 123), (part, 456)], cfg, files)
         out[f'ablation_{cfg}_minus_full_test_psnr'] = boot(v, full, g)
+        if cfg != 'lolv1_curve':
+            out[f'ablation_{cfg}_minus_full_test_oracle_psnr'] = boot(
+                runs_csv([('run11', 42), (part, 123), (part, 456)], cfg, files, 'oracle_psnr')[0],
+                runs_csv([('run4', 42), ('run7a', 123), ('run7a', 456)], 'lolv1', files, 'oracle_psnr')[0], g)
     ema, _ = runs_csv([('run8', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema', files)
     nodist, _ = runs_csv([('run9', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema_nodist', files)
     out['ablation_ema_nodist_minus_ema_test_psnr'] = boot(nodist, ema, g)
+    out['ablation_ema_nodist_minus_ema_test_oracle_psnr'] = boot(
+        runs_csv([('run9', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema_nodist', files, 'oracle_psnr')[0],
+        runs_csv([('run8', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema', files, 'oracle_psnr')[0], g)
     # global stage: one-number stage and direct curve against the full model, selected and final-epoch checkpoints,
     # with the seeds 789 and 1011 of audit/PROTOCOL_five_seeds.md when available (run20)
     extra = lambda cfg: [('run20', s) for s in (789, 1011)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Ablation table (LaTeX rows) from audit/variants.csv: mean over seeds of validation PSNR, validation PSNR
 after GT-mean, after a full affine fit, exposure-conditioned validation PSNR (all on the selection set, at the
-selected checkpoint), test PSNR of the selected checkpoint, and test PSNR of the final-epoch checkpoint (no
-selection; audit/variants_final.csv). Only 150-epoch runs of the final code line are used (run3 onwards; run3's
+selected checkpoint), exposure-conditioned test PSNR and test PSNR of the selected checkpoint, and test PSNR of the
+final-epoch checkpoint (no selection; audit/variants_final.csv). Only 150-epoch runs of the final code line are used (run3 onwards; run3's
 baseline duplicates run4)."""
 import csv
 import os
@@ -34,7 +34,7 @@ ROWS = [  # (group, label, dataset, config, runs to include or None for all)
     ('local', 'exposure refinement + EMA', 'lolv1', 'lolv1_expref_ema', None),
     ('local', 'exposure refinement + EMA + width 40 (1.63\\,M)', 'lolv1', 'lolv1_expref_ema_w40', None),
 ]
-COLS = ['val_psnr', 'val_gtmean', 'val_affine', 'val_oracle', 'test_psnr']
+COLS = ['val_psnr', 'val_gtmean', 'val_affine', 'val_oracle', 'test_oracle_psnr', 'test_psnr']
 
 
 def main(path='audit/variants.csv', final_path='audit/variants_final.csv'):
@@ -50,11 +50,12 @@ def main(path='audit/variants.csv', final_path='audit/variants_final.csv'):
             print('\\midrule')
         last = group
         vals = [np.mean([float(r[c]) for r in sel]) for c in COLS]
+        vals = [None if v is not None and np.isnan(v) else v for v in vals]
         fin = [float(f['test_psnr']) for r in sel for f in final
                if (f['run'], f['config'], f['seed'], f['dataset']) == (r['run'], r['config'], r['seed'], r['dataset'])]
         vals.append(np.mean(fin) if len(fin) == len(sel) else None)
         if cfg.endswith('_curve'):
-            vals[3] = None     # a directly regressed curve cannot follow a supplied target distribution
+            vals[3] = vals[4] = None   # a directly regressed curve cannot follow a supplied target distribution
         dsl = 'v1' if ds == 'lolv1' else 'v2'
         print(f"{label} & {dsl} & {len(sel)} & " + ' & '.join('--' if v is None else f'{v:.2f}' for v in vals) + ' \\\\')
 
