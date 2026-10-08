@@ -31,6 +31,8 @@ def main():
     parser.add_argument('--monitor_test', action='store_true',
                         help='also score the test set at every validation, logged for analysis only '
                              '(never used for checkpoint selection)')
+    parser.add_argument('--keep_val_checkpoints', action='store_true',
+                        help='also save the weights at every validation step (analysis only)')
     parser.add_argument('--gpu', type=int, default=0)
     args = parser.parse_args()
 
@@ -43,6 +45,8 @@ def main():
         config['training']['epochs'] = args.epochs
     if args.num_workers is not None:
         config['data']['num_workers'] = args.num_workers
+    if args.keep_val_checkpoints:
+        config['training']['keep_val_checkpoints'] = True
     seed = config['seed']
     set_seed(seed)
 

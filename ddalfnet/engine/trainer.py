@@ -31,17 +31,28 @@ def set_rng_state(state: dict) -> None:
         torch.cuda.set_rng_state_all(state['cuda'])
 
 
+def _log_luminance(img: torch.Tensor) -> float:
+    return float(torch.log((0.299 * img[:, 0] + 0.587 * img[:, 1] + 0.114 * img[:, 2]).mean().clamp_min(1e-6)))
+
+
 @torch.no_grad()
-def validate_psnr(model: torch.nn.Module, loader: DataLoader, device: str) -> float:
-    """Mean per-image PSNR at native resolution (used only for checkpoint selection)."""
+def validate_scores(model: torch.nn.Module, loader: DataLoader, device: str):
+    """Mean per-image PSNR at native resolution (used only for checkpoint selection) and the RMS error of the
+    log mean luminance of the output against the reference (exposure error; logged for analysis only)."""
     model.eval()
-    scores = []
+    scores, log_err = [], []
     for batch in loader:
         out = model(batch['low'].to(device))['output'].clamp(0, 1)
-        mse = torch.mean((out - batch['high'].to(device)) ** 2)
+        high = batch['high'].to(device)
+        mse = torch.mean((out - high) ** 2)
         scores.append(float(10 * torch.log10(1.0 / mse)))
+        log_err.append(_log_luminance(out) - _log_luminance(high))
     model.train()
-    return float(np.mean(scores))
+    return float(np.mean(scores)), float(np.sqrt(np.mean(np.square(log_err))))
+
+
+def validate_psnr(model: torch.nn.Module, loader: DataLoader, device: str) -> float:
+    return validate_scores(model, loader, device)[0]
 
 
 class Trainer:
@@ -79,6 +90,8 @@ class Trainer:
         self.monitor_loader = monitor_loader
         # exponential moving average of the weights (0 = off); used for validation and saved as 'model'
         self.ema_decay = t.get('ema_decay', 0.0)
+        # also save the weights at every validation step (analysis of checkpoint selection; no effect on training)
+        self.keep_val_checkpoints = t.get('keep_val_checkpoints', False)
         self.ema = None
         if self.ema_decay > 0:
             self.ema = copy.deepcopy(self.model).eval()
@@ -197,16 +210,20 @@ class Trainer:
 
             last = epoch == self.epochs - 1
             if self.val_loader is not None and ((epoch + 1) % self.validate_every == 0 or last):
-                val = validate_psnr(self.eval_model, self.val_loader, self.device)
-                self.history['val'].append({'epoch': epoch + 1, 'psnr': val})
+                val, val_exposure = validate_scores(self.eval_model, self.val_loader, self.device)
+                self.history['val'].append({'epoch': epoch + 1, 'psnr': val, 'exposure_rms': val_exposure})
                 msg += f" | val PSNR {val:.3f}"
                 if val > self.best_psnr:
                     self.best_psnr, self.best_epoch = val, epoch + 1
                     self.save('best.pth', epoch)
                     msg += " (best)"
+                if self.keep_val_checkpoints:
+                    os.makedirs(os.path.join(self.output_dir, 'val_checkpoints'), exist_ok=True)
+                    torch.save({'model': self.eval_model.state_dict(), 'config': self.config, 'epoch': epoch},
+                               os.path.join(self.output_dir, 'val_checkpoints', f'epoch{epoch + 1:03d}.pth'))
                 if self.monitor_loader is not None:
-                    mon = validate_psnr(self.eval_model, self.monitor_loader, self.device)
-                    self.history['monitor'].append({'epoch': epoch + 1, 'psnr': mon})
+                    mon, mon_exposure = validate_scores(self.eval_model, self.monitor_loader, self.device)
+                    self.history['monitor'].append({'epoch': epoch + 1, 'psnr': mon, 'exposure_rms': mon_exposure})
                     msg += f" | monitor PSNR {mon:.3f} (analysis only, not used for selection)"
             print(msg, flush=True)
 

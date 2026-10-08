@@ -4,8 +4,10 @@ Each interval resamples two sources of variation: the test images, by scene (the
 only 43 distinct scenes -- pairs whose references are identical are one scene -- so resampling pairs would overstate
 the confidence; LOLv1 and LSRW test pairs are one scene each), and the training seeds of each model (three seeds
 drawn with replacement, independently for the two models compared; a model with one run contributes no seed
-variation). 95 % percentile intervals, 10000 resamples. ``ci95_scenes_only`` resamples scenes of the seed-averaged
-differences only.
+variation). Resampling n seeds with replacement understates the variance of their mean by the factor (n - 1) / n
+(2/3 for three seeds), so each model's per-image seed deviations from the seed mean are first scaled by
+sqrt(n / (n - 1)). 95 % percentile intervals, 10000 resamples. ``ci95_uncorrected`` omits that scaling;
+``ci95_scenes_only`` resamples scenes of the seed-averaged differences only.
 
     python audit/bootstrap.py --lolv2_high <LOL-v2/Real_captured/Test/Normal> --output audit/bootstrap.json
 """
@@ -54,10 +56,14 @@ def boot(a, b, groups, n=10000, seed=0):
         means = np.take_along_axis(np.broadcast_to(sums, (n, len(ids))), pick, 1).sum(1) / counts[pick].sum(1)
         return [float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))]
 
-    da = a[rng.integers(0, len(a), size=(n, len(a)))].mean(1)                 # seeds drawn per resample
-    db = b[rng.integers(0, len(b), size=(n, len(b)))].mean(1)
+    def inflate(x):                                                           # unbiased seed variance of the mean
+        return x if len(x) < 2 else x.mean(0) + (x - x.mean(0)) * np.sqrt(len(x) / (len(x) - 1))
+
+    sa = rng.integers(0, len(a), size=(n, len(a)))                            # seeds drawn per resample
+    sb = rng.integers(0, len(b), size=(n, len(b)))
     mean_diff = (a.mean(0) - b.mean(0))[None]
-    return {'mean': float(mean_diff.mean()), 'ci95': interval(da - db), 'ci95_scenes_only': interval(mean_diff),
+    return {'mean': float(mean_diff.mean()), 'ci95': interval(inflate(a)[sa].mean(1) - inflate(b)[sb].mean(1)),
+            'ci95_uncorrected': interval(a[sa].mean(1) - b[sb].mean(1)), 'ci95_scenes_only': interval(mean_diff),
             'n_images': int(a.shape[1]), 'n_scenes': int(len(ids)), 'n_seeds': [len(a), len(b)]}
 
 
@@ -161,7 +167,8 @@ def main():
     with open(args.output, 'w') as fh:
         json.dump(out, fh, indent=1)
     for k, v in out.items():
-        print(f"{k:48s} {v['mean']:+.3f}  [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]  scenes only "
+        print(f"{k:48s} {v['mean']:+.3f}  [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]  uncorrected "
+              f"[{v['ci95_uncorrected'][0]:+.3f}, {v['ci95_uncorrected'][1]:+.3f}]  scenes only "
               f"[{v['ci95_scenes_only'][0]:+.3f}, {v['ci95_scenes_only'][1]:+.3f}]  ({v['n_images']} images, "
               f"{v['n_scenes']} scenes, seeds {v['n_seeds']})")
 
