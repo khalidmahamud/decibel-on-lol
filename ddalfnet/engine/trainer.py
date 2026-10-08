@@ -74,6 +74,8 @@ class Trainer:
         # if > 0: teacher forcing decays linearly to 0 at this fraction of training
         # (the local stage then finishes training on predicted global parameters)
         self.teacher_forcing_anneal = t.get('teacher_forcing_anneal', 0.0)
+        # predictor trained only by its own parameter losses, without teacher forcing (ablation)
+        self.detach_predictor = t.get('detach_predictor', False)
         self.monitor_loader = monitor_loader
         # exponential moving average of the weights (0 = off); used for validation and saved as 'model'
         self.ema_decay = t.get('ema_decay', 0.0)
@@ -164,6 +166,9 @@ class Trainer:
                 # the global head learns only from its own parameter targets
                 out = self.model(low, teacher=teacher, detach_predictor=True)
                 terms = self.criterion(out, high, targets)
+            elif self.detach_predictor:
+                targets = self.model.global_targets(low, high)
+                terms = self.criterion(self.model(low, detach_predictor=True), high, targets)
             else:
                 terms = self.criterion(self.model(low), high)
             self.optimizer.zero_grad(set_to_none=True)

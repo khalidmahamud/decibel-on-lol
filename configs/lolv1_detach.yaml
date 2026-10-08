@@ -1,0 +1,10 @@
+# ablation: DDA-LFNet-C without teacher forcing -- the predictor is detached from the image loss and trained only
+# by its parameter losses (distribution and chroma parameters), as in lolv1_tf_anneal, but the local stage always
+# sees the predicted global parameters
+_base_: lolv1.yaml
+
+training:
+  detach_predictor: true
+
+loss:
+  chroma_params: 1.0

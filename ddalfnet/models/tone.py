@@ -134,6 +134,7 @@ class DistributionPredictor(nn.Module):
         f = self.features(x)
         pooled = torch.cat([f.mean(dim=(2, 3)), f.amax(dim=(2, 3))], dim=1)
         out = self.head(torch.cat([pooled, input_hist], dim=1))
+        self.last_logits = out   # raw head outputs (the gamma stage reads its number from here)
         k = self.num_bins
         if grid is None:
             logits = out[:, :k]

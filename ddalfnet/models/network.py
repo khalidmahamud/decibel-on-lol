@@ -122,6 +122,8 @@ class DDALFNet(nn.Module):
     its own attenuation (low-light chroma noise is mostly high-frequency).
     """
 
+    LOG_GAMMA_MIN, LOG_GAMMA_MAX = -3.0, 1.0   # gamma stage: gamma in [0.05, 2.72]
+
     def __init__(
         self,
         num_bands: int = 3,
@@ -158,8 +160,11 @@ class DDALFNet(nn.Module):
         # coarse reference-illumination map (DensePredictor)
         # 'curve' (ablation): the predicted masses define the tone curve directly (cumulative increments),
         # instead of a target distribution reached by histogram specification
-        if predictor_mode not in ('hist', 'dense', 'curve'):
-            raise ValueError("predictor_mode must be 'hist', 'dense' or 'curve'")
+        # 'gamma' (ablation): one predicted number, a global power curve B ** gamma on the illumination layer
+        if predictor_mode not in ('hist', 'dense', 'curve', 'gamma'):
+            raise ValueError("predictor_mode must be 'hist', 'dense', 'curve' or 'gamma'")
+        if predictor_mode == 'gamma' and tile_size > 0:
+            raise ValueError('the gamma stage is global only')
         self.predictor_mode = predictor_mode
         # ablations: gain_transfer=False keeps details and chroma at the input scale (no gain);
         # chroma_transform=False fixes the global chroma transform to the identity
@@ -197,6 +202,21 @@ class DDALFNet(nn.Module):
     def _specify(self, base: torch.Tensor, target: torch.Tensor, grid) -> torch.Tensor:
         return specify(base, target) if grid is None else local_specify(base, target, *grid)
 
+    @staticmethod
+    def _power(base: torch.Tensor, log_gamma: torch.Tensor) -> torch.Tensor:
+        return base.clamp(1e-4, 1) ** log_gamma.exp().view(-1, 1, 1, 1)
+
+    def _fit_log_gamma(self, base: torch.Tensor, gt_base: torch.Tensor, iters: int = 40) -> torch.Tensor:
+        """log gamma (within the range the gamma stage can represent) with mean(base ** gamma) = mean(gt_base)"""
+        target = gt_base.clamp(0, 1).mean(dim=(1, 2, 3))
+        lo = torch.full_like(target, self.LOG_GAMMA_MIN)
+        hi = torch.full_like(target, self.LOG_GAMMA_MAX)
+        for _ in range(iters):   # the mean falls as gamma grows
+            mid = (lo + hi) / 2
+            brighter = self._power(base, mid).mean(dim=(1, 2, 3)) > target
+            lo, hi = torch.where(brighter, mid, lo), torch.where(brighter, hi, mid)
+        return (lo + hi) / 2
+
     def _smooth(self, c: torch.Tensor) -> torch.Tensor:
         """Blur each channel with the finest Gaussian of the Laplacian split."""
         b, ch, h, w = c.shape
@@ -222,7 +242,12 @@ class DDALFNet(nn.Module):
         grid = self._grid(base)
         target = (histogram(gt_base, k) if grid is None else tile_histograms(gt_base, *grid, k)) + 1e-6
         target = target / target.sum(dim=-1, keepdim=True)
-        gain = self._gain(base, self._specify(base, target, grid))
+        extra = {}
+        if self.predictor_mode == 'gamma':
+            extra['log_gamma'] = self._fit_log_gamma(base, gt_base)
+            gain = self._gain(base, self._power(base, extra['log_gamma']))
+        else:
+            gain = self._gain(base, self._specify(base, target, grid))
 
         c_in = self._smooth(yc[:, 1:] - 0.5).flatten(2)                # (B, 2, N)
         c_gt = self._smooth(gtc[:, 1:] - 0.5).flatten(2).transpose(1, 2)  # (B, N, 2)
@@ -238,7 +263,7 @@ class DDALFNet(nn.Module):
         matrix = theta[:, :2, :].transpose(1, 2)
         matrix = eye2 + (matrix - eye2).clamp(-0.49, 0.49)
         offset = theta[:, 2, :].clamp(-0.099, 0.099)
-        return {'target_dist': target, 'chroma_matrix': matrix, 'chroma_offset': offset}
+        return {'target_dist': target, 'chroma_matrix': matrix, 'chroma_offset': offset, **extra}
 
     # ------------------------------------------------------------------ forward
     def forward(self, x: torch.Tensor, teacher: Optional[Dict[str, torch.Tensor]] = None,
@@ -269,6 +294,10 @@ class DDALFNet(nn.Module):
         target, chroma_matrix, chroma_offset = pred[:3]
         illum_map = pred[3] if len(pred) > 3 else None
         used = {'target_dist': target, 'chroma_matrix': chroma_matrix, 'chroma_offset': chroma_offset}
+        if self.predictor_mode == 'gamma':
+            # the first output of the predictor's head, bounded to the representable range of log gamma
+            mid, half = (self.LOG_GAMMA_MAX + self.LOG_GAMMA_MIN) / 2, (self.LOG_GAMMA_MAX - self.LOG_GAMMA_MIN) / 2
+            used['log_gamma'] = mid + half * torch.tanh(self.predictor.last_logits[:, 0])
         if detach_predictor:
             used = {k: v.detach() for k, v in used.items()}
         if teacher is not None:
@@ -285,6 +314,9 @@ class DDALFNet(nn.Module):
                       + used['chroma_offset'][:, :, None, None])
         if self.predictor_mode == 'curve':
             base_out = apply_cdf(base, cdf_knots(used['target_dist']))       # the masses ARE the curve
+            target = soft_histogram(base_out, k)                             # supervise the realised distribution
+        elif self.predictor_mode == 'gamma':
+            base_out = self._power(base, used['log_gamma'])
             target = soft_histogram(base_out, k)                             # supervise the realised distribution
         else:
             base_out = self._specify(base, used['target_dist'], grid)
@@ -335,4 +367,5 @@ class DDALFNet(nn.Module):
             'gain': gain[crop],
             'exposure': log_exposure.exp() if self.exposure_refine else None,
             'illum_map': illum_map,
+            'log_gamma': used.get('log_gamma'),
         }

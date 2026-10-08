@@ -1,0 +1,6 @@
+# ablation: one-number global stage -- the illumination layer is brightened by a predicted power curve B ** gamma
+# (same predictor network, same local stage); supervised like the direct curve, through the realised distribution
+_base_: lolv1.yaml
+
+model:
+  predictor_mode: gamma
