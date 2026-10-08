@@ -1,8 +1,11 @@
 #!/usr/bin/env python
 """Ablation table (LaTeX rows) from audit/variants.csv: mean over seeds of validation PSNR, validation PSNR
-after GT-mean, after a full affine fit, exposure-conditioned validation PSNR, and test PSNR.
-Only 150-epoch runs of the final code line are used (run3 onwards; run3's baseline duplicates run4)."""
+after GT-mean, after a full affine fit, exposure-conditioned validation PSNR (all on the selection set, at the
+selected checkpoint), test PSNR of the selected checkpoint, and test PSNR of the final-epoch checkpoint (no
+selection; audit/variants_final.csv). Only 150-epoch runs of the final code line are used (run3 onwards; run3's
+baseline duplicates run4)."""
 import csv
+import os
 import sys
 
 import numpy as np
@@ -16,6 +19,8 @@ ROWS = [  # (group, label, dataset, config, runs to include or None for all)
     ('component', 'without gain transfer ($g$ not applied to $D_k$, $C$)', 'lolv1', 'lolv1_nogain', None),
     ('component', 'without the chroma transform ($\\mathbf{A}=\\mathbf{I}$, $\\mathbf{b}=0$)', 'lolv1', 'lolv1_nochroma', None),
     ('component', 'without the band split ($K=1$)', 'lolv1', 'lolv1_nosplit', None),
+    ('component', 'one-number global stage ($B^\\gamma$)', 'lolv1', 'lolv1_gamma', None),
+    ('global', 'predictor detached, $\\mathcal{L}_{\\mathrm{chroma}}$ (DDA-LFNet-C without teacher forcing)', 'lolv1', 'lolv1_detach', None),
     ('global', 'constant teacher forcing 0.5', 'lolv1', 'lolv1_tf', None),
     ('global', 'constant teacher forcing 0.25', 'lolv1', 'lolv1_tf25', None),
     ('global', '$\\lambda_d=0.1$ (+EMA)', 'lolv1', 'lolv1_ema_dist01', None),
@@ -32,8 +37,9 @@ ROWS = [  # (group, label, dataset, config, runs to include or None for all)
 COLS = ['val_psnr', 'val_gtmean', 'val_affine', 'val_oracle', 'test_psnr']
 
 
-def main(path='audit/variants.csv'):
+def main(path='audit/variants.csv', final_path='audit/variants_final.csv'):
     data = list(csv.DictReader(open(path)))
+    final = list(csv.DictReader(open(final_path))) if os.path.isfile(final_path) else []
     last = None
     for group, label, ds, cfg, runs in ROWS:
         sel = [r for r in data if r['dataset'] == ds and r['config'] == cfg and r['run'] not in ('run1', 'run2')
@@ -44,6 +50,9 @@ def main(path='audit/variants.csv'):
             print('\\midrule')
         last = group
         vals = [np.mean([float(r[c]) for r in sel]) for c in COLS]
+        fin = [float(f['test_psnr']) for r in sel for f in final
+               if (f['run'], f['config'], f['seed'], f['dataset']) == (r['run'], r['config'], r['seed'], r['dataset'])]
+        vals.append(np.mean(fin) if len(fin) == len(sel) else None)
         if cfg.endswith('_curve'):
             vals[3] = None     # a directly regressed curve cannot follow a supplied target distribution
         dsl = 'v1' if ds == 'lolv1' else 'v2'

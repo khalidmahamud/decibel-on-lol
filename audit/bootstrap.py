@@ -1,8 +1,11 @@
-"""Paired bootstrap confidence intervals for the main comparisons whose differences are small.
+"""Paired bootstrap confidence intervals for the comparisons whose differences are small.
 
-Images are resampled by scene: the 100 LOLv2-Real test pairs show only 43 distinct scenes (pairs whose references are
-identical are one scene), so resampling pairs would overstate the confidence; LOLv1 and LSRW test pairs are one scene
-each. DDA-LFNet values are per-image means over the three seeds. 95 % percentile intervals, 10000 resamples.
+Each interval resamples two sources of variation: the test images, by scene (the 100 LOLv2-Real test pairs show
+only 43 distinct scenes -- pairs whose references are identical are one scene -- so resampling pairs would overstate
+the confidence; LOLv1 and LSRW test pairs are one scene each), and the training seeds of each model (three seeds
+drawn with replacement, independently for the two models compared; a model with one run contributes no seed
+variation). 95 % percentile intervals, 10000 resamples. ``ci95_scenes_only`` resamples scenes of the seed-averaged
+differences only.
 
     python audit/bootstrap.py --lolv2_high <LOL-v2/Real_captured/Test/Normal> --output audit/bootstrap.json
 """
@@ -36,22 +39,38 @@ def scene_groups(high_dir, files):
     return scene
 
 
-def boot(diff, groups, n=10000, seed=0):
-    """mean of the per-image differences and its 95 % CI, resampling groups (scenes) with replacement"""
+def boot(a, b, groups, n=10000, seed=0):
+    """mean of a - b and its 95 % CI; a, b: (seeds, images) per-image values of the two models (b may be 0)"""
     rng = np.random.default_rng(seed)
-    diff, groups = np.asarray(diff, float), np.asarray(groups)
+    a, b = np.atleast_2d(np.asarray(a, float)), np.atleast_2d(np.asarray(b, float))
+    groups = np.asarray(groups)
     ids = np.unique(groups)
-    sums = np.array([diff[groups == g].sum() for g in ids])
-    counts = np.array([(groups == g).sum() for g in ids])
-    pick = rng.integers(0, len(ids), size=(n, len(ids)))
-    means = sums[pick].sum(1) / counts[pick].sum(1)
-    return {'mean': float(diff.mean()), 'ci95': [float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))],
-            'n_images': int(len(diff)), 'n_scenes': int(len(ids))}
+    onehot = (groups[:, None] == ids[None]).astype(float)                    # (images, scenes)
+    counts = onehot.sum(0)
+    pick = rng.integers(0, len(ids), size=(n, len(ids)))                     # scenes drawn per resample
+
+    def interval(diff):                                                       # diff: (n or 1, images)
+        sums = diff @ onehot                                                  # (n, scenes)
+        means = np.take_along_axis(np.broadcast_to(sums, (n, len(ids))), pick, 1).sum(1) / counts[pick].sum(1)
+        return [float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))]
+
+    da = a[rng.integers(0, len(a), size=(n, len(a)))].mean(1)                 # seeds drawn per resample
+    db = b[rng.integers(0, len(b), size=(n, len(b)))].mean(1)
+    mean_diff = (a.mean(0) - b.mean(0))[None]
+    return {'mean': float(mean_diff.mean()), 'ci95': interval(da - db), 'ci95_scenes_only': interval(mean_diff),
+            'n_images': int(a.shape[1]), 'n_scenes': int(len(ids)), 'n_seeds': [len(a), len(b)]}
 
 
 def per_image_csv(path, key='psnr'):
     with open(path) as fh:
         return {r['file'].replace('low', '').replace('normal', ''): float(r[key]) for r in csv.DictReader(fh)}
+
+
+def runs_csv(runs, cfg, files=None, key='psnr'):
+    """(seeds, images) array from the per-image result files of several runs, and the sorted image names"""
+    sets = [per_image_csv(f'{RUNS}/{r}/results/{cfg}_seed{s}_per_image.csv', key) for r, s in runs]
+    files = files or sorted(sets[0])
+    return np.array([[p[f] for f in files] for p in sets]), files
 
 
 def main():
@@ -61,55 +80,88 @@ def main():
     args = p.parse_args()
     out = {}
 
-    # LOLv2-Real test: DDA-LFNet-C vs DDA-LFNet, DDA-LFNet vs retrained Retinexformer (validation-selected and final)
-    seeds = {'A': [('run7a', 42), ('run7b', 123), ('run7b', 456)], 'C': [('run7a', 42), ('run7b', 123), ('run7b', 456)]}
-    per = {}
-    for name, cfg in (('A', 'lolv2_real'), ('C', 'lolv2_real_tf_anneal')):
-        runs = [per_image_csv(f'{RUNS}/{r}/results/{cfg}_seed{s}_per_image.csv') for r, s in seeds[name]]
-        per[name] = {f: np.mean([run[f] for run in runs]) for f in runs[0]}
-    rf_val = per_image_csv(f'{RUNS}/run12c/retrained/retinexformer_retrained_lolv2_real_per_image.csv')
-    files = sorted(per['A'])
-    highs = sorted(os.listdir(args.lolv2_high))
-    by_id = {h.replace('normal', ''): h for h in highs}
-    scene = scene_groups(args.lolv2_high, [by_id[f] for f in files])
-    groups = [scene[by_id[f]] for f in files]
-    out['lolv2_C_minus_A_psnr'] = boot([per['C'][f] - per['A'][f] for f in files], groups)
-    out['lolv2_A_minus_retinexformer_val_psnr'] = boot([per['A'][f] - rf_val[f] for f in files], groups)
+    # LOLv2-Real test: DDA-LFNet-C vs DDA-LFNet; DDA-LFNet vs retrained Retinexformer (one run each: validation-selected
+    # and final checkpoint), on every metric
+    seeds = [('run7a', 42), ('run7b', 123), ('run7b', 456)]
+    a, files = runs_csv(seeds, 'lolv2_real')
+    c, _ = runs_csv(seeds, 'lolv2_real_tf_anneal', files)
+    highs = {h.replace('normal', ''): h for h in os.listdir(args.lolv2_high)}
+    scene = scene_groups(args.lolv2_high, [highs[f] for f in files])
+    groups = [scene[highs[f]] for f in files]
+    out['lolv2_C_minus_A_psnr'] = boot(c, a, groups)
+    for tag, name in (('val', 'retinexformer_retrained_lolv2_real'), ('final', 'retinexformer_retrained_final150k_lolv2_real')):
+        for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean'):
+            ours, _ = runs_csv(seeds, 'lolv2_real', files, key)
+            rf = per_image_csv(f'{RUNS}/run12c/retrained/{name}_per_image.csv', key)
+            out[f'lolv2_A_minus_retinexformer_{tag}_{key}'] = boot(ours, [[rf[f] for f in files]], groups)
+    # the same rule for both: final checkpoints (no selection), when DDA-LFNet's final checkpoints have been scored
+    final = [f'{RUNS}/{r}/results_final/lolv2_real_final_seed{s}_per_image.csv' for r, s in seeds]
+    if all(os.path.isfile(f) for f in final):
+        for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean'):
+            ours = np.array([[per_image_csv(f, key)[k] for k in files] for f in final])
+            rf = per_image_csv(f'{RUNS}/run12c/retrained/retinexformer_retrained_final150k_lolv2_real_per_image.csv', key)
+            out[f'lolv2_A_final_minus_retinexformer_final_{key}'] = boot(ours, [[rf[f] for f in files]], groups)
 
-    # brightness control: native control minus gamma after the fact, and minus gain (GT-mean), per image
+    # brightness control: native control minus gamma after the fact, and minus gain (GT-mean), per seed and image
     for model in ('A', 'C'):
         for sets, label in ((['lolv1'], 'lolv1'), (['lsrw_Nikon', 'lsrw_Huawei'], 'lsrw')):
-            rows = []
+            per_seed = None
             for s in sets:
                 with open(os.path.join(SC, f'{s}_{model}.json')) as fh:
                     ck = json.load(fh)['per_checkpoint']
-                for i in range(len(ck[0]['rows'])):
-                    rows.append({k: np.mean([c['rows'][i][k] for c in ck])
-                                 for k in ('native_psnr', 'post_gamma_psnr', 'auto_psnr_gtmean')})
-            g = np.arange(len(rows))
-            out[f'{label}_{model}_native_minus_gamma_psnr'] = boot([r['native_psnr'] - r['post_gamma_psnr'] for r in rows], g)
-            out[f'{label}_{model}_native_minus_gain_psnr'] = boot([r['native_psnr'] - r['auto_psnr_gtmean'] for r in rows], g)
+                block = {k: np.array([[r[k] for r in c['rows']] for c in ck])
+                         for k in ('native_psnr', 'post_gamma_psnr', 'auto_psnr_gtmean')}
+                per_seed = block if per_seed is None else {k: np.concatenate([per_seed[k], v], 1) for k, v in block.items()}
+            g = np.arange(per_seed['native_psnr'].shape[1])
+            # the three quantities come from the same checkpoint, so seeds are resampled jointly (b = 0)
+            out[f'{label}_{model}_native_minus_gamma_psnr'] = boot(per_seed['native_psnr'] - per_seed['post_gamma_psnr'], 0 * g, g)
+            out[f'{label}_{model}_native_minus_gain_psnr'] = boot(per_seed['native_psnr'] - per_seed['auto_psnr_gtmean'], 0 * g, g)
 
-    # ablations on the LOLv1 test set (seeds 42, 123, 456; 150 epochs): variant minus its reference, per image
-    def lolv1(runs, cfg):
-        sets = [per_image_csv(f'{RUNS}/{r}/results/{cfg}_seed{s}_per_image.csv') for r, s in runs]
-        return {f: np.mean([p[f] for p in sets]) for f in sets[0]}
-    full = lolv1([('run4', 42), ('run7a', 123), ('run7a', 456)], 'lolv1')
+    # same-information control (audit/distribution_control.py): reference targets supplied in the model minus
+    # histogram matching after the fact; the chroma transform switched off at test time minus the automatic output
+    for label in ('lolv1', 'lolv2'):
+        path = os.path.join(ROOT, 'audit', f'distribution_control_{label}.json')
+        if not os.path.isfile(path):
+            continue
+        with open(path) as fh:
+            dc = json.load(fh)
+        g = None
+        if label == 'lolv2':
+            g = [scene[highs[r['file'].replace('normal', '')]] for r in dc[0]['rows']]
+        for model, sl in (('A', slice(0, 3)), ('C', slice(3, 6))):
+            ck = dc[sl]
+            if len(ck) < 3:
+                continue
+            arr = lambda k: np.array([[r[k] for r in c['rows']] for c in ck])
+            gg = g if g is not None else np.arange(arr('auto_psnr').shape[1])
+            zero = np.zeros((1, len(gg)))
+            for name, a_key, b_key in (('oracle_full_minus_post_hist64_chroma', 'oracle_full', 'post_hist64_chroma'),
+                                       ('oracle_lum_minus_post_hist64', 'oracle_lum', 'post_hist64'),
+                                       ('chroma_off_minus_auto', 'chroma_off', 'auto')):
+                for metric in ('psnr', 'ssim', 'lpips'):
+                    out[f'{label}_{model}_{name}_{metric}'] = boot(arr(f'{a_key}_{metric}') - arr(f'{b_key}_{metric}'), zero, gg)
+
+    # ablations on the LOLv1 test set (seeds 42, 123, 456; 150 epochs): variant minus its reference
+    full, files = runs_csv([('run4', 42), ('run7a', 123), ('run7a', 456)], 'lolv1')
+    g = np.arange(len(files))
     for cfg, part in (('lolv1_curve', 'run18a'), ('lolv1_nogain', 'run18a'), ('lolv1_nochroma', 'run18b'),
                       ('lolv1_nosplit', 'run18a')):
-        v = lolv1([('run11', 42), (part, 123), (part, 456)], cfg)
-        files = sorted(full)
-        out[f'ablation_{cfg}_minus_full_test_psnr'] = boot([v[f] - full[f] for f in files], np.arange(len(files)))
-    ema = lolv1([('run8', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema')
-    nodist = lolv1([('run9', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema_nodist')
-    files = sorted(ema)
-    out['ablation_ema_nodist_minus_ema_test_psnr'] = boot([nodist[f] - ema[f] for f in files], np.arange(len(files)))
+        v, _ = runs_csv([('run11', 42), (part, 123), (part, 456)], cfg, files)
+        out[f'ablation_{cfg}_minus_full_test_psnr'] = boot(v, full, g)
+    ema, _ = runs_csv([('run8', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema', files)
+    nodist, _ = runs_csv([('run9', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema_nodist', files)
+    out['ablation_ema_nodist_minus_ema_test_psnr'] = boot(nodist, ema, g)
+    for cfg in ('lolv1_gamma', 'lolv1_detach'):          # second review (v19), when available
+        if os.path.isfile(f'{RUNS}/run19/results/{cfg}_seed42_per_image.csv'):
+            v, _ = runs_csv([('run19', 42), ('run19', 123), ('run19', 456)], cfg, files)
+            out[f'ablation_{cfg}_minus_full_test_psnr'] = boot(v, full, g)
 
     with open(args.output, 'w') as fh:
         json.dump(out, fh, indent=1)
     for k, v in out.items():
-        print(f"{k:42s} {v['mean']:+.2f} dB  [{v['ci95'][0]:+.2f}, {v['ci95'][1]:+.2f}]  ({v['n_images']} images, "
-              f"{v['n_scenes']} scenes)")
+        print(f"{k:48s} {v['mean']:+.3f}  [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]  scenes only "
+              f"[{v['ci95_scenes_only'][0]:+.3f}, {v['ci95_scenes_only'][1]:+.3f}]  ({v['n_images']} images, "
+              f"{v['n_scenes']} scenes, seeds {v['n_seeds']})")
 
 
 if __name__ == '__main__':

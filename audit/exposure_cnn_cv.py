@@ -7,7 +7,7 @@ from ddalfnet.data import find_pairs, load_rgb, to_tensor
 from ddalfnet.data.datasets import split_train_val
 from ddalfnet.models import rgb_to_ycbcr
 
-torch.set_num_threads(8)
+torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", 8)))
 R = os.path.join(os.environ.get('LLIE_DATA', '/home/khalid/Downloads/Research/Datasets/LLIE_DATASETS'), 'LOLdataset')
 tr, va = split_train_val(find_pairs(R, 'our485/low', 'our485/high'), 0.05, 0)
 te = find_pairs(R, 'eval15/low', 'eval15/high')
@@ -55,7 +55,8 @@ def run(dense, seed, epochs=60):
     opt = torch.optim.Adam(net.parameters(), 1e-3)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     r2 = lambda p, y: float(1 - ((p - y) ** 2).sum() / ((y - y.mean()) ** 2).sum())
-    best = (-1e9, None)
+    best = (-1e9, None, None)
+    rms = lambda p, y: float(((p - y) ** 2).mean().sqrt())
     for ep in range(epochs):
         net.train()
         for idx in torch.randperm(len(Xtr)).split(16):
@@ -70,8 +71,9 @@ def run(dense, seed, epochs=60):
         with torch.no_grad():
             rv = r2(net(Xva)[1], Yva)
             if rv > best[0]:
-                best = (rv, r2(net(Xte)[1], Yte))
-    return best
+                pt = net(Xte)[1]
+                best = (rv, r2(pt, Yte), rms(pt, Yte))
+    return best   # validation R^2 of the selected epoch, its test R^2 and RMS log error
 
 
 
@@ -99,8 +101,18 @@ def cv(dense, epochs=40):
             preds[f] = net(Xall[f])[1]          # final epoch, no selection
     err = preds - Yall
     r2 = float(1 - (err ** 2).sum() / ((Yall - Yall.mean()) ** 2).sum())
-    return r2, float(err.abs().mean()), float(err.std())
+    return r2, float(err.abs().mean()), float(err.std()), float(err.pow(2).mean().sqrt())
+
+if '--test' in sys.argv:
+    # the scalar predictor trained on the training split and selected on validation, scored on the 15 test images
+    # (python audit/exposure_cnn_cv.py --test)
+    for seed in range(3):
+        rv, rt, et = run(False, seed)
+        print(f'scalar predictor, seed {seed}: validation R^2 {rv:+.3f} | LOLv1 test R^2 {rt:+.3f}, RMS log error {et:.3f}',
+              flush=True)
+    sys.exit()
 
 for name, dense in [('scalar supervision (current design)', False), ('dense map supervision (proposed)', True)]:
-    t = time.time(); r2, mae, sd = cv(dense)
-    print(f'{name:36s} 5-fold CV on 485 images: R^2 {r2:+.3f}   mean |log error| {mae:.3f}   error std {sd:.3f}   ({time.time() - t:.0f}s)', flush=True)
+    t = time.time(); r2, mae, sd, rms = cv(dense)
+    print(f'{name:36s} 5-fold CV on 485 images: R^2 {r2:+.3f}   mean |log error| {mae:.3f}   error std {sd:.3f}   '
+          f'RMS log error {rms:.3f}   ({time.time() - t:.0f}s)', flush=True)

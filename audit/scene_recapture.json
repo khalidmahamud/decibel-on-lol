@@ -1,0 +1,337 @@
+{
+ "threshold": 0.01,
+ "validation": {
+  "n": 24,
+  "recaptures": 19,
+  "recaptures_within_5pct_brightness": 7,
+  "recall_r2": 0.07510626790476738,
+  "recall_r2_log": -0.12626792270942477,
+  "recall_rms_log_error": 0.2258006176127895,
+  "recall_r2_log_recaptures_only": -0.01185936655935338,
+  "rows": [
+   {
+    "file": "101.png",
+    "nearest_training": "102.png",
+    "distance": 0.001002295408397913,
+    "recapture": true,
+    "reference_luminance": 0.4435879588127136,
+    "nearest_reference_luminance": 0.24048401415348053
+   },
+   {
+    "file": "126.png",
+    "nearest_training": "125.png",
+    "distance": 0.004315254278481007,
+    "recapture": true,
+    "reference_luminance": 0.6569527983665466,
+    "nearest_reference_luminance": 0.6135692000389099
+   },
+   {
+    "file": "144.png",
+    "nearest_training": "145.png",
+    "distance": 0.005782787222415209,
+    "recapture": true,
+    "reference_luminance": 0.4916977286338806,
+    "nearest_reference_luminance": 0.4720091223716736
+   },
+   {
+    "file": "167.png",
+    "nearest_training": "731.png",
+    "distance": 0.061664510518312454,
+    "recapture": false,
+    "reference_luminance": 0.45511776208877563,
+    "nearest_reference_luminance": 0.38286763429641724
+   },
+   {
+    "file": "172.png",
+    "nearest_training": "171.png",
+    "distance": 0.01378375943750143,
+    "recapture": false,
+    "reference_luminance": 0.3734007179737091,
+    "nearest_reference_luminance": 0.45555296540260315
+   },
+   {
+    "file": "18.png",
+    "nearest_training": "17.png",
+    "distance": 1.588594022905454e-05,
+    "recapture": true,
+    "reference_luminance": 0.4905795454978943,
+    "nearest_reference_luminance": 0.5531127452850342
+   },
+   {
+    "file": "180.png",
+    "nearest_training": "726.png",
+    "distance": 0.04773781821131706,
+    "recapture": false,
+    "reference_luminance": 0.5092123746871948,
+    "nearest_reference_luminance": 0.3265341520309448
+   },
+   {
+    "file": "183.png",
+    "nearest_training": "184.png",
+    "distance": 0.015522425994277,
+    "recapture": false,
+    "reference_luminance": 0.40620845556259155,
+    "nearest_reference_luminance": 0.43736782670021057
+   },
+   {
+    "file": "232.png",
+    "nearest_training": "230.png",
+    "distance": 0.00524235051125288,
+    "recapture": true,
+    "reference_luminance": 0.38668105006217957,
+    "nearest_reference_luminance": 0.5135774612426758
+   },
+   {
+    "file": "24.png",
+    "nearest_training": "21.png",
+    "distance": 0.0036392693873494864,
+    "recapture": true,
+    "reference_luminance": 0.5504180192947388,
+    "nearest_reference_luminance": 0.5156413912773132
+   },
+   {
+    "file": "250.png",
+    "nearest_training": "248.png",
+    "distance": 0.00496349623426795,
+    "recapture": true,
+    "reference_luminance": 0.3475895822048187,
+    "nearest_reference_luminance": 0.5765311121940613
+   },
+   {
+    "file": "478.png",
+    "nearest_training": "726.png",
+    "distance": 0.04952464997768402,
+    "recapture": false,
+    "reference_luminance": 0.3557531535625458,
+    "nearest_reference_luminance": 0.3265341520309448
+   },
+   {
+    "file": "53.png",
+    "nearest_training": "54.png",
+    "distance": 0.0001472096046200022,
+    "recapture": true,
+    "reference_luminance": 0.5881440043449402,
+    "nearest_reference_luminance": 0.5545642971992493
+   },
+   {
+    "file": "579.png",
+    "nearest_training": "580.png",
+    "distance": 4.3205920519540086e-05,
+    "recapture": true,
+    "reference_luminance": 0.46367713809013367,
+    "nearest_reference_luminance": 0.41572773456573486
+   },
+   {
+    "file": "583.png",
+    "nearest_training": "580.png",
+    "distance": 0.0069883111864328384,
+    "recapture": true,
+    "reference_luminance": 0.41572773456573486,
+    "nearest_reference_luminance": 0.41572773456573486
+   },
+   {
+    "file": "6.png",
+    "nearest_training": "5.png",
+    "distance": 2.2851896574138664e-05,
+    "recapture": true,
+    "reference_luminance": 0.5638415217399597,
+    "nearest_reference_luminance": 0.4852781295776367
+   },
+   {
+    "file": "628.png",
+    "nearest_training": "627.png",
+    "distance": 0.0002949617919512093,
+    "recapture": true,
+    "reference_luminance": 0.4310119152069092,
+    "nearest_reference_luminance": 0.5224524140357971
+   },
+   {
+    "file": "643.png",
+    "nearest_training": "644.png",
+    "distance": 3.0709663860761793e-06,
+    "recapture": true,
+    "reference_luminance": 0.5726864337921143,
+    "nearest_reference_luminance": 0.5726864337921143
+   },
+   {
+    "file": "712.png",
+    "nearest_training": "713.png",
+    "distance": 3.67758002539631e-06,
+    "recapture": true,
+    "reference_luminance": 0.5769274234771729,
+    "nearest_reference_luminance": 0.5769274234771729
+   },
+   {
+    "file": "716.png",
+    "nearest_training": "717.png",
+    "distance": 0.004531581420451403,
+    "recapture": true,
+    "reference_luminance": 0.4512943923473358,
+    "nearest_reference_luminance": 0.4512943923473358
+   },
+   {
+    "file": "724.png",
+    "nearest_training": "725.png",
+    "distance": 4.529429133981466e-05,
+    "recapture": true,
+    "reference_luminance": 0.27935925126075745,
+    "nearest_reference_luminance": 0.27935925126075745
+   },
+   {
+    "file": "786.png",
+    "nearest_training": "784.png",
+    "distance": 5.941905692452565e-05,
+    "recapture": true,
+    "reference_luminance": 0.4065873622894287,
+    "nearest_reference_luminance": 0.4065873622894287
+   },
+   {
+    "file": "87.png",
+    "nearest_training": "88.png",
+    "distance": 7.369448576355353e-05,
+    "recapture": true,
+    "reference_luminance": 0.41340163350105286,
+    "nearest_reference_luminance": 0.5275223255157471
+   },
+   {
+    "file": "92.png",
+    "nearest_training": "91.png",
+    "distance": 1.2021881957480218e-05,
+    "recapture": true,
+    "reference_luminance": 0.7049099206924438,
+    "nearest_reference_luminance": 0.5377650260925293
+   }
+  ]
+ },
+ "test": {
+  "n": 15,
+  "recaptures": 13,
+  "recaptures_within_5pct_brightness": 7,
+  "recall_r2": 0.06611723510601086,
+  "recall_r2_log": 0.14807069511713744,
+  "recall_rms_log_error": 0.2872541308610648,
+  "recall_r2_log_recaptures_only": 0.6279153668615434,
+  "rows": [
+   {
+    "file": "1.png",
+    "nearest_training": "2.png",
+    "distance": 1.0259494047204498e-05,
+    "recapture": true,
+    "reference_luminance": 0.4916050136089325,
+    "nearest_reference_luminance": 0.4224490821361542
+   },
+   {
+    "file": "111.png",
+    "nearest_training": "112.png",
+    "distance": 0.0012248846469447017,
+    "recapture": true,
+    "reference_luminance": 0.5852880477905273,
+    "nearest_reference_luminance": 0.4025878608226776
+   },
+   {
+    "file": "146.png",
+    "nearest_training": "145.png",
+    "distance": 0.0001987871655728668,
+    "recapture": true,
+    "reference_luminance": 0.5383952856063843,
+    "nearest_reference_luminance": 0.4720091223716736
+   },
+   {
+    "file": "179.png",
+    "nearest_training": "210.png",
+    "distance": 0.0398576483130455,
+    "recapture": false,
+    "reference_luminance": 0.27912673354148865,
+    "nearest_reference_luminance": 0.6104269623756409
+   },
+   {
+    "file": "22.png",
+    "nearest_training": "21.png",
+    "distance": 4.826087024412118e-05,
+    "recapture": true,
+    "reference_luminance": 0.5282884836196899,
+    "nearest_reference_luminance": 0.5156413912773132
+   },
+   {
+    "file": "23.png",
+    "nearest_training": "21.png",
+    "distance": 0.0037819521967321634,
+    "recapture": true,
+    "reference_luminance": 0.5724697709083557,
+    "nearest_reference_luminance": 0.5156413912773132
+   },
+   {
+    "file": "493.png",
+    "nearest_training": "494.png",
+    "distance": 0.03236822411417961,
+    "recapture": false,
+    "reference_luminance": 0.2502171993255615,
+    "nearest_reference_luminance": 0.4312356412410736
+   },
+   {
+    "file": "547.png",
+    "nearest_training": "546.png",
+    "distance": 0.00011775831080740318,
+    "recapture": true,
+    "reference_luminance": 0.3923017680644989,
+    "nearest_reference_luminance": 0.5366098880767822
+   },
+   {
+    "file": "55.png",
+    "nearest_training": "56.png",
+    "distance": 8.576718391850591e-05,
+    "recapture": true,
+    "reference_luminance": 0.5856228470802307,
+    "nearest_reference_luminance": 0.48433205485343933
+   },
+   {
+    "file": "665.png",
+    "nearest_training": "664.png",
+    "distance": 0.00021674911840818822,
+    "recapture": true,
+    "reference_luminance": 0.4741581678390503,
+    "nearest_reference_luminance": 0.469402939081192
+   },
+   {
+    "file": "669.png",
+    "nearest_training": "668.png",
+    "distance": 0.0008443209226243198,
+    "recapture": true,
+    "reference_luminance": 0.5094147324562073,
+    "nearest_reference_luminance": 0.5106690526008606
+   },
+   {
+    "file": "748.png",
+    "nearest_training": "747.png",
+    "distance": 0.00024848731118254364,
+    "recapture": true,
+    "reference_luminance": 0.36490198969841003,
+    "nearest_reference_luminance": 0.35874465107917786
+   },
+   {
+    "file": "778.png",
+    "nearest_training": "776.png",
+    "distance": 0.0018825213192030787,
+    "recapture": true,
+    "reference_luminance": 0.3492833375930786,
+    "nearest_reference_luminance": 0.34587201476097107
+   },
+   {
+    "file": "780.png",
+    "nearest_training": "779.png",
+    "distance": 3.7142366636544466e-05,
+    "recapture": true,
+    "reference_luminance": 0.24211665987968445,
+    "nearest_reference_luminance": 0.24618974328041077
+   },
+   {
+    "file": "79.png",
+    "nearest_training": "80.png",
+    "distance": 2.262929228891153e-05,
+    "recapture": true,
+    "reference_luminance": 0.6281782984733582,
+    "nearest_reference_luminance": 0.5984777212142944
+   }
+  ]
+ }
+}
