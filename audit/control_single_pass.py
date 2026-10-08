@@ -2,7 +2,9 @@
 distribution alone, so that the mean level of the illumination layer it specifies equals the requested brightness
 (the mean grey level of the reference, times k); the network is then run once. No output brightness is measured
 before rendering, unlike the closed-loop search of audit/scalar_control.py. Also records how often the bounded chroma
-correction Delta C = 0.2 tanh(.) is near its limit.
+correction Delta C = 0.2 tanh(.) is near its limit, and where each deviation arises: the mean of the illumination layer
+the global stage actually produces (after histogram specification with the 64-bin target), the mean of the local
+stage's luminance correction Delta Y and of its detail term, and the brightness of the clamped RGB output.
 
     python audit/control_single_pass.py --checkpoints a/best.pth ... --sets lolv1=<low>:<high> lsrw_Nikon=<low>:<high> \
         --levels 0.7 0.85 1 1.2 1.4 --output audit/scalar_control/control_single_pass.json
@@ -23,7 +25,7 @@ from evaluate import load_model  # noqa: E402
 from ddalfnet.data import load_rgb, to_tensor  # noqa: E402
 from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
 from ddalfnet.metrics import paired_metrics  # noqa: E402
-from ddalfnet.models import histogram  # noqa: E402
+from ddalfnet.models import histogram, rgb_to_ycbcr  # noqa: E402
 from scalar_control import grey_mean  # noqa: E402
 
 
@@ -67,13 +69,20 @@ def main():
                 levels = auto['base_out'].clamp(1e-6, 1).flatten().numpy()
                 for k in (args.levels if name.startswith('lolv1') else [1.0]):
                     g = gamma_for_mean(levels, k * ref)
-                    out = m(x, teacher={'target_dist': histogram(auto['base_out'].clamp(0, 1) ** g, nb) + 1e-6,
+                    res = m(x, teacher={'target_dist': histogram(auto['base_out'].clamp(0, 1) ** g, nb) + 1e-6,
                                         'chroma_matrix': auto['chroma_matrix'],
-                                        'chroma_offset': auto['chroma_offset']})['output'].clamp(0, 1)
+                                        'chroma_offset': auto['chroma_offset']})
+                    out = res['output'].clamp(0, 1)
                     o = state['o']
+                    h, w = x.shape[-2:]
+                    d_y = (0.2 * torch.tanh(o[:, nd + 3:nd + 4]))[..., :h, :w]
+                    y_out = rgb_to_ycbcr(res['output'])[:, :1]          # output luminance (the RGB output is clamped)
+                    parts = {'mean_base_out': float(res['base_out'].mean()), 'mean_delta_y': float(d_y.mean()),
+                             'mean_detail_and_clamp': float(y_out.mean() - res['base_out'].mean() - d_y.mean()),
+                             'mean_y_out': float(y_out.mean())}
                     sat = float((torch.tanh(o[:, nd + 1:nd + 3]).abs() > 0.95).float().mean())
                     row = {'set': name, 'file': highs[key], 'k': k, 'requested': k * ref, 'reached': grey_mean(out),
-                           'gamma': g, 'delta_c_saturated': sat}
+                           'gamma': g, 'delta_c_saturated': sat, **parts}
                     if k == 1.0:
                         row.update(paired_metrics(out, y, None))
                     rows.append(row)
