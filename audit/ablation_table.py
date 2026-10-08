@@ -15,7 +15,7 @@ ROWS = [  # (group, label, dataset, config, runs to include or None for all)
     ('component', 'without the target distribution (direct curve)$^\\ast$', 'lolv1', 'lolv1_curve', None),
     ('component', 'without gain transfer ($g$ not applied to $D_k$, $C$)', 'lolv1', 'lolv1_nogain', None),
     ('component', 'without the chroma transform ($\\mathbf{A}=\\mathbf{I}$, $\\mathbf{b}=0$)', 'lolv1', 'lolv1_nochroma', None),
-    ('component', 'without the Laplacian split ($K=1$)', 'lolv1', 'lolv1_nosplit', None),
+    ('component', 'without the band split ($K=1$)', 'lolv1', 'lolv1_nosplit', None),
     ('global', 'constant teacher forcing 0.5', 'lolv1', 'lolv1_tf', None),
     ('global', 'constant teacher forcing 0.25', 'lolv1', 'lolv1_tf25', None),
     ('global', '$\\lambda_d=0.1$ (+EMA)', 'lolv1', 'lolv1_ema_dist01', None),

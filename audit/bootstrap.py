@@ -90,6 +90,21 @@ def main():
             out[f'{label}_{model}_native_minus_gamma_psnr'] = boot([r['native_psnr'] - r['post_gamma_psnr'] for r in rows], g)
             out[f'{label}_{model}_native_minus_gain_psnr'] = boot([r['native_psnr'] - r['auto_psnr_gtmean'] for r in rows], g)
 
+    # ablations on the LOLv1 test set (seeds 42, 123, 456; 150 epochs): variant minus its reference, per image
+    def lolv1(runs, cfg):
+        sets = [per_image_csv(f'{RUNS}/{r}/results/{cfg}_seed{s}_per_image.csv') for r, s in runs]
+        return {f: np.mean([p[f] for p in sets]) for f in sets[0]}
+    full = lolv1([('run4', 42), ('run7a', 123), ('run7a', 456)], 'lolv1')
+    for cfg, part in (('lolv1_curve', 'run18a'), ('lolv1_nogain', 'run18a'), ('lolv1_nochroma', 'run18b'),
+                      ('lolv1_nosplit', 'run18a')):
+        v = lolv1([('run11', 42), (part, 123), (part, 456)], cfg)
+        files = sorted(full)
+        out[f'ablation_{cfg}_minus_full_test_psnr'] = boot([v[f] - full[f] for f in files], np.arange(len(files)))
+    ema = lolv1([('run8', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema')
+    nodist = lolv1([('run9', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema_nodist')
+    files = sorted(ema)
+    out['ablation_ema_nodist_minus_ema_test_psnr'] = boot([nodist[f] - ema[f] for f in files], np.arange(len(files)))
+
     with open(args.output, 'w') as fh:
         json.dump(out, fh, indent=1)
     for k, v in out.items():

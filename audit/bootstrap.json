@@ -88,5 +88,50 @@
   ],
   "n_images": 39,
   "n_scenes": 39
+ },
+ "ablation_lolv1_curve_minus_full_test_psnr": {
+  "mean": -0.7450188747176691,
+  "ci95": [
+   -1.6629795031017074,
+   0.14988765751444186
+  ],
+  "n_images": 15,
+  "n_scenes": 15
+ },
+ "ablation_lolv1_nogain_minus_full_test_psnr": {
+  "mean": -0.22417065761926752,
+  "ci95": [
+   -1.1377003628551219,
+   0.6218528255032335
+  ],
+  "n_images": 15,
+  "n_scenes": 15
+ },
+ "ablation_lolv1_nochroma_minus_full_test_psnr": {
+  "mean": -0.1826149250410784,
+  "ci95": [
+   -0.7885188774145186,
+   0.4461431887703668
+  ],
+  "n_images": 15,
+  "n_scenes": 15
+ },
+ "ablation_lolv1_nosplit_minus_full_test_psnr": {
+  "mean": -1.15716860374819,
+  "ci95": [
+   -2.263925342777682,
+   -0.16764858953669126
+  ],
+  "n_images": 15,
+  "n_scenes": 15
+ },
+ "ablation_ema_nodist_minus_ema_test_psnr": {
+  "mean": 0.5555127679466302,
+  "ci95": [
+   -0.30099246958399895,
+   1.4841897878064076
+  ],
+  "n_images": 15,
+  "n_scenes": 15
  }
 }
