@@ -153,8 +153,10 @@ def main():
     out['ablation_ema_nodist_minus_ema_test_psnr'] = boot(nodist, ema, g)
     for cfg in ('lolv1_gamma', 'lolv1_detach'):          # second review (v19), when available
         if os.path.isfile(f'{RUNS}/run19/results/{cfg}_seed42_per_image.csv'):
-            v, _ = runs_csv([('run19', 42), ('run19', 123), ('run19', 456)], cfg, files)
-            out[f'ablation_{cfg}_minus_full_test_psnr'] = boot(v, full, g)
+            for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean', 'delta_e2000'):
+                f_, _ = runs_csv([('run4', 42), ('run7a', 123), ('run7a', 456)], 'lolv1', files, key)
+                v, _ = runs_csv([('run19', 42), ('run19', 123), ('run19', 456)], cfg, files, key)
+                out[f'ablation_{cfg}_minus_full_test_{key}'] = boot(v, f_, g)
 
     with open(args.output, 'w') as fh:
         json.dump(out, fh, indent=1)
