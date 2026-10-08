@@ -157,6 +157,25 @@ def main():
     ema, _ = runs_csv([('run8', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema', files)
     nodist, _ = runs_csv([('run9', 42), ('run9', 123), ('run18b', 456)], 'lolv1_ema_nodist', files)
     out['ablation_ema_nodist_minus_ema_test_psnr'] = boot(nodist, ema, g)
+    # global stage: one-number stage and direct curve against the full model, selected and final-epoch checkpoints,
+    # with the seeds 789 and 1011 of audit/PROTOCOL_five_seeds.md when available (run20)
+    extra = lambda cfg: [('run20', s) for s in (789, 1011)
+                         if os.path.isfile(f'{RUNS}/run20/results/{cfg}_seed{s}_per_image.csv')]
+    seeds_of = {'lolv1': [('run4', 42), ('run7a', 123), ('run7a', 456)],
+                'lolv1_gamma': [('run19', 42), ('run19', 123), ('run19', 456)],
+                'lolv1_curve': [('run11', 42), ('run18a', 123), ('run18a', 456)]}
+    for cfg in ('lolv1_gamma', 'lolv1_curve'):
+        for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean', 'delta_e2000'):
+            ref, _ = runs_csv(seeds_of['lolv1'] + extra('lolv1'), 'lolv1', files, key)
+            v, _ = runs_csv(seeds_of[cfg] + extra(cfg), cfg, files, key)
+            out[f'global_{cfg}_minus_full_selected_{key}'] = boot(v, ref, g)
+            fin = lambda c, runs: np.array([[per_image_csv(f'{RUNS}/{r}/results_final/{c}_final_seed{s}_per_image.csv', key)[f]
+                                             for f in files] for r, s in runs])
+            try:
+                out[f'global_{cfg}_minus_full_final_{key}'] = boot(fin(cfg, seeds_of[cfg] + extra(cfg)),
+                                                                   fin('lolv1', seeds_of['lolv1'] + extra('lolv1')), g)
+            except FileNotFoundError:
+                pass
     for cfg in ('lolv1_gamma', 'lolv1_detach'):          # second review (v19), when available
         if os.path.isfile(f'{RUNS}/run19/results/{cfg}_seed42_per_image.csv'):
             for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean', 'delta_e2000'):
