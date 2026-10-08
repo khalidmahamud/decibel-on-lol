@@ -142,6 +142,20 @@ def main():
             out[f'{label}_{model}_native_minus_gamma_psnr'] = boot(per_seed['native_psnr'] - per_seed['post_gamma_psnr'], 0 * g, g)
             out[f'{label}_{model}_native_minus_gain_psnr'] = boot(per_seed['native_psnr'] - per_seed['auto_psnr_gtmean'], 0 * g, g)
 
+    # brightness control by search: one-number global stage minus the full model, both rendered at the reference
+    # brightness through their own gamma (audit/scalar_control.py)
+    for sets, label in ((['lolv1'], 'lolv1'), (['lsrw_Nikon', 'lsrw_Huawei'], 'lsrw')):
+        paths = [(os.path.join(SC, f'{s}_gamma.json'), os.path.join(SC, f'{s}_A.json')) for s in sets]
+        if not all(os.path.isfile(a) for a, _ in paths):
+            continue
+        arr = {}
+        for tag, idx in (('gamma', 0), ('A', 1)):
+            blocks = [np.array([[r['native_psnr'] for r in c['rows']] for c in json.load(open(pp[idx]))['per_checkpoint']])
+                      for pp in paths]
+            arr[tag] = np.concatenate(blocks, 1)
+        g_ = np.arange(arr['A'].shape[1])
+        out[f'{label}_gammastage_minus_A_native_psnr'] = boot(arr['gamma'], arr['A'], g_)
+
     # same-information control (audit/distribution_control.py): reference targets supplied in the model minus
     # histogram matching after the fact; the chroma transform switched off at test time minus the automatic output
     for label in ('lolv1', 'lolv2'):

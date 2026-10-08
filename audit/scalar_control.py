@@ -75,6 +75,12 @@ def main():
             out = auto['output'].clamp(0, 1)
 
             def native(g):
+                if m.predictor_mode == 'gamma':
+                    # one-number global stage: B ** (gamma_pred * g) = (predicted illumination layer) ** g, the same
+                    # operation as raising the quantiles of the full model's predicted distribution to the power g
+                    return m(x, teacher={'target_dist': auto['target_dist'], 'chroma_matrix': auto['chroma_matrix'],
+                                         'chroma_offset': auto['chroma_offset'],
+                                         'log_gamma': auto['log_gamma'] + float(np.log(g))})['output'].clamp(0, 1)
                 dist = histogram(auto['base_out'].clamp(0, 1) ** g, k) + 1e-6
                 return m(x, teacher={'target_dist': dist, 'chroma_matrix': auto['chroma_matrix'],
                                      'chroma_offset': auto['chroma_offset']})['output'].clamp(0, 1)
