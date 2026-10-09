@@ -1,4 +1,4 @@
-"""Exposure learnability: 5-fold CV on our485 (no test data). Does DENSE supervision of a coarse reference-illumination map predict exposure better than
+"""Exposure learnability: 5-fold CV on our485 (no test data; --grouped: folds of whole scenes). Does DENSE supervision of a coarse reference-illumination map predict exposure better than
 SCALAR supervision (one number per image)? Same backbone, same input, same data; selection on validation.
 Exposure = log mean luminance of the reference; dense prediction -> log mean of exp(predicted map)."""
 import os, sys, time, numpy as np, torch, torch.nn as nn, torch.nn.functional as F
@@ -78,7 +78,13 @@ def run(dense, seed, epochs=60):
 
 
 Xall, Mall, Yall = torch.cat([Xtr, Xva]), torch.cat([Mtr, Mva]), torch.cat([Ytr, Yva])
-folds = torch.randperm(len(Xall), generator=torch.Generator().manual_seed(0)).chunk(5)
+if '--grouped' in sys.argv:
+    # folds of whole scenes (audit/scene_clusters_lolv1.json): no re-capture in training and held-out fold at once
+    sys.path.insert(0, 'audit')
+    from exposure_predictability import scene_folds
+    folds = [torch.from_numpy(f) for f in scene_folds([os.path.basename(lo) for lo, _ in tr + va])]
+else:
+    folds = torch.randperm(len(Xall), generator=torch.Generator().manual_seed(0)).chunk(5)
 
 def cv(dense, epochs=40):
     preds = torch.zeros(len(Xall))

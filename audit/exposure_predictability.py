@@ -6,10 +6,14 @@ target = mean luminance (and 10/50/90% quantiles) of the reference image;
 features = 64-bin input histogram and/or ImageNet ResNet-18 features of the
 brightness-normalised input.
 
-    python audit/exposure_predictability.py --root <LOLdataset>/our485
+    python audit/exposure_predictability.py --root <LOLdataset>/our485 [--grouped]
+
+--grouped: folds made of whole scenes (audit/scene_clusters_lolv1.json), so that no re-capture of a scene is in the
+training and the held-out fold at the same time; the default folds are random over pairs.
 """
 
 import argparse
+import json
 import os
 import sys
 
@@ -20,6 +24,18 @@ import torchvision
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ddalfnet.data import find_pairs, load_rgb, to_tensor  # noqa: E402
 from ddalfnet.models import histogram, rgb_to_ycbcr  # noqa: E402
+
+
+def scene_folds(names, k=5, seed=0):
+    """k folds of whole scenes: scenes in random order, each added to the currently smallest fold"""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene_clusters_lolv1.json')) as fh:
+        scene = json.load(fh)['scene']
+    ids = np.array([scene[f'train/{n}'] for n in names])
+    order = np.random.RandomState(seed).permutation(np.unique(ids))
+    folds = [[] for _ in range(k)]
+    for s in order:
+        min(folds, key=len).extend(np.nonzero(ids == s)[0].tolist())
+    return [np.array(sorted(f)) for f in folds]
 
 
 def cv_r2(X, t, lam, folds):
@@ -37,6 +53,7 @@ def cv_r2(X, t, lam, folds):
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--root', required=True, help='folder with low/ and high/ (e.g. LOLdataset/our485)')
+    p.add_argument('--grouped', action='store_true', help='folds of whole scenes')
     args = p.parse_args()
     torch.set_grad_enabled(False)
 
@@ -46,7 +63,8 @@ def main():
     std = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 
     H, F, Y, Q = [], [], [], []
-    for lo, hi in find_pairs(args.root, 'low', 'high'):
+    pairs = find_pairs(args.root, 'low', 'high')
+    for lo, hi in pairs:
         x, y = to_tensor(load_rgb(lo))[None], to_tensor(load_rgb(hi))[None]
         H.append(histogram(rgb_to_ycbcr(x)[:, :1], 64)[0].numpy())
         xn = (x / x.mean().clamp_min(1e-3) * 0.45).clamp(0, 1)
@@ -57,8 +75,12 @@ def main():
         Q.append(np.quantile(yy, [0.1, 0.5, 0.9]))
     H, F, Y, Q = map(np.array, (H, F, Y, Q))
 
-    folds = np.array_split(np.random.RandomState(0).permutation(len(Y)), 5)
-    print(f'{len(Y)} pairs; reference mean luminance std {Y.std():.3f}; 5-fold CV R^2 (0 = predicting the mean)')
+    if args.grouped:
+        folds = scene_folds([os.path.basename(lo) for lo, _ in pairs])
+    else:
+        folds = np.array_split(np.random.RandomState(0).permutation(len(Y)), 5)
+    print(f'{len(Y)} pairs; reference mean luminance std {Y.std():.3f}; 5-fold CV R^2 (0 = predicting the mean); '
+          f'folds {"of whole scenes" if args.grouped else "random"}')
     for name, X in [('input histogram', H), ('ResNet-18 features', F), ('both', np.c_[H, F])]:
         r2, lam = max(((cv_r2(X, Y, lam, folds), lam) for lam in [1, 10, 100, 1000, 10000]), key=lambda z: z[0])
         q = cv_r2(X, Q, lam, folds)
