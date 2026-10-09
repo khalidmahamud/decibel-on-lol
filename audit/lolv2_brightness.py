@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ddalfnet.data import find_pairs, load_rgb, to_tensor  # noqa: E402
 from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
 
-R = os.path.join(os.environ.get('LLIE_DATA', '/home/khalid/Downloads/Research/Datasets/LLIE_DATASETS'), 'LOL-v2/Real_captured')
+R = os.path.join(os.environ.get('LLIE_DATA', './data'), 'LOL-v2/Real_captured')
 lum = lambda p: (lambda t: float((0.299 * t[0] + 0.587 * t[1] + 0.114 * t[2]).mean()))(to_tensor(load_rgb(p)))
 
 

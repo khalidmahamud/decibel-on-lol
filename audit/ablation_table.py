@@ -3,7 +3,10 @@
 after GT-mean, after a full affine fit, exposure-conditioned validation PSNR (all on the selection set, at the
 selected checkpoint), exposure-conditioned test PSNR and test PSNR of the selected checkpoint, and test PSNR of the
 final-epoch checkpoint (no selection; audit/variants_final.csv). Only 150-epoch runs of the final code line are used (run3 onwards; run3's
-baseline duplicates run4)."""
+baseline duplicates run4).
+
+    python audit/ablation_table.py [--variants]    # rows of tab:ablation, or of tab:variants (designs not adopted)
+"""
 import csv
 import os
 import sys
@@ -21,28 +24,34 @@ ROWS = [  # (group, label, dataset, config, runs to include or None for all)
     ('component', 'without the chroma transform ($\\mathbf{A}=\\mathbf{I}$, $\\mathbf{b}=0$)', 'lolv1', 'lolv1_nochroma', None),
     ('component', 'without the band split ($K=1$)', 'lolv1', 'lolv1_nosplit', None),
     ('component', 'one-number global stage ($B^\\gamma$)', 'lolv1', 'lolv1_gamma', None),
-    ('global', 'predictor detached, $\\mathcal{L}_{\\mathrm{chroma}}$ (DDA-LFNet-C without teacher forcing)', 'lolv1', 'lolv1_detach', None),
-    ('global', 'constant teacher forcing 0.5', 'lolv1', 'lolv1_tf', None),
-    ('global', 'constant teacher forcing 0.25', 'lolv1', 'lolv1_tf25', None),
-    ('global', '$\\lambda_d=0.1$ (+EMA)', 'lolv1', 'lolv1_ema_dist01', None),
-    ('global', '$\\lambda_d=0$ (+EMA)', 'lolv1', 'lolv1_ema_nodist', None),
-    ('global', 'exposure refinement by the local stage', 'lolv1', 'lolv1_expref', None),
-    ('global', 'photometric alignment loss, affine~\\cite{li2026pal}', 'lolv1', 'lolv1_pal', None),
-    ('global', 'photometric alignment loss, monotone', 'lolv1', 'lolv1_mpal', None),
-    ('local', 'chroma split into bands like luminance', 'lolv1', 'lolv1_chroma', None),
-    ('local', 'local stage sees the brightened image', 'lolv1', 'lolv1_lit', None),
-    ('local', 'EMA of weights', 'lolv1', 'lolv1_ema', None),
-    ('local', 'exposure refinement + EMA', 'lolv1', 'lolv1_expref_ema', None),
-    ('local', 'exposure refinement + EMA + width 40 (1.63\\,M)', 'lolv1', 'lolv1_expref_ema_w40', None),
+    ('component_v2', 'without the target distribution (direct curve)$^\\ast$', 'lolv2_real', 'lolv2_real_curve', None),
+    ('component_v2', 'without gain transfer ($g$ not applied to $D_k$, $C$)', 'lolv2_real', 'lolv2_real_nogain', None),
+    ('component_v2', 'without the band split ($K=1$)', 'lolv2_real', 'lolv2_real_nosplit', None),
+    ('component_v2', 'one-number global stage ($B^\\gamma$)', 'lolv2_real', 'lolv2_real_gamma', None),
+    ('training', 'predictor detached, $\\mathcal{L}_{\\mathrm{chroma}}$ (DDA-LFNet-C without teacher forcing)', 'lolv1', 'lolv1_detach', None),
+    ('training', 'constant teacher forcing 0.5', 'lolv1', 'lolv1_tf', None),
+    ('training', 'constant teacher forcing 0.25', 'lolv1', 'lolv1_tf25', None),
+    ('training', 'EMA of weights', 'lolv1', 'lolv1_ema', None),
+    ('training', '$\\lambda_d=0$ (+EMA)', 'lolv1', 'lolv1_ema_nodist', None),
+    ('variants', '$\\lambda_d=0.1$ (+EMA)', 'lolv1', 'lolv1_ema_dist01', None),
+    ('variants', 'exposure refinement by the local stage', 'lolv1', 'lolv1_expref', None),
+    ('variants', 'photometric alignment loss, affine~\\cite{li2026pal}', 'lolv1', 'lolv1_pal', None),
+    ('variants', 'photometric alignment loss, monotone', 'lolv1', 'lolv1_mpal', None),
+    ('variants', 'chroma split into bands like luminance', 'lolv1', 'lolv1_chroma', None),
+    ('variants', 'local stage sees the brightened image', 'lolv1', 'lolv1_lit', None),
+    ('variants', 'exposure refinement + EMA', 'lolv1', 'lolv1_expref_ema', None),
+    ('variants', 'exposure refinement + EMA + width 40 (1.63\\,M)', 'lolv1', 'lolv1_expref_ema_w40', None),
 ]
 COLS = ['val_psnr', 'val_gtmean', 'val_affine', 'val_oracle', 'test_oracle_psnr', 'test_psnr']
 
 
-def main(path='audit/variants.csv', final_path='audit/variants_final.csv'):
+def main(path='audit/variants.csv', final_path='audit/variants_final.csv', variants=False):
     data = list(csv.DictReader(open(path)))
     final = list(csv.DictReader(open(final_path))) if os.path.isfile(final_path) else []
     last = None
     for group, label, ds, cfg, runs in ROWS:
+        if (group == 'variants') != variants:
+            continue
         sel = [r for r in data if r['dataset'] == ds and r['config'] == cfg and r['run'] not in ('run1', 'run2')
                and not (r['run'] == 'run3' and cfg == 'lolv1') and (runs is None or r['run'] in runs)]
         if not sel:
@@ -62,4 +71,5 @@ def main(path='audit/variants.csv', final_path='audit/variants_final.csv'):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:])
+    args = [a for a in sys.argv[1:] if a != '--variants']
+    main(*args, variants='--variants' in sys.argv[1:])

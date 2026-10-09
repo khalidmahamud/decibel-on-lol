@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ddalfnet.data import find_pairs, load_rgb  # noqa: E402
 from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
 
-R = os.environ.get('LLIE_DATA', '/home/khalid/Downloads/Research/Datasets/LLIE_DATASETS')
+R = os.environ.get('LLIE_DATA', './data')
 SETS = {'lolv1': ('LOLdataset', 'eval15/low', 'eval15/high'), 'lolv2_real': ('LOL-v2/Real_captured', 'Test/Low', 'Test/Normal')}
 METHODS = [('IAT', 'iat'), ('MobileIE', 'mobileie'), ('Multinex', 'multinex'), ('Retinexformer', 'retinexformer'),
            ('HVI-CIDNet (raw)', {'lolv1': 'hvi_cidnet_wperc_raw', 'lolv2_real': 'hvi_cidnet_bestPSNR_raw'}),

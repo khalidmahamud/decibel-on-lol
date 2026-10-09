@@ -7,7 +7,7 @@ import sys, os, numpy as np, torch, torch.nn.functional as F
 sys.path.insert(0, '.')
 from ddalfnet.data import find_pairs, load_rgb
 from ddalfnet.models import rgb_to_ycbcr
-R = os.environ.get('LLIE_DATA', '/home/khalid/Downloads/Research/Datasets/LLIE_DATASETS')
+R = os.environ.get('LLIE_DATA', './data')
 stem = lambda p: os.path.splitext(os.path.basename(p))[0]
 p = lambda mse: -10 * np.log10(max(mse, 1e-12))
 def blur(x, s):

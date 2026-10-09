@@ -8,7 +8,7 @@ from ddalfnet.data.datasets import split_train_val
 from ddalfnet.models import rgb_to_ycbcr
 
 torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", 8)))
-R = os.path.join(os.environ.get('LLIE_DATA', '/home/khalid/Downloads/Research/Datasets/LLIE_DATASETS'), 'LOLdataset')
+R = os.path.join(os.environ.get('LLIE_DATA', './data'), 'LOLdataset')
 tr, va = split_train_val(find_pairs(R, 'our485/low', 'our485/high'), 0.05, 0)
 te = find_pairs(R, 'eval15/low', 'eval15/high')
 SIZE = (256, 384)
