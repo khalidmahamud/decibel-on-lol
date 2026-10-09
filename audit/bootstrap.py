@@ -2,7 +2,8 @@
 
 Each interval resamples two sources of variation: the test images, by scene (the 100 LOLv2-Real test pairs show
 only 43 distinct scenes -- pairs whose references are identical are one scene -- so resampling pairs would overstate
-the confidence; LOLv1 and LSRW test pairs are one scene each), and the training seeds of each model (three seeds
+the confidence; on LOLv1, test images 22 and 23 show one scene, audit/scene_clusters_lolv1.json, so its 15 test
+pairs are 14 scenes; the 39 LSRW pairs are 39 distinct scenes by the same criterion), and the training seeds of each model (three seeds
 drawn with replacement, independently for the two models compared; a model with one run contributes no seed
 variation). Resampling n seeds with replacement understates the variance of their mean by the factor (n - 1) / n
 (2/3 for three seeds), so each model's per-image seed deviations from the seed mean are first scaled by
@@ -23,6 +24,13 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SC = os.path.join(ROOT, 'audit', 'scalar_control')
 RUNS = os.path.join(ROOT, 'kaggle_runs')
+
+
+def lolv1_groups(files):
+    """scene index per LOLv1 test file, from the scene clusters of audit/scene_clusters.py"""
+    with open(os.path.join(ROOT, 'audit', 'scene_clusters_lolv1.json')) as fh:
+        scene = json.load(fh)['scene']
+    return np.array([scene[f'test/{f}'] for f in files])
 
 
 def scene_groups(high_dir, files):
@@ -99,7 +107,7 @@ def main():
     # DDA-LFNet-C minus DDA-LFNet: exposure-conditioned (reference targets supplied) and automatic, selected and final
     seeds_v1 = {'A': [('run4', 42), ('run7a', 123), ('run7a', 456)], 'C': [('run5', 42), ('run7a', 123), ('run7a', 456)]}
     a1, files1 = runs_csv(seeds_v1['A'], 'lolv1')
-    g1 = np.arange(len(files1))
+    g1 = lolv1_groups(files1)
     out['lolv1_C_minus_A_psnr'] = boot(runs_csv(seeds_v1['C'], 'lolv1_tf_anneal', files1)[0], a1, g1)
     out['lolv1_C_minus_A_oracle_psnr'] = boot(runs_csv(seeds_v1['C'], 'lolv1_tf_anneal', files1, 'oracle_psnr')[0],
                                               runs_csv(seeds_v1['A'], 'lolv1', files1, 'oracle_psnr')[0], g1)
@@ -130,14 +138,15 @@ def main():
     # brightness control: native control minus gamma after the fact, and minus gain (GT-mean), per seed and image
     for model in ('A', 'C'):
         for sets, label in ((['lolv1'], 'lolv1'), (['lsrw_Nikon', 'lsrw_Huawei'], 'lsrw')):
-            per_seed = None
+            per_seed, names = None, []
             for s in sets:
                 with open(os.path.join(SC, f'{s}_{model}.json')) as fh:
                     ck = json.load(fh)['per_checkpoint']
+                names += [r['file'] for r in ck[0]['rows']]
                 block = {k: np.array([[r[k] for r in c['rows']] for c in ck])
                          for k in ('native_psnr', 'post_gamma_psnr', 'auto_psnr_gtmean')}
                 per_seed = block if per_seed is None else {k: np.concatenate([per_seed[k], v], 1) for k, v in block.items()}
-            g = np.arange(per_seed['native_psnr'].shape[1])
+            g = lolv1_groups(names) if label == 'lolv1' else np.arange(per_seed['native_psnr'].shape[1])
             # the three quantities come from the same checkpoint, so seeds are resampled jointly (b = 0)
             out[f'{label}_{model}_native_minus_gamma_psnr'] = boot(per_seed['native_psnr'] - per_seed['post_gamma_psnr'], 0 * g, g)
             out[f'{label}_{model}_native_minus_gain_psnr'] = boot(per_seed['native_psnr'] - per_seed['auto_psnr_gtmean'], 0 * g, g)
@@ -166,7 +175,7 @@ def main():
                             base = np.concatenate([base, control_rows(os.path.join(SC, f'{s}_{m}_v20.json'), key, fl)[0]], 0)
                         blocks.append(base)
                     arr[m] = np.concatenate(blocks, 1)
-                g_ = np.arange(arr['A'].shape[1])
+                g_ = lolv1_groups(fl) if label == 'lolv1' else np.arange(arr['A'].shape[1])
                 d = arr['gamma'].mean(1) - arr['A'].mean(1)
                 out[f'{label}_gammastage_minus_A_{key}{suffix}'] = dict(
                     boot(arr['gamma'], arr['A'], g_), per_seed=d.tolist(), n_negative=int((d < 0).sum()), n_pairs=len(d))
@@ -187,7 +196,7 @@ def main():
             if len(ck) < 3:
                 continue
             arr = lambda k: np.array([[r[k] for r in c['rows']] for c in ck])
-            gg = g if g is not None else np.arange(arr('auto_psnr').shape[1])
+            gg = g if g is not None else lolv1_groups([r['file'] for r in ck[0]['rows']])
             zero = np.zeros((1, len(gg)))
             for name, a_key, b_key in (('oracle_full_minus_post_hist64_chroma', 'oracle_full', 'post_hist64_chroma'),
                                        ('oracle_lum_minus_post_hist64', 'oracle_lum', 'post_hist64'),
@@ -197,7 +206,7 @@ def main():
 
     # ablations on the LOLv1 test set (seeds 42, 123, 456; 150 epochs): variant minus its reference
     full, files = runs_csv([('run4', 42), ('run7a', 123), ('run7a', 456)], 'lolv1')
-    g = np.arange(len(files))
+    g = lolv1_groups(files)
     for cfg, part in (('lolv1_curve', 'run18a'), ('lolv1_nogain', 'run18a'), ('lolv1_nochroma', 'run18b'),
                       ('lolv1_nosplit', 'run18a')):
         v, _ = runs_csv([('run11', 42), (part, 123), (part, 456)], cfg, files)

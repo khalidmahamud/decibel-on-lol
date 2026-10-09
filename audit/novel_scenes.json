@@ -1,0 +1,269 @@
+{
+ "novel": [
+  "179.png",
+  "493.png"
+ ],
+ "darkest_recaptured": [
+  "780.png",
+  "778.png"
+ ],
+ "reference_mean_grey": {
+  "1.png": 0.4916039379084967,
+  "111.png": 0.5852954901960784,
+  "146.png": 0.5384883333333333,
+  "179.png": 0.27907764705882354,
+  "22.png": 0.5282844607843137,
+  "23.png": 0.5724865032679739,
+  "493.png": 0.2502240522875817,
+  "547.png": 0.39229261437908497,
+  "55.png": 0.5856173529411765,
+  "665.png": 0.4741675163398693,
+  "669.png": 0.509404477124183,
+  "748.png": 0.36491289215686273,
+  "778.png": 0.3492958823529412,
+  "780.png": 0.24212101307189543,
+  "79.png": 0.6281909150326798
+ },
+ "rows": [
+  {
+   "method": "Zero-DCE++",
+   "kind": "zero-reference",
+   "recaptured": {
+    "psnr": 14.840663124139029,
+    "psnr_gtmean": 20.01819590242618
+   },
+   "novel": {
+    "psnr": 18.716929656285494,
+    "psnr_gtmean": 20.541131471981494
+   },
+   "darkest_recaptured": {
+    "psnr": 19.785102619201048,
+    "psnr_gtmean": 21.047840357755877
+   }
+  },
+  {
+   "method": "SCI",
+   "kind": "zero-reference",
+   "recaptured": {
+    "psnr": 14.390419915939136,
+    "psnr_gtmean": 18.773815929714267
+   },
+   "novel": {
+    "psnr": 17.86564029158938,
+    "psnr_gtmean": 20.86913058311226
+   },
+   "darkest_recaptured": {
+    "psnr": 17.593693267126444,
+    "psnr_gtmean": 19.34788551833384
+   }
+  },
+  {
+   "method": "RUAS",
+   "kind": "zero-reference",
+   "recaptured": {
+    "psnr": 16.650472939206843,
+    "psnr_gtmean": 18.37703733114909
+   },
+   "novel": {
+    "psnr": 15.115313222627922,
+    "psnr_gtmean": 20.976745204970413
+   },
+   "darkest_recaptured": {
+    "psnr": 17.977287245717744,
+    "psnr_gtmean": 18.896250276453518
+   }
+  },
+  {
+   "method": "IAT",
+   "kind": "supervised",
+   "recaptured": {
+    "psnr": 23.759567103301677,
+    "psnr_gtmean": 25.742626708119005
+   },
+   "novel": {
+    "psnr": 20.923156868896008,
+    "psnr_gtmean": 22.22297964178653
+   },
+   "darkest_recaptured": {
+    "psnr": 21.066946549111332,
+    "psnr_gtmean": 23.120979510722663
+   }
+  },
+  {
+   "method": "MobileIE",
+   "kind": "supervised",
+   "recaptured": {
+    "psnr": 24.346928352409222,
+    "psnr_gtmean": 26.729236421990972
+   },
+   "novel": {
+    "psnr": 18.989696995714493,
+    "psnr_gtmean": 21.958656766352746
+   },
+   "darkest_recaptured": {
+    "psnr": 25.232289766872796,
+    "psnr_gtmean": 25.502338449756685
+   }
+  },
+  {
+   "method": "Multinex",
+   "kind": "supervised",
+   "recaptured": {
+    "psnr": 23.730187342276547,
+    "psnr_gtmean": 27.29676023493421
+   },
+   "novel": {
+    "psnr": 19.612468440888108,
+    "psnr_gtmean": 22.25056484065812
+   },
+   "darkest_recaptured": {
+    "psnr": 24.505665493344672,
+    "psnr_gtmean": 24.44137754661638
+   }
+  },
+  {
+   "method": "Retinexformer",
+   "kind": "supervised",
+   "recaptured": {
+    "psnr": 25.06193736565808,
+    "psnr_gtmean": 27.312405113396736
+   },
+   "novel": {
+    "psnr": 25.745864915372557,
+    "psnr_gtmean": 26.24999549716229
+   },
+   "darkest_recaptured": {
+    "psnr": 26.034040884695912,
+    "psnr_gtmean": 26.603047228530187
+   }
+  },
+  {
+   "method": "HVI-CIDNet (raw)",
+   "kind": "supervised",
+   "recaptured": {
+    "psnr": 24.38122995063253,
+    "psnr_gtmean": 27.23303137847139
+   },
+   "novel": {
+    "psnr": 15.663401722568306,
+    "psnr_gtmean": 22.874069003026726
+   },
+   "darkest_recaptured": {
+    "psnr": 24.408178046632443,
+    "psnr_gtmean": 25.980026335013626
+   }
+  },
+  {
+   "method": "HVI-CIDNet (official)",
+   "kind": "supervised",
+   "recaptured": {
+    "psnr": 24.837767979395792,
+    "psnr_gtmean": 28.126089757188034
+   },
+   "novel": {
+    "psnr": 17.361882527445125,
+    "psnr_gtmean": 25.13067014548068
+   },
+   "darkest_recaptured": {
+    "psnr": 25.385170478496825,
+    "psnr_gtmean": 27.686671095630548
+   }
+  },
+  {
+   "method": "SNR-Aware",
+   "kind": "supervised",
+   "recaptured": {
+    "psnr": 25.537644128447994,
+    "psnr_gtmean": 27.68541411659919
+   },
+   "novel": {
+    "psnr": 19.238115870761632,
+    "psnr_gtmean": 22.423163807303162
+   },
+   "darkest_recaptured": {
+    "psnr": 26.052791424557245,
+    "psnr_gtmean": 26.38345135616438
+   }
+  },
+  {
+   "method": "LLFlow",
+   "kind": "supervised",
+   "recaptured": {
+    "psnr": 22.3027004266391,
+    "psnr_gtmean": 25.860789236229778
+   },
+   "novel": {
+    "psnr": 13.852297159615341,
+    "psnr_gtmean": 20.829842843352473
+   },
+   "darkest_recaptured": {
+    "psnr": 24.11806801800978,
+    "psnr_gtmean": 24.401204133330808
+   }
+  },
+  {
+   "method": "GLARE",
+   "kind": "supervised",
+   "recaptured": {
+    "psnr": 25.03440498193243,
+    "psnr_gtmean": 28.32515917007544
+   },
+   "novel": {
+    "psnr": 15.040541315402736,
+    "psnr_gtmean": 21.72909235834022
+   },
+   "darkest_recaptured": {
+    "psnr": 26.81977087340152,
+    "psnr_gtmean": 27.22064554715409
+   }
+  },
+  {
+   "method": "GSAD",
+   "kind": "supervised",
+   "recaptured": {
+    "psnr": 23.84506060531466,
+    "psnr_gtmean": 28.36734180355021
+   },
+   "novel": {
+    "psnr": 18.453308908615977,
+    "psnr_gtmean": 23.39925742774267
+   },
+   "darkest_recaptured": {
+    "psnr": 20.8635405416237,
+    "psnr_gtmean": 26.724425885678187
+   }
+  },
+  {
+   "method": "DDA-LFNet",
+   "kind": "ours",
+   "recaptured": {
+    "psnr": 23.550813745895443,
+    "psnr_gtmean": 26.6230987400909
+   },
+   "novel": {
+    "psnr": 15.747215847549445,
+    "psnr_gtmean": 21.76669652464765
+   },
+   "darkest_recaptured": {
+    "psnr": 24.464432049712165,
+    "psnr_gtmean": 24.927005287629733
+   }
+  },
+  {
+   "method": "DDA-LFNet-C",
+   "kind": "ours",
+   "recaptured": {
+    "psnr": 22.313336706423286,
+    "psnr_gtmean": 26.376217011533942
+   },
+   "novel": {
+    "psnr": 15.634131097550682,
+    "psnr_gtmean": 21.87054926484228
+   },
+   "darkest_recaptured": {
+    "psnr": 23.85284412415288,
+    "psnr_gtmean": 24.62604192046777
+   }
+  }
+ ]
+}

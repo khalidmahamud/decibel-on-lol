@@ -1,0 +1,97 @@
+{
+ "threshold": 0.05,
+ "comparisons": [
+  {
+   "query": "v1 test low",
+   "against": [
+    "v2 train low",
+    "v2 test low"
+   ],
+   "n": 15,
+   "identical": 15,
+   "largest_identical": 0.0,
+   "smallest_other": null,
+   "nearest_quantiles": {
+    "0": 0.0,
+    "0.5": 0.0,
+    "1": 0.0
+   }
+  },
+  {
+   "query": "v1 test high",
+   "against": [
+    "v2 train high",
+    "v2 test high"
+   ],
+   "n": 15,
+   "identical": 0,
+   "largest_identical": null,
+   "smallest_other": 0.72998046875,
+   "nearest_quantiles": {
+    "0": 0.72998046875,
+    "0.5": 1.538818359375,
+    "1": 3.29248046875
+   }
+  },
+  {
+   "query": "v2 test low",
+   "against": [
+    "v1 train low"
+   ],
+   "n": 100,
+   "identical": 86,
+   "largest_identical": 0.0,
+   "smallest_other": 0.1845703125,
+   "nearest_quantiles": {
+    "0": 0.0,
+    "0.5": 0.0,
+    "1": 3.87255859375
+   }
+  },
+  {
+   "query": "v2 test high",
+   "against": [
+    "v1 train high"
+   ],
+   "n": 100,
+   "identical": 91,
+   "largest_identical": 0.0,
+   "smallest_other": 13.130859375,
+   "nearest_quantiles": {
+    "0": 0.0,
+    "0.5": 0.0,
+    "1": 31.110107421875
+   }
+  },
+  {
+   "query": "v1 train low",
+   "against": [
+    "v2 train low"
+   ],
+   "n": 485,
+   "identical": 399,
+   "largest_identical": 0.0,
+   "smallest_other": 1.779541015625,
+   "nearest_quantiles": {
+    "0": 0.0,
+    "0.5": 0.0,
+    "1": 18.7294921875
+   }
+  },
+  {
+   "query": "v2 test low",
+   "against": [
+    "v2 train low"
+   ],
+   "n": 100,
+   "identical": 0,
+   "largest_identical": null,
+   "smallest_other": 1.779541015625,
+   "nearest_quantiles": {
+    "0": 1.779541015625,
+    "0.5": 5.3411865234375,
+    "1": 18.7294921875
+   }
+  }
+ ]
+}

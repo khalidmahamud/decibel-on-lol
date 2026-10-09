@@ -8,6 +8,10 @@ tested directly: the reference brightness of the nearest training scene is used 
 reference brightness (R^2 of the mean luminance and of its logarithm, RMS log error).
 
     python audit/scene_recapture.py --data <LLIE_DATASETS> --output audit/scene_recapture.json
+    python audit/scene_recapture.py --data <LLIE_DATASETS> --dataset lolv2_real --output audit/scene_recapture_lolv2.json
+
+On LOLv2-Real the same criterion is applied between its training and test inputs (its test set repeats scenes with
+different input exposures; the thumbnails are brightness-normalised, so those count as one scene).
 """
 import argparse
 import json
@@ -44,10 +48,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--data', required=True)
     p.add_argument('--output', required=True)
+    p.add_argument('--dataset', default='lolv1', choices=['lolv1', 'lolv2_real'])
     args = p.parse_args()
-    root = os.path.join(args.data, 'LOLdataset')
-    train, val = split_train_val(find_pairs(root, 'our485/low', 'our485/high'), 0.05, 0)
-    test = find_pairs(root, 'eval15/low', 'eval15/high')
+    if args.dataset == 'lolv1':
+        root = os.path.join(args.data, 'LOLdataset')
+        train, val = split_train_val(find_pairs(root, 'our485/low', 'our485/high'), 0.05, 0)
+        test = find_pairs(root, 'eval15/low', 'eval15/high')
+    else:
+        root = os.path.join(args.data, 'LOL-v2', 'Real_captured')
+        train, val = split_train_val(find_pairs(root, 'Train/Low', 'Train/Normal'), 0.05, 0)
+        test = find_pairs(root, 'Test/Low', 'Test/Normal')
     feats = np.stack([thumbnail(lo) for lo, _ in train])
     lum = np.array([luminance(hi) for _, hi in train])
     out = {'threshold': THRESHOLD}
@@ -70,6 +80,13 @@ def main():
                       'nearest_reference_luminance': float(lum[j])} for i, ((lo, _), j) in enumerate(zip(pairs, nn))],
         }
         s = out[split]
+        # how well the threshold separates: the largest re-capture distance and the smallest other distance
+        dm = np.sort(d.min(1))
+        s['nearest_distance_quantiles'] = {str(q): float(np.quantile(dm, q)) for q in (0, 0.1, 0.25, 0.5, 0.75, 0.9, 1)}
+        s['largest_recapture_distance'] = float(dm[dm < THRESHOLD].max()) if recap.any() else None
+        s['smallest_other_distance'] = float(dm[dm >= THRESHOLD].min()) if (~recap).any() else None
+        print(f"{split:10s} nearest-distance: largest below the threshold {s['largest_recapture_distance']}, "
+              f"smallest above it {s['smallest_other_distance']}")
         print(f"{split:10s} {s['recaptures']}/{s['n']} re-captures ({s['recaptures_within_5pct_brightness']} within 5 % "
               f"reference brightness); scene recall: R^2 {s['recall_r2']:+.2f}, R^2 (log) {s['recall_r2_log']:+.2f}, "
               f"RMS log error {s['recall_rms_log_error']:.3f}; re-captures only R^2 (log) "
