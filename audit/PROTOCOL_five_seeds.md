@@ -41,3 +41,19 @@ correspond to p = 0.125 one-sided) and that training is cheap enough for more. B
 - The exposure comparison of item 4 uses all seven new full-model seeds (789-2021).
 - Part E3 also times DDA-LFNet on the T4 at 600 x 400 (the LOLv1 resolution), so that the comparison with one
   CLE Diffusion sampling (timed at 600 x 400) uses one resolution.
+
+## Second amendment (2026-10-09, after the part-D run finished but before any of its results were opened)
+
+The ten-seed extension (parts E1-E3) is withdrawn; the **five-seed analysis registered above (items 1-4) is the
+primary analysis**. Reasons, both known before the part-D results: (a) GPU budget (parts E1-E3 are about 23 GPU
+hours); (b) on the three-seed results, the scenes-only intervals (`ci95_scenes_only` in `audit/bootstrap.json`, the
+limit for unlimited seeds) are [-2.21, -0.42] and [-1.34, -0.22] dB for the one-number stage (selected, final) and
+[-1.66, +0.15] and [-1.30, +0.35] dB for the direct curve, so the 15 LOLv1 test images rather than the number of seeds
+limit the intervals, and the direct-curve comparison cannot be settled by more seeds. The decision was made without
+knowledge of any part-D result.
+
+- Primary: five seeds (42, 123, 456, 789, 1011) of `lolv1`, `lolv1_gamma`, `lolv1_curve`, items 2-3 above, seed
+  correction sqrt(5/4); additionally a sign test over the five seed-matched pairs (reported as a count, one-sided
+  p = 1/32 if all five agree).
+- Item 4 (exposure of test-selected against validation-selected checkpoints) uses the two new full-model seeds.
+- The GPU timing at 600 x 400 planned for part E3 is run separately (timing only, no training).
