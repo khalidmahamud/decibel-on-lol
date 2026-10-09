@@ -1,0 +1,5 @@
+# LOLv2-Real, component ablation: predictor_mode = curve
+_base_: lolv2_real.yaml
+
+model:
+  predictor_mode: curve

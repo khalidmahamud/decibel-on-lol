@@ -1,0 +1,6 @@
+# lolv1 with a scene-disjoint validation split: validation images are whole scenes that occur nowhere else in the
+# training set (audit/scene_clusters.py); all other training pairs, including re-captures of test scenes, are trained on
+_base_: lolv1.yaml
+
+data:
+  val_list: audit/scene_clusters_lolv1.json:scene_disjoint_validation

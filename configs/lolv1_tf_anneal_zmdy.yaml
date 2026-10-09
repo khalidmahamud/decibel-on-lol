@@ -1,0 +1,6 @@
+# DDA-LFNet-C with a zero-mean luminance correction: dY can reshape the illumination locally but not shift an image's
+# overall level, so that a supplied target sets the output brightness more directly (single-pass control)
+_base_: lolv1_tf_anneal.yaml
+
+model:
+  zero_mean_dy: true

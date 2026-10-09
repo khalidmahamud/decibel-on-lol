@@ -1,0 +1,8 @@
+# lolv1 trained without the scenes of the official test set: the 21 training pairs that re-capture a test scene are
+# removed, and validation uses the scene-disjoint split (audit/scene_clusters.py); compare with lolv1_sdval.yaml,
+# which differs only in keeping those 21 pairs, to measure how much recall of re-captured test scenes adds
+_base_: lolv1.yaml
+
+data:
+  val_list: audit/scene_clusters_lolv1.json:scene_disjoint_validation
+  train_list: audit/scene_clusters_lolv1.json:scene_disjoint_train

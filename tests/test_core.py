@@ -378,3 +378,21 @@ def test_plugin_front_end_identity_and_shapes():
     assert (same['pre'] - x).abs().max() < 0.02
     loss = front.distribution_loss(front(x), x)
     assert torch.isfinite(loss) and loss > 0
+
+
+def test_zero_mean_dy_removes_a_constant_luminance_shift():
+    """With zero_mean_dy, a constant correction dY (here from the bias of the local head) has no effect: the output
+    equals that of the same model without the correction."""
+    torch.manual_seed(0)
+    a = DDALFNet(zero_mean_dy=True).eval()
+    b = DDALFNet().eval()
+    b.load_state_dict(a.state_dict())
+    with torch.no_grad():
+        a.local.head.weight[a.num_details + 3].zero_()      # dY = 0.2 tanh(bias), constant over the image
+        b.local.head.weight[b.num_details + 3].zero_()
+        a.local.head.bias[a.num_details + 3] = 1.0
+        b.local.head.bias[b.num_details + 3] = 0.0
+        x = torch.rand(1, 3, 30, 42) * 0.3 + 0.05
+        assert torch.allclose(a(x)['output'], b(x)['output'], atol=1e-6)
+        b.local.head.bias[b.num_details + 3] = 1.0           # without the constraint the shift shows
+        assert not torch.allclose(a(x)['output'], b(x)['output'], atol=1e-3)

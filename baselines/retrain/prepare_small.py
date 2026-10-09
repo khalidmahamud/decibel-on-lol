@@ -1,0 +1,118 @@
+#!/usr/bin/env python
+"""Prepare retraining of the two smallest supervised baselines, IAT and MobileIE, under our protocol.
+
+Both official training configurations select the checkpoint on the LOL test set (IAT: best SSIM on eval15 /
+the LOLv2-Real test set; MobileIE: best PSNR on eval15). Here they train on OUR training part and select on OUR
+held-out validation part (5 % of the official training pairs, split_seed 0, as for DDA-LFNet); everything else is
+the official recipe. To measure what test-set selection is worth, every run also keeps its weights at regular
+intervals (IAT every epoch, MobileIE every 10 epochs), which are scored on the test set afterwards
+(baselines/retrain/score_checkpoints.py, analysis only).
+
+    python baselines/retrain/prepare_small.py --dataset lolv1 --data <LOLdataset> --repos <dir with the repos> --out <work dir>
+    python baselines/retrain/prepare_small.py --dataset lolv2_real --data <Real_captured> --repos ... --out ...
+
+Writes under <out>/<dataset>: the split as symlinks (IAT and MobileIE layouts), IAT's training patches for LOLv1
+(its LOL_patch.py: ten random 256 x 256 patches per training image), configs/iat_args.txt, a MobileIE repository
+copy per run with its config/lle.yaml pointed at our split, and IAT training scripts that additionally save every
+epoch's weights (the only change to its code).
+"""
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+
+import yaml
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from ddalfnet.data import find_pairs  # noqa: E402
+from ddalfnet.data.datasets import split_train_val  # noqa: E402
+
+LAYOUT = {'lolv1': ('our485/low', 'our485/high'), 'lolv2_real': ('Train/Low', 'Train/Normal')}
+
+
+def link(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if not os.path.lexists(dst):
+        os.symlink(os.path.abspath(src), dst)
+
+
+def iat_with_checkpoints(repo, script):
+    """copy of an IAT training script that also saves the weights after every epoch's validation"""
+    src = open(os.path.join(repo, script)).read()
+    anchor = '    if SSIM_mean > ssim_high:'
+    if src.count(anchor) != 1:
+        raise RuntimeError(f'unexpected layout of {script}')
+    keep = ("    torch.save(model.state_dict(), os.path.join(config.snapshots_folder, 'epoch%d.pth' % (epoch + 1)))"
+            "  # added: every epoch, for the selection analysis\n")
+    out = script.replace('.py', '_ckpt.py')
+    with open(os.path.join(repo, out), 'w') as fh:
+        fh.write(src.replace(anchor, keep + anchor))
+    return out
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument('--dataset', required=True, choices=list(LAYOUT))
+    p.add_argument('--data', required=True, help='LOLdataset (lolv1) or Real_captured (lolv2_real)')
+    p.add_argument('--repos', required=True)
+    p.add_argument('--out', required=True)
+    p.add_argument('--runs', type=int, default=3)
+    p.add_argument('--quick', action='store_true', help='2 IAT epochs, 3 MobileIE epochs, to test the pipeline')
+    args = p.parse_args()
+    low, high = LAYOUT[args.dataset]
+    train, val = split_train_val(find_pairs(args.data, low, high), 0.05, 0)
+    print(f'{args.dataset}: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
+    root = os.path.join(args.out, args.dataset)
+    # folder names contain 'low'/'high' (LOLv1) or 'Low'/'Normal' (LOLv2) exactly once: IAT derives the reference
+    # path by replacing them
+    v1 = args.dataset == 'lolv1'
+    lo_dir, hi_dir = ('low', 'high') if v1 else ('Low', 'Normal')
+    for part, pairs in (('Train', train), ('Val', val)):
+        for lo, hi in pairs:
+            # IAT layout: original names (LOLv2: low00001.png / normal00001.png)
+            link(lo, f'{root}/split/{part}/{lo_dir}/{os.path.basename(lo)}')
+            link(hi, f'{root}/split/{part}/{hi_dir}/{os.path.basename(hi)}')
+            # MobileIE layout: the same name in input and reference folders
+            key = os.path.basename(lo)
+            link(lo, f'{root}/same/{part}/input/{key}')
+            link(hi, f'{root}/same/{part}/target/{key}')
+    cfg = os.path.join(root, 'configs')
+    os.makedirs(cfg, exist_ok=True)
+
+    iat_repo = os.path.join(args.repos, 'Illumination-Adaptive-Transformer', 'IAT_enhance')
+    epochs = 2 if args.quick else 200
+    if v1:
+        patches = f'{root}/iat_patch'
+        if not os.path.isdir(f'{patches}/low'):
+            subprocess.run([sys.executable, 'LOL_patch.py', '--src_dir', f'{root}/split/Train', '--tar_dir', patches,
+                            '--type', 'LOL-V1', '--num_cores', '2'], cwd=iat_repo, check=True, stdout=subprocess.DEVNULL)
+        script = iat_with_checkpoints(iat_repo, 'train_lol_v1_patch.py')
+        iat_args = f'--img_path {patches}/low/ --img_val_path {root}/split/Val/low/ --num_epochs {epochs}'
+    else:
+        script = iat_with_checkpoints(iat_repo, 'train_lol_v2.py')
+        iat_args = f'--img_path {root}/split/Train/Low/ --img_val_path {root}/split/Val/Low/ --num_epochs {epochs}'
+    with open(f'{cfg}/iat_script.txt', 'w') as fh:
+        fh.write(script)
+    with open(f'{cfg}/iat_args.txt', 'w') as fh:
+        fh.write(iat_args)
+
+    mob_repo = os.path.join(args.repos, 'MobileIE')
+    with open(os.path.join(mob_repo, 'config', 'lle.yaml')) as fh:
+        opt = yaml.safe_load(fh)
+    opt['train'].update(train_inp=f'{root}/same/Train/input', train_gt=f'{root}/same/Train/target',
+                        valid_inp=f'{root}/same/Val/input', valid_gt=f'{root}/same/Val/target', save_every=10)
+    if args.quick:
+        opt['train'].update(epoch=3, warmup_epoch=1, save_every=1)
+    for r in range(1, args.runs + 1):
+        d = os.path.join(root, f'mobileie_run{r}')
+        if not os.path.isdir(d):
+            shutil.copytree(mob_repo, d, ignore=shutil.ignore_patterns('experiments', 'figs', 'pretrain', '.git'))
+        os.makedirs(os.path.join(d, 'experiments'), exist_ok=True)
+        with open(os.path.join(d, 'config', 'lle.yaml'), 'w') as fh:
+            yaml.safe_dump(opt, fh, sort_keys=False)
+    print('prepared', root)
+
+
+if __name__ == '__main__':
+    main()

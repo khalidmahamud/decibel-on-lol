@@ -63,6 +63,7 @@ def main():
         patches_per_image=d['patches_per_image'], augment=d['augment'],
         val_fraction=d['val_fraction'], split_seed=d['split_seed'],
         num_workers=d['num_workers'], seed=seed,
+        val_list=d.get('val_list'), train_list=d.get('train_list'),
     )
 
     model = DDALFNet(**config['model'])

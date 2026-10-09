@@ -16,6 +16,7 @@ model:
   predictor_mode: hist         # hist: target distribution + histogram specification | dense | curve (ablation: masses are the curve)
   gain_transfer: true          # ablation: false keeps details/chroma at input scale
   chroma_transform: true       # ablation: false fixes the chroma transform to the identity
+  zero_mean_dy: false          # true: the luminance correction dY has zero mean per image (single-pass control)
 
 training:
   epochs: 300

@@ -229,9 +229,17 @@ def mobileie(code_root, dataset):
     """MobileIE, re-parameterised (slim) model, as in the README's test instructions."""
     cpu_patches()
     repo = os.path.join(code_root, 'MobileIE')
-    model = repo_import(repo, 'model').MobileIELLENetS(channels=12)
+    mod = repo_import(repo, 'model')
+    model = mod.MobileIELLENetS(channels=12)
     weights = {'lolv1': 'lolv1_best_slim.pkl', 'lolv2_real': 'lolv2_real_best_slim.pkl'}[dataset]
-    model.load_state_dict(torch.load(os.path.join(repo, 'pretrain', weights)))
+    state = torch.load(WEIGHT_OVERRIDES.get('mobileie') or os.path.join(repo, 'pretrain', weights), map_location='cpu')
+    try:
+        model.load_state_dict(state)
+    except RuntimeError:
+        # a training checkpoint (original network, as saved by MobileIE's main.py): re-parameterise it exactly
+        full = mod.MobileIELLENet(channels=12, rep_scale=4)
+        full.load_state_dict(state)
+        model = full.slim()
     model.eval()
     return {'official': model}
 

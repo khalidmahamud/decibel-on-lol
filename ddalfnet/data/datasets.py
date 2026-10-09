@@ -5,6 +5,7 @@ file raises an error instead of silently misaligning every later pair.
 All tensors are returned in [0, 1] at the image's native resolution.
 """
 
+import json
 import os
 import random
 import re
@@ -160,6 +161,15 @@ def split_train_val(
             [p for i, p in enumerate(pairs) if i in val_idx])
 
 
+def read_list(spec: str) -> List[str]:
+    """file names from ``path.json:key``; a relative path is taken from the repository root"""
+    path, key = spec.rsplit(':', 1)
+    if not os.path.isabs(path):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), path)
+    with open(path) as fh:
+        return list(json.load(fh)[key])
+
+
 def _seed_worker(worker_id: int) -> None:
     seed = torch.initial_seed() % 2 ** 32
     np.random.seed(seed)
@@ -180,15 +190,29 @@ def create_dataloaders(
     split_seed: int = 0,
     num_workers: int = 4,
     seed: Optional[int] = None,
+    val_list: Optional[str] = None,
+    train_list: Optional[str] = None,
 ) -> Tuple[DataLoader, Optional[DataLoader], DataLoader]:
     """Build train (patches), validation (held out from train) and test loaders.
 
     The validation split uses ``split_seed`` so every training seed selects
     checkpoints on the same images. The test set is never used during training.
+    ``val_list`` (and optionally ``train_list``), given as ``file.json:key``, replace the random split by lists of
+    low-light file names, e.g. the scene-disjoint splits of audit/scene_clusters.py; without ``train_list`` every
+    training pair not in the validation list is used for training.
     """
     train_pairs = find_pairs(os.path.join(data_root, train_dir), low_folder, high_folder)
     test_pairs = find_pairs(os.path.join(data_root, test_dir), low_folder, high_folder)
-    train_pairs, val_pairs = split_train_val(train_pairs, val_fraction, split_seed)
+    if val_list:
+        val_names = set(read_list(val_list))
+        keep = set(read_list(train_list)) if train_list else None
+        val_pairs = [p for p in train_pairs if os.path.basename(p[0]) in val_names]
+        train_pairs = [p for p in train_pairs if os.path.basename(p[0]) not in val_names
+                       and (keep is None or os.path.basename(p[0]) in keep)]
+        if len(val_pairs) != len(val_names):
+            raise ValueError(f'{len(val_names) - len(val_pairs)} validation files of {val_list} not found')
+    else:
+        train_pairs, val_pairs = split_train_val(train_pairs, val_fraction, split_seed)
 
     generator = torch.Generator()
     if seed is not None:

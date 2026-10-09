@@ -1,0 +1,5 @@
+# LOLv2-Real, component ablation: num_bands = 1
+_base_: lolv2_real.yaml
+
+model:
+  num_bands: 1

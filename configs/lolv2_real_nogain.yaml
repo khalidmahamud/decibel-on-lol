@@ -1,0 +1,5 @@
+# LOLv2-Real, component ablation: gain_transfer = false
+_base_: lolv2_real.yaml
+
+model:
+  gain_transfer: false

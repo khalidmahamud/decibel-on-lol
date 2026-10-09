@@ -1,0 +1,6 @@
+# lolv2_real with a scene-disjoint validation split (audit/scene_clusters.py); no LOLv2-Real test scene occurs in its
+# training set, so this changes only checkpoint selection
+_base_: lolv2_real.yaml
+
+data:
+  val_list: audit/scene_clusters_lolv2.json:scene_disjoint_validation

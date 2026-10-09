@@ -142,8 +142,12 @@ class DDALFNet(nn.Module):
         predictor_mode: str = 'hist',
         gain_transfer: bool = True,
         chroma_transform: bool = True,
+        zero_mean_dy: bool = False,
     ):
         super().__init__()
+        # zero_mean_dy: the luminance correction dY has zero mean over each image, so it reshapes the illumination
+        # locally but cannot shift the image's overall level (for single-pass brightness control)
+        self.zero_mean_dy = zero_mean_dy
         self.num_details = num_bands - 1
         self.max_gain = max_gain
         self.gain_eps = gain_eps
@@ -340,6 +344,8 @@ class DDALFNet(nn.Module):
         chroma_gain = 2.0 * torch.sigmoid(o[:, nd:nd + 1])
         d_chroma = 0.2 * torch.tanh(o[:, nd + 1:nd + 3])
         d_y = 0.2 * torch.tanh(o[:, nd + 3:nd + 4])
+        if self.zero_mean_dy:
+            d_y = d_y - d_y[..., :h, :w].mean(dim=(2, 3), keepdim=True)
 
         y_out = base_out + transfer * sum(detail_gain[:, i:i + 1] * d for i, d in enumerate(details)) + d_y
         if self.chroma_split:
