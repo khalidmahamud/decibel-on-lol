@@ -15,6 +15,7 @@ ROWS = [  # (group, label, dataset, config, runs to include or None for all)
     ('main', 'DDA-LFNet-C (teacher forcing 0.5 $\\to$ 0)', 'lolv1', 'lolv1_tf_anneal', None),
     ('main', 'DDA-LFNet', 'lolv2_real', 'lolv2_real', None),
     ('main', 'DDA-LFNet-C', 'lolv2_real', 'lolv2_real_tf_anneal', None),
+    ('component', 'DDA-LFNet, five seeds (reference for the direct curve and the one-number stage)', 'lolv1', 'lolv1', None),
     ('component', 'without the target distribution (direct curve)$^\\ast$', 'lolv1', 'lolv1_curve', None),
     ('component', 'without gain transfer ($g$ not applied to $D_k$, $C$)', 'lolv1', 'lolv1_nogain', None),
     ('component', 'without the chroma transform ($\\mathbf{A}=\\mathbf{I}$, $\\mathbf{b}=0$)', 'lolv1', 'lolv1_nochroma', None),

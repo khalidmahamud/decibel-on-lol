@@ -144,17 +144,32 @@ def main():
 
     # brightness control by search: one-number global stage minus the full model, both rendered at the reference
     # brightness through their own gamma (audit/scalar_control.py)
+    # with the seeds 789 and 1011 of both (files *_v20.json) when available; suffix _3seeds: the original three seeds
+    def control_rows(path, key, files_=None):
+        cps = json.load(open(path))['per_checkpoint']
+        files_ = files_ or [r['file'] for r in cps[0]['rows']]
+        return np.array([[{r['file']: r[key] for r in c['rows']}[f] for f in files_] for c in cps]), files_
     for sets, label in ((['lolv1'], 'lolv1'), (['lsrw_Nikon', 'lsrw_Huawei'], 'lsrw')):
-        paths = [(os.path.join(SC, f'{s}_gamma.json'), os.path.join(SC, f'{s}_A.json')) for s in sets]
-        if not all(os.path.isfile(a) for a, _ in paths):
+        if not all(os.path.isfile(os.path.join(SC, f'{s}_{m}.json')) for s in sets for m in ('gamma', 'A')):
             continue
-        arr = {}
-        for tag, idx in (('gamma', 0), ('A', 1)):
-            blocks = [np.array([[r['native_psnr'] for r in c['rows']] for c in json.load(open(pp[idx]))['per_checkpoint']])
-                      for pp in paths]
-            arr[tag] = np.concatenate(blocks, 1)
-        g_ = np.arange(arr['A'].shape[1])
-        out[f'{label}_gammastage_minus_A_native_psnr'] = boot(arr['gamma'], arr['A'], g_)
+        add = all(os.path.isfile(os.path.join(SC, f'{s}_{m}_v20.json')) for s in sets for m in ('gamma', 'A'))
+        for key in ('native_psnr', 'native_ssim', 'native_lpips', 'native_delta_e2000'):
+            for suffix, use in (('', add), ('_3seeds', False)):
+                if suffix == '' and not add:
+                    continue
+                arr = {}
+                for m in ('gamma', 'A'):
+                    blocks = []
+                    for s in sets:
+                        base, fl = control_rows(os.path.join(SC, f'{s}_{m}.json'), key)
+                        if use:
+                            base = np.concatenate([base, control_rows(os.path.join(SC, f'{s}_{m}_v20.json'), key, fl)[0]], 0)
+                        blocks.append(base)
+                    arr[m] = np.concatenate(blocks, 1)
+                g_ = np.arange(arr['A'].shape[1])
+                d = arr['gamma'].mean(1) - arr['A'].mean(1)
+                out[f'{label}_gammastage_minus_A_{key}{suffix}'] = dict(
+                    boot(arr['gamma'], arr['A'], g_), per_seed=d.tolist(), n_negative=int((d < 0).sum()), n_pairs=len(d))
 
     # same-information control (audit/distribution_control.py): reference targets supplied in the model minus
     # histogram matching after the fact; the chroma transform switched off at test time minus the automatic output
@@ -209,18 +224,27 @@ def main():
     seeds_of = {'lolv1': [('run4', 42), ('run7a', 123), ('run7a', 456)],
                 'lolv1_gamma': [('run19', 42), ('run19', 123), ('run19', 456)],
                 'lolv1_curve': [('run11', 42), ('run18a', 123), ('run18a', 456)]}
+    def seed_matched(v, ref, runs_v, runs_ref):
+        """per-seed mean differences of seed-matched pairs (sign test of the protocol)"""
+        sv, sr = [s for _, s in runs_v], [s for _, s in runs_ref]
+        d = [float(v[sv.index(s)].mean() - ref[sr.index(s)].mean()) for s in sv if s in sr]
+        return {'per_seed': d, 'n_negative': sum(x < 0 for x in d), 'n_pairs': len(d)}
+    fin = lambda c, runs, key: np.array([[per_image_csv(f'{RUNS}/{r}/results_final/{c}_final_seed{s}_per_image.csv', key)[f]
+                                          for f in files] for r, s in runs])
     for cfg in ('lolv1_gamma', 'lolv1_curve'):
         for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean', 'delta_e2000'):
-            ref, _ = runs_csv(seeds_of['lolv1'] + extra('lolv1'), 'lolv1', files, key)
-            v, _ = runs_csv(seeds_of[cfg] + extra(cfg), cfg, files, key)
-            out[f'global_{cfg}_minus_full_selected_{key}'] = boot(v, ref, g)
-            fin = lambda c, runs: np.array([[per_image_csv(f'{RUNS}/{r}/results_final/{c}_final_seed{s}_per_image.csv', key)[f]
-                                             for f in files] for r, s in runs])
-            try:
-                out[f'global_{cfg}_minus_full_final_{key}'] = boot(fin(cfg, seeds_of[cfg] + extra(cfg)),
-                                                                   fin('lolv1', seeds_of['lolv1'] + extra('lolv1')), g)
-            except FileNotFoundError:
-                pass
+            # all seeds available (primary, five seeds) and the original three seeds (suffix _3seeds)
+            for suffix, add in (('', True), ('_3seeds', False)):
+                runs_ref = seeds_of['lolv1'] + (extra('lolv1') if add else [])
+                runs_v = seeds_of[cfg] + (extra(cfg) if add else [])
+                ref, _ = runs_csv(runs_ref, 'lolv1', files, key)
+                v, _ = runs_csv(runs_v, cfg, files, key)
+                out[f'global_{cfg}_minus_full_selected_{key}{suffix}'] = dict(boot(v, ref, g), **seed_matched(v, ref, runs_v, runs_ref))
+                try:
+                    vf, rf = fin(cfg, runs_v, key), fin('lolv1', runs_ref, key)
+                    out[f'global_{cfg}_minus_full_final_{key}{suffix}'] = dict(boot(vf, rf, g), **seed_matched(vf, rf, runs_v, runs_ref))
+                except FileNotFoundError:
+                    pass
     for cfg in ('lolv1_gamma', 'lolv1_detach'):          # second review (v19), when available
         if os.path.isfile(f'{RUNS}/run19/results/{cfg}_seed42_per_image.csv'):
             for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean', 'delta_e2000'):
