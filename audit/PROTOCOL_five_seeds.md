@@ -57,3 +57,11 @@ knowledge of any part-D result.
   p = 1/32 if all five agree).
 - Item 4 (exposure of test-selected against validation-selected checkpoints) uses the two new full-model seeds.
 - The GPU timing at 600 x 400 planned for part E3 is run separately (timing only, no training).
+
+## Addition after the five-seed results (2026-10-09, not part of the registration)
+
+Seen at this point: the automatic five-seed differences (items 2-3). Not yet seen: the matched-brightness comparison
+for the new seeds. The comparison of the one-number stage and the full model with both set to the reference brightness
+by the same search (`audit/scalar_control.py`, LOLv1 and LSRW; three seeds so far) is extended to seeds 789 and 1011 of
+both, so that every global-stage result in the paper uses the same five seeds. It is reported whatever the result, and
+the paper says that it was added after the automatic five-seed results were known.

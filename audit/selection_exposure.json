@@ -1,0 +1,68 @@
+[
+ {
+  "run": "kaggle_runs/run20/runs/lolv1_seed789",
+  "val_selected_epoch": 135,
+  "test_selected_epoch": 100,
+  "val_selected_psnr": 22.19316864013672,
+  "test_selected_psnr": 22.205077743530275,
+  "final_psnr": 22.019260787963866,
+  "val_selected_exposure_rms": 0.19636196306696826,
+  "test_selected_exposure_rms": 0.18716724247456498,
+  "final_exposure_rms": 0.19841720570854574
+ },
+ {
+  "run": "kaggle_runs/run20/runs/lolv1_seed1011",
+  "val_selected_epoch": 145,
+  "test_selected_epoch": 130,
+  "val_selected_psnr": 22.522057469685873,
+  "test_selected_psnr": 22.740044784545898,
+  "final_psnr": 22.51526794433594,
+  "val_selected_exposure_rms": 0.17007864915517357,
+  "test_selected_exposure_rms": 0.16518237124389054,
+  "final_exposure_rms": 0.1705908483468331
+ },
+ {
+  "run": "kaggle_runs/run20/runs/lolv1_gamma_seed789",
+  "val_selected_epoch": 75,
+  "test_selected_epoch": 90,
+  "val_selected_psnr": 22.58671817779541,
+  "test_selected_psnr": 22.888520812988283,
+  "final_psnr": 22.363981374104817,
+  "val_selected_exposure_rms": 0.1874478580604799,
+  "test_selected_exposure_rms": 0.16525813456100086,
+  "final_exposure_rms": 0.17425174872242166
+ },
+ {
+  "run": "kaggle_runs/run20/runs/lolv1_gamma_seed1011",
+  "val_selected_epoch": 90,
+  "test_selected_epoch": 85,
+  "val_selected_psnr": 22.123454538981118,
+  "test_selected_psnr": 22.45988286336263,
+  "final_psnr": 22.319298934936523,
+  "val_selected_exposure_rms": 0.1732415872043666,
+  "test_selected_exposure_rms": 0.16174550115563463,
+  "final_exposure_rms": 0.16939718930843664
+ },
+ {
+  "run": "kaggle_runs/run20/runs/lolv1_curve_seed789",
+  "val_selected_epoch": 145,
+  "test_selected_epoch": 105,
+  "val_selected_psnr": 22.13114376068115,
+  "test_selected_psnr": 22.555028025309245,
+  "final_psnr": 22.105540974934897,
+  "val_selected_exposure_rms": 0.19561515201814272,
+  "test_selected_exposure_rms": 0.18625020831884326,
+  "final_exposure_rms": 0.19623933788510547
+ },
+ {
+  "run": "kaggle_runs/run20/runs/lolv1_curve_seed1011",
+  "val_selected_epoch": 80,
+  "test_selected_epoch": 140,
+  "val_selected_psnr": 22.218739382425944,
+  "test_selected_psnr": 22.64681536356608,
+  "final_psnr": 22.5723513285319,
+  "val_selected_exposure_rms": 0.20835524640775868,
+  "test_selected_exposure_rms": 0.18296165982680207,
+  "final_exposure_rms": 0.18428948616465132
+ }
+]
