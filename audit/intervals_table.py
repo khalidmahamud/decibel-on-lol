@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """LaTeX rows of the paired-difference table: mean difference and 95 % bootstrap interval (scenes and seeds resampled,
 seed variance corrected; audit/bootstrap.py) for every comparison quoted in the results. Intervals with a bound within
-0.1 dB (0.001 for SSIM and LPIPS) of zero are marked as borderline (dagger).
+0.1 dB (0.001 for SSIM and LPIPS) of zero, as printed, are marked as borderline (dagger).
 
     python audit/intervals_table.py [audit/bootstrap.json]
 """
@@ -81,8 +81,8 @@ def main(path=os.path.join(ROOT, 'audit', 'bootstrap.json')):
             continue
         r = b[key]
         lo, hi = r['ci95']
-        tol = 0.001 if metric in ('SSIM', 'LPIPS') else 0.1
-        mark = '$^\\dagger$' if min(abs(lo), abs(hi)) < tol else ''
+        tol, nd = (0.001, 3) if metric in ('SSIM', 'LPIPS') else (0.1, 2)
+        mark = '$^\\dagger$' if round(min(abs(lo), abs(hi)), nd) <= tol else ''  # judged on the printed bound
         if group != last:
             if last is not None:
                 print('\\midrule')
