@@ -1,0 +1,35 @@
+name, memory.total [MiB], driver_version
+Tesla T4, 15360 MiB, 580.178.04
+Tesla T4, 15360 MiB, 580.178.04
+
+torch 2.10.0+cu128 cuda 12.8
+
+Input 400x600 on Tesla T4
+Parameters: 1.081 M
+GFLOPs (MACs): 26.56
+Latency: 24.97 ± 0.47 ms  (median 24.96 ms)
+
+Input 400x600 on Tesla T4
+Parameters: 1.081 M
+GFLOPs (MACs): 26.56
+Latency: 25.30 ± 0.52 ms  (median 25.27 ms)
+
+Input 400x600 on Tesla T4
+Parameters: 1.081 M
+GFLOPs (MACs): 26.56
+Latency: 25.64 ± 0.46 ms  (median 25.68 ms)
+
+Input 256x256 on Tesla T4
+Parameters: 1.081 M
+GFLOPs (MACs): 7.26
+Latency: 8.79 ± 0.25 ms  (median 8.74 ms)
+
+Input 256x256 on Tesla T4
+Parameters: 1.081 M
+GFLOPs (MACs): 7.26
+Latency: 8.91 ± 0.65 ms  (median 8.72 ms)
+
+Input 256x256 on Tesla T4
+Parameters: 1.081 M
+GFLOPs (MACs): 7.26
+Latency: 8.68 ± 0.19 ms  (median 8.65 ms)
