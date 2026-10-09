@@ -1,0 +1,3 @@
+# python audit/exposure_cnn_cv.py --grouped   (5-fold CV over whole scenes of audit/scene_clusters_lolv1.json; one run each; 2026-10-09)
+scalar supervision (current design)  5-fold CV on 485 images: R^2 +0.112   mean |log error| 0.180   error std 0.220   RMS log error 0.219   (1439s)
+dense map supervision (proposed)     5-fold CV on 485 images: R^2 +0.197   mean |log error| 0.168   error std 0.208   RMS log error 0.209   (1983s)
