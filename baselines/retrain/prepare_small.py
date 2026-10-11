@@ -15,7 +15,8 @@ intervals (IAT every epoch, MobileIE every 10 epochs), which are scored on the t
 Writes under <out>/<dataset>: the split as symlinks (IAT and MobileIE layouts), IAT's training patches for LOLv1
 (its LOL_patch.py: ten random 256 x 256 patches per training image), configs/iat_args.txt, a MobileIE repository
 copy per run with its config/lle.yaml pointed at our split, and IAT training scripts that additionally save every
-epoch's weights (and, on LOLv2-Real, accumulate two batches of 4 into the official batch of 8 to fit a 16 GB GPU).
+epoch's weights (and, on LOLv2-Real, accumulate two batches of 4 into the official batch of 8 to fit a 16 GB GPU);
+in MobileIE's main.py, the hard-coded GPU 5 is replaced by the caller's choice.
 """
 import argparse
 import os
@@ -125,6 +126,18 @@ def main():
         if not os.path.isdir(d):
             shutil.copytree(mob_repo, d, ignore=shutil.ignore_patterns('experiments', 'figs', 'pretrain', '.git'))
         os.makedirs(os.path.join(d, 'experiments'), exist_ok=True)
+        # MobileIE's main.py selects GPU 5 unconditionally ("No CUDA GPUs are available" on a 2-GPU machine); keep the
+        # device chosen by the caller (CUDA_VISIBLE_DEVICES) instead -- no other change to its code
+        main_py = os.path.join(d, 'main.py')
+        src = open(main_py).read()
+        pin, keep = "os.environ['CUDA_VISIBLE_DEVICES'] = '5'", "os.environ.setdefault('CUDA_VISIBLE_DEVICES', '0')"
+        if pin in src:
+            if src.count(pin) != 1:
+                raise RuntimeError('unexpected layout of MobileIE main.py')
+            with open(main_py, 'w') as fh:
+                fh.write(src.replace(pin, keep + '  # changed: was ' + repr(pin)))
+        elif keep not in src:
+            raise RuntimeError('unexpected layout of MobileIE main.py')
         with open(os.path.join(d, 'config', 'lle.yaml'), 'w') as fh:
             yaml.safe_dump(opt, fh, sort_keys=False)
     print('prepared', root)
