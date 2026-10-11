@@ -76,6 +76,8 @@ def main():
                     o = state['o']
                     h, w = x.shape[-2:]
                     d_y = (0.2 * torch.tanh(o[:, nd + 3:nd + 4]))[..., :h, :w]
+                    if getattr(m, 'zero_mean_dy', False):   # as in the model's forward pass
+                        d_y = d_y - d_y.mean(dim=(2, 3), keepdim=True)
                     y_out = rgb_to_ycbcr(res['output'])[:, :1]          # output luminance (the RGB output is clamped)
                     parts = {'mean_base_out': float(res['base_out'].mean()), 'mean_delta_y': float(d_y.mean()),
                              'mean_detail_and_clamp': float(y_out.mean() - res['base_out'].mean() - d_y.mean()),
