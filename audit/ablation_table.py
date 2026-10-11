@@ -33,6 +33,7 @@ ROWS = [  # (group, label, dataset, config, runs to include or None for all)
     ('training', 'constant teacher forcing 0.25', 'lolv1', 'lolv1_tf25', None),
     ('training', 'EMA of weights', 'lolv1', 'lolv1_ema', None),
     ('training', '$\\lambda_d=0$ (+EMA)', 'lolv1', 'lolv1_ema_nodist', None),
+    ('training', 'zero-mean $\\Delta Y$ (DDA-LFNet-C)', 'lolv1', 'lolv1_tf_anneal_zmdy', None),
     ('variants', '$\\lambda_d=0.1$ (+EMA)', 'lolv1', 'lolv1_ema_dist01', None),
     ('variants', 'exposure refinement by the local stage', 'lolv1', 'lolv1_expref', None),
     ('variants', 'photometric alignment loss, affine~\\cite{li2026pal}', 'lolv1', 'lolv1_pal', None),
