@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 """Prepare retraining of the two smallest supervised baselines, IAT and MobileIE, under our protocol.
 
-Both official training configurations select the checkpoint on the LOL test set (IAT: best SSIM on eval15 /
-the LOLv2-Real test set; MobileIE: best PSNR on eval15). Here they train on OUR training part and select on OUR
+Both official training configurations select the checkpoint on the LOL test set (IAT: best PSNR on eval15 /
+the LOLv2-Real test set, kept in a variable named SSIM_mean because its validation() returns SSIM, PSNR and the
+training scripts unpack PSNR, SSIM; MobileIE: best PSNR on eval15). Here they train on OUR training part and select on OUR
 held-out validation part (5 % of the official training pairs, split_seed 0, as for DDA-LFNet); everything else is
 the official recipe. To measure what test-set selection is worth, every run also keeps its weights at regular
 intervals (IAT every epoch, MobileIE every 10 epochs), which are scored on the test set afterwards
@@ -14,7 +15,7 @@ intervals (IAT every epoch, MobileIE every 10 epochs), which are scored on the t
 Writes under <out>/<dataset>: the split as symlinks (IAT and MobileIE layouts), IAT's training patches for LOLv1
 (its LOL_patch.py: ten random 256 x 256 patches per training image), configs/iat_args.txt, a MobileIE repository
 copy per run with its config/lle.yaml pointed at our split, and IAT training scripts that additionally save every
-epoch's weights (the only change to its code).
+epoch's weights (and, on LOLv2-Real, accumulate two batches of 4 into the official batch of 8 to fit a 16 GB GPU).
 """
 import argparse
 import os
@@ -37,17 +38,28 @@ def link(src, dst):
         os.symlink(os.path.abspath(src), dst)
 
 
-def iat_with_checkpoints(repo, script):
-    """copy of an IAT training script that also saves the weights after every epoch's validation"""
+def iat_with_checkpoints(repo, script, accumulate=1):
+    """copy of an IAT training script that also saves the weights after every epoch's validation and, with
+    accumulate > 1, forms each batch of the official size from `accumulate` smaller batches (gradient accumulation;
+    the number of optimiser and scheduler steps per epoch and the loss scale are unchanged)"""
     src = open(os.path.join(repo, script)).read()
-    anchor = '    if SSIM_mean > ssim_high:'
-    if src.count(anchor) != 1:
-        raise RuntimeError(f'unexpected layout of {script}')
-    keep = ("    torch.save(model.state_dict(), os.path.join(config.snapshots_folder, 'epoch%d.pth' % (epoch + 1)))"
-            "  # added: every epoch, for the selection analysis\n")
+    edits = [('    if SSIM_mean > ssim_high:',
+              "    torch.save(model.state_dict(), os.path.join(config.snapshots_folder, 'epoch%d.pth' % (epoch + 1)))"
+              "  # added: every epoch, for the selection analysis\n    if SSIM_mean > ssim_high:")]
+    if accumulate > 1:
+        edits += [('        optimizer.zero_grad()\n', ''),
+                  ('        loss.backward()\n', f'        (loss / {accumulate}).backward()  # added: gradient accumulation\n'),
+                  ('        optimizer.step()\n        scheduler.step()\n',
+                   f'        if (iteration + 1) % {accumulate} == 0 or iteration + 1 == len(train_loader):\n'
+                   '            optimizer.step()\n            scheduler.step()\n            optimizer.zero_grad()\n'),
+                  ('model.train()\nprint(', 'optimizer.zero_grad()\nmodel.train()\nprint(')]
+    for old, new in edits:
+        if src.count(old) != 1:
+            raise RuntimeError(f'unexpected layout of {script}: {old!r}')
+        src = src.replace(old, new)
     out = script.replace('.py', '_ckpt.py')
     with open(os.path.join(repo, out), 'w') as fh:
-        fh.write(src.replace(anchor, keep + anchor))
+        fh.write(src)
     return out
 
 
@@ -90,8 +102,12 @@ def main():
         script = iat_with_checkpoints(iat_repo, 'train_lol_v1_patch.py')
         iat_args = f'--img_path {patches}/low/ --img_val_path {root}/split/Val/low/ --num_epochs {epochs}'
     else:
-        script = iat_with_checkpoints(iat_repo, 'train_lol_v2.py')
-        iat_args = f'--img_path {root}/split/Train/Low/ --img_val_path {root}/split/Val/Low/ --num_epochs {epochs}'
+        # official: batches of 8 full-size (600 x 400) images, which need more memory than a 16 GB T4 has (out of
+        # memory in the first epoch); two accumulated batches of 4 give the same batches of 8 per optimiser step
+        # (only the batch statistics of the two BatchNorm layers in IAT's global branch are over 4 images)
+        script = iat_with_checkpoints(iat_repo, 'train_lol_v2.py', accumulate=2)
+        iat_args = (f'--img_path {root}/split/Train/Low/ --img_val_path {root}/split/Val/Low/ --num_epochs {epochs}'
+                    ' --batch_size 4')
     with open(f'{cfg}/iat_script.txt', 'w') as fh:
         fh.write(script)
     with open(f'{cfg}/iat_args.txt', 'w') as fh:
