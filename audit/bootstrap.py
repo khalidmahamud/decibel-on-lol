@@ -99,6 +99,7 @@ def main():
     # and final checkpoint), on every metric
     seeds = [('run7a', 42), ('run7b', 123), ('run7b', 456)]
     a, files = runs_csv(seeds, 'lolv2_real')
+    files_v2 = files
     c, _ = runs_csv(seeds, 'lolv2_real_tf_anneal', files)
     highs = {h.replace('normal', ''): h for h in os.listdir(args.lolv2_high)}
     scene = scene_groups(args.lolv2_high, [highs[f] for f in files])
@@ -261,9 +262,63 @@ def main():
                 v, _ = runs_csv([('run19', 42), ('run19', 123), ('run19', 456)], cfg, files, key)
                 out[f'ablation_{cfg}_minus_full_test_{key}'] = boot(v, f_, g)
 
+    # fourth review (v21), when available. Scene-disjoint validation (sdval: the 24 validation pairs share no scene
+    # with the training pairs) and training without the 21 pairs that re-capture LOLv1 test scenes (sdtrain), against
+    # each other and against the standard split; the test images whose scene has training re-captures and the
+    # others separately
+    three = lambda run: [(run, 42), (run, 123), (run, 456)]
+    finals = lambda runs, cfg, fs, key='psnr': np.array([[per_image_csv(
+        f'{RUNS}/{r}/results_final/{cfg}_final_seed{s}_per_image.csv', key)[f] for f in fs] for r, s in runs])
+    keys4 = ('psnr', 'ssim', 'lpips', 'psnr_gtmean')
+    if os.path.isfile(f'{RUNS}/run21g1/results/lolv1_sdtrain_seed42_per_image.csv'):
+        with open(os.path.join(ROOT, 'audit', 'scene_clusters_lolv1.json')) as fh:
+            sc = json.load(fh)['scene']
+        train_scenes = {v for k, v in sc.items() if k.startswith('train/')}
+        recap = np.array([sc[f'test/{f}'] in train_scenes for f in files1])
+        out['_lolv1_test_images_with_training_recaptures'] = [f for f, r in zip(files1, recap) if r]   # not an interval
+        std = seeds_v1['A']
+        for key in keys4:
+            for tag, get in (('selected', lambda runs, cfg: runs_csv(runs, cfg, files1, key)[0]),
+                             ('final', lambda runs, cfg: finals(runs, cfg, files1, key))):
+                sdt, sdv, ref = get(three('run21g1'), 'lolv1_sdtrain'), get(three('run21g1'), 'lolv1_sdval'), get(std, 'lolv1')
+                out[f'lolv1_sdtrain_minus_sdval_{tag}_{key}'] = boot(sdt, sdv, g1)
+                out[f'lolv1_sdval_minus_standard_{tag}_{key}'] = boot(sdv, ref, g1)
+                out[f'lolv1_sdtrain_minus_standard_{tag}_{key}'] = boot(sdt, ref, g1)
+                for part, mask in (('recaptured', recap), ('novel', ~recap)):
+                    out[f'lolv1_sdtrain_minus_sdval_{tag}_{key}_{part}'] = boot(sdt[:, mask], sdv[:, mask], g1[mask])
+    if os.path.isfile(f'{RUNS}/run21g2/results/lolv2_real_sdval_seed42_per_image.csv'):
+        for key in keys4:
+            out[f'lolv2_sdval_minus_standard_selected_{key}'] = boot(runs_csv(three('run21g2'), 'lolv2_real_sdval', files_v2, key)[0],
+                                                                     runs_csv(seeds, 'lolv2_real', files_v2, key)[0], groups)
+            out[f'lolv2_sdval_minus_standard_final_{key}'] = boot(finals(three('run21g2'), 'lolv2_real_sdval', files_v2, key),
+                                                                  finals(seeds, 'lolv2_real', files_v2, key), groups)
+    # zero-mean luminance correction (DDA-LFNet-C with the mean of dY removed) minus DDA-LFNet-C
+    if os.path.isfile(f'{RUNS}/run21h/results/lolv1_tf_anneal_zmdy_seed42_per_image.csv'):
+        for key in keys4 + ('oracle_psnr',):
+            out[f'lolv1_zmdy_minus_C_selected_{key}'] = boot(runs_csv(three('run21h'), 'lolv1_tf_anneal_zmdy', files1, key)[0],
+                                                             runs_csv(seeds_v1['C'], 'lolv1_tf_anneal', files1, key)[0], g1)
+            if key != 'oracle_psnr':
+                out[f'lolv1_zmdy_minus_C_final_{key}'] = boot(finals(three('run21h'), 'lolv1_tf_anneal_zmdy', files1, key),
+                                                              finals(seeds_v1['C'], 'lolv1_tf_anneal', files1, key), g1)
+    # component ablations on LOLv2-Real (three seeds each; seeds are spread over the parts F1-F3, all in run21f)
+    for cfg in ('lolv2_real_curve', 'lolv2_real_gamma', 'lolv2_real_nosplit', 'lolv2_real_nogain'):
+        if not os.path.isfile(f'{RUNS}/run21f/results/{cfg}_seed456_per_image.csv'):
+            continue
+        for key in keys4 + ('delta_e2000', 'oracle_psnr'):
+            if key == 'oracle_psnr' and cfg.endswith('_curve'):
+                continue
+            out[f'v2ablation_{cfg}_minus_full_selected_{key}'] = boot(runs_csv(three('run21f'), cfg, files_v2, key)[0],
+                                                                      runs_csv(seeds, 'lolv2_real', files_v2, key)[0], groups)
+            if key != 'oracle_psnr':
+                out[f'v2ablation_{cfg}_minus_full_final_{key}'] = boot(finals(three('run21f'), cfg, files_v2, key),
+                                                                       finals(seeds, 'lolv2_real', files_v2, key), groups)
+
     with open(args.output, 'w') as fh:
         json.dump(out, fh, indent=1)
     for k, v in out.items():
+        if k.startswith('_'):
+            print(k, v)
+            continue
         print(f"{k:48s} {v['mean']:+.3f}  [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]  uncorrected "
               f"[{v['ci95_uncorrected'][0]:+.3f}, {v['ci95_uncorrected'][1]:+.3f}]  scenes only "
               f"[{v['ci95_scenes_only'][0]:+.3f}, {v['ci95_scenes_only'][1]:+.3f}]  ({v['n_images']} images, "

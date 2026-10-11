@@ -7,6 +7,7 @@ checkpoint selection at all), and test PSNR / SSIM are computed here.
 
     python audit/variants.py --runs kaggle_runs --data <LLIE_DATASETS> --out audit/variants.csv
     python audit/variants.py --runs kaggle_runs --data <LLIE_DATASETS> --checkpoint latest.pth --out audit/variants_final.csv
+    add ``--only run21f,run21h --append`` to score only new run folders and add their rows to an existing CSV
 """
 import argparse
 import csv
@@ -41,6 +42,8 @@ def main():
     p.add_argument('--data', required=True)
     p.add_argument('--out', default='audit/variants.csv')
     p.add_argument('--checkpoint', default='best.pth')
+    p.add_argument('--only', default='', help='comma-separated run folders to score (default: all)')
+    p.add_argument('--append', action='store_true', help='add the rows to --out instead of overwriting it')
     args = p.parse_args()
     torch.set_grad_enabled(False)
     val = {}
@@ -54,7 +57,10 @@ def main():
             test[ds] = [(to_tensor(load_rgb(a))[None], to_tensor(load_rgb(b))[None])
                         for a, b in find_pairs(os.path.join(args.data, root), f'{TEST[ds]}/{lo}', f'{TEST[ds]}/{hi}')]
     rows = []
+    only = set(filter(None, args.only.split(',')))
     for run in sorted(os.listdir(args.runs)):
+        if only and run not in only:
+            continue
         rdir = os.path.join(args.runs, run, 'runs')
         if not os.path.isdir(rdir):
             continue
@@ -86,8 +92,12 @@ def main():
             rows.append(row)
             print(f"{run:6s} {tag:32s} val {row['val_psnr']:.2f} gtmean {row['val_gtmean']:.2f} affine {row['val_affine']:.2f} "
                   f"oracle {row['val_oracle']:.2f} | test {row['test_psnr']:.2f}", flush=True)
+    if args.append and os.path.isfile(args.out):
+        old = list(csv.DictReader(open(args.out)))
+        new = {(r['run'], r['config'], str(r['seed'])) for r in rows}
+        rows = [r for r in old if (r['run'], r['config'], r['seed']) not in new] + rows
     with open(args.out, 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w = csv.DictWriter(f, fieldnames=list(rows[-1]))
         w.writeheader(); w.writerows(rows)
 
 

@@ -3,7 +3,7 @@
 seed variance corrected; audit/bootstrap.py) for every comparison quoted in the results. Intervals with a bound within
 0.1 dB (0.001 for SSIM and LPIPS) of zero, as printed, are marked as borderline (dagger).
 
-    python audit/intervals_table.py [audit/bootstrap.json]
+    python audit/intervals_table.py [audit/bootstrap.json] [--part 1|2]   # 1: models and splits, 2: control, Retinexformer
 """
 import json
 import os
@@ -18,10 +18,20 @@ ROWS = [  # (group, comparison, data, metric, key)
     ('Global stage', 'one-number stage $-$ full model, final epoch', 'v1', 'GT-mean', 'global_lolv1_gamma_minus_full_final_psnr_gtmean'),
     ('Global stage', 'direct curve $-$ full model, selected', 'v1', 'PSNR', 'global_lolv1_curve_minus_full_selected_psnr'),
     ('Global stage', 'direct curve $-$ full model, final epoch', 'v1', 'PSNR', 'global_lolv1_curve_minus_full_final_psnr'),
+    ('Global stage', 'one-number stage $-$ full model, selected', 'v2', 'PSNR', 'v2ablation_lolv2_real_gamma_minus_full_selected_psnr'),
+    ('Global stage', 'one-number stage $-$ full model, final epoch', 'v2', 'PSNR', 'v2ablation_lolv2_real_gamma_minus_full_final_psnr'),
+    ('Global stage', 'one-number stage $-$ full model, selected', 'v2', 'GT-mean', 'v2ablation_lolv2_real_gamma_minus_full_selected_psnr_gtmean'),
+    ('Global stage', 'one-number stage $-$ full model, final epoch', 'v2', 'GT-mean', 'v2ablation_lolv2_real_gamma_minus_full_final_psnr_gtmean'),
+    ('Global stage', 'one-number stage $-$ full model', 'v2', 'exp.-cond.', 'v2ablation_lolv2_real_gamma_minus_full_selected_oracle_psnr'),
+    ('Global stage', 'direct curve $-$ full model, selected', 'v2', 'PSNR', 'v2ablation_lolv2_real_curve_minus_full_selected_psnr'),
+    ('Global stage', 'direct curve $-$ full model, final epoch', 'v2', 'PSNR', 'v2ablation_lolv2_real_curve_minus_full_final_psnr'),
     ('Components', 'without band split $-$ full model', 'v1', 'PSNR', 'ablation_lolv1_nosplit_minus_full_test_psnr'),
     ('Components', 'without band split $-$ full model', 'v1', 'exp.-cond.', 'ablation_lolv1_nosplit_minus_full_test_oracle_psnr'),
     ('Components', 'without gain transfer $-$ full model', 'v1', 'PSNR', 'ablation_lolv1_nogain_minus_full_test_psnr'),
     ('Components', 'without chroma transform $-$ full model', 'v1', 'PSNR', 'ablation_lolv1_nochroma_minus_full_test_psnr'),
+    ('Components', 'without band split $-$ full model', 'v2', 'PSNR', 'v2ablation_lolv2_real_nosplit_minus_full_selected_psnr'),
+    ('Components', 'without gain transfer $-$ full model', 'v2', 'PSNR', 'v2ablation_lolv2_real_nogain_minus_full_selected_psnr'),
+    ('Components', 'without gain transfer $-$ full model, final epoch', 'v2', 'PSNR', 'v2ablation_lolv2_real_nogain_minus_full_final_psnr'),
     ('Training', 'DDA-LFNet-C $-$ DDA-LFNet, selected', 'v1', 'PSNR', 'lolv1_C_minus_A_psnr'),
     ('Training', 'DDA-LFNet-C $-$ DDA-LFNet, final epoch', 'v1', 'PSNR', 'lolv1_C_minus_A_final_psnr'),
     ('Training', 'DDA-LFNet-C $-$ DDA-LFNet, selected', 'v2', 'PSNR', 'lolv2_C_minus_A_psnr'),
@@ -31,6 +41,18 @@ ROWS = [  # (group, comparison, data, metric, key)
     ('Training', 'detached predictor $-$ full model', 'v1', 'PSNR', 'ablation_lolv1_detach_minus_full_test_psnr'),
     ('Training', '$\\lambda_d=0$ $-$ $\\lambda_d=1$ (both EMA)', 'v1', 'PSNR', 'ablation_ema_nodist_minus_ema_test_psnr'),
     ('Training', '$\\lambda_d=0$ $-$ $\\lambda_d=1$ (both EMA)', 'v1', 'exp.-cond.', 'ablation_ema_nodist_minus_ema_test_oracle_psnr'),
+    ('Training', 'zero-mean $\\Delta Y$ $-$ DDA-LFNet-C, selected', 'v1', 'PSNR', 'lolv1_zmdy_minus_C_selected_psnr'),
+    ('Training', 'zero-mean $\\Delta Y$ $-$ DDA-LFNet-C, final epoch', 'v1', 'PSNR', 'lolv1_zmdy_minus_C_final_psnr'),
+    ('Training', 'zero-mean $\\Delta Y$ $-$ DDA-LFNet-C', 'v1', 'exp.-cond.', 'lolv1_zmdy_minus_C_selected_oracle_psnr'),
+    ('Splits', 'scene-disjoint $-$ standard validation, selected', 'v1', 'PSNR', 'lolv1_sdval_minus_standard_selected_psnr'),
+    ('Splits', 'scene-disjoint $-$ standard validation, final epoch', 'v1', 'PSNR', 'lolv1_sdval_minus_standard_final_psnr'),
+    ('Splits', 'scene-disjoint $-$ standard validation, selected', 'v2', 'PSNR', 'lolv2_sdval_minus_standard_selected_psnr'),
+    ('Splits', 'scene-disjoint $-$ standard validation, selected', 'v2', 'GT-mean', 'lolv2_sdval_minus_standard_selected_psnr_gtmean'),
+    ('Splits', 'scene-disjoint $-$ standard validation, final epoch', 'v2', 'PSNR', 'lolv2_sdval_minus_standard_final_psnr'),
+    ('Splits', 'without $-$ with test-scene re-captures, final epoch', 'v1', 'PSNR', 'lolv1_sdtrain_minus_sdval_final_psnr'),
+    ('Splits', 'without $-$ with test-scene re-captures, final epoch', 'v1', 'GT-mean', 'lolv1_sdtrain_minus_sdval_final_psnr_gtmean'),
+    ('Splits', '\\quad on the 13 re-captured test images', 'v1', 'PSNR', 'lolv1_sdtrain_minus_sdval_final_psnr_recaptured'),
+    ('Splits', '\\quad on the 2 other test images', 'v1', 'PSNR', 'lolv1_sdtrain_minus_sdval_final_psnr_novel'),
     ('Control', 'in model $-$ after the fact, DDA-LFNet', 'v1', 'PSNR', 'lolv1_A_oracle_full_minus_post_hist64_chroma_psnr'),
     ('Control', 'in model $-$ after the fact, DDA-LFNet', 'v2', 'PSNR', 'lolv2_A_oracle_full_minus_post_hist64_chroma_psnr'),
     ('Control', 'in model $-$ after the fact, DDA-LFNet-C', 'v1', 'PSNR', 'lolv1_C_oracle_full_minus_post_hist64_chroma_psnr'),
@@ -72,10 +94,15 @@ def fmt(v, metric):
     return f'{v:+.3f}' if metric in ('SSIM', 'LPIPS') else f'{v:+.2f}'
 
 
-def main(path=os.path.join(ROOT, 'audit', 'bootstrap.json')):
+PART2 = ('Control', 'Retinexformer')
+
+
+def main(path=os.path.join(ROOT, 'audit', 'bootstrap.json'), part=None):
     b = json.load(open(path))
     last = None
     for group, comp, data, metric, key in ROWS:
+        if part is not None and (group in PART2) != (part == 2):
+            continue
         if key not in b:
             print(f'% missing {key}', file=sys.stderr)
             continue
@@ -95,4 +122,10 @@ def main(path=os.path.join(ROOT, 'audit', 'bootstrap.json')):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:])
+    argv = sys.argv[1:]
+    part = None
+    if '--part' in argv:
+        i = argv.index('--part')
+        part = int(argv[i + 1])
+        del argv[i:i + 2]
+    main(*argv, part=part)
