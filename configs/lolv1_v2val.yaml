@@ -1,0 +1,7 @@
+# lolv1 with the validation split of the recall test (audit/recall_split.py): the standard validation split without
+# the 4 pairs that are LOLv2-Real test pairs; all other training pairs are trained on, including the 86 LOLv2-Real
+# test pairs. Compare with lolv1_nov2test.yaml, which differs only in leaving those 86 pairs out, on the LOLv2-Real test set.
+_base_: lolv1.yaml
+
+data:
+  val_list: audit/recall_split_lolv1.json:validation

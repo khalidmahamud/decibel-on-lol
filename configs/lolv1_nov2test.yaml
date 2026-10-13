@@ -1,0 +1,8 @@
+# lolv1 trained without the 86 pairs that are LOLv2-Real test pairs (every LOLv1 training image of the LOLv2-Real test
+# scenes; audit/recall_split.py), with the same validation split as lolv1_v2val.yaml; evaluated on the LOLv2-Real test
+# set, the two measure how much having trained on a test pair adds beyond an exposure prior
+_base_: lolv1.yaml
+
+data:
+  val_list: audit/recall_split_lolv1.json:validation
+  train_list: audit/recall_split_lolv1.json:train_without_v2test

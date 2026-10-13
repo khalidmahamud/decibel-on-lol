@@ -1,0 +1,1167 @@
+{
+ "description": "86 LOLv1 training pairs are LOLv2-Real test pairs (identical inputs; identical references). The check below confirms that they are also every LOLv1 training image of the LOLv2-Real test scenes (scene clusters of audit/scene_clusters_lolv1.json) and every LOLv1 training pair whose reference is identical to a LOLv2-Real test reference, so a model trained without them has seen none of the 100 LOLv2-Real test scenes. Two arms differ only in these pairs (configs/lolv1_v2val.yaml with them, configs/lolv1_nov2test.yaml without), with one validation split: the standard one (val_fraction 0.05, split_seed 0) minus the 4 of the 86 pairs it contains.",
+ "removed": [
+  "690.png",
+  "691.png",
+  "692.png",
+  "693.png",
+  "694.png",
+  "695.png",
+  "696.png",
+  "697.png",
+  "698.png",
+  "699.png",
+  "700.png",
+  "701.png",
+  "702.png",
+  "703.png",
+  "704.png",
+  "708.png",
+  "709.png",
+  "710.png",
+  "711.png",
+  "712.png",
+  "713.png",
+  "714.png",
+  "715.png",
+  "716.png",
+  "717.png",
+  "718.png",
+  "719.png",
+  "720.png",
+  "721.png",
+  "722.png",
+  "723.png",
+  "724.png",
+  "725.png",
+  "726.png",
+  "727.png",
+  "728.png",
+  "729.png",
+  "730.png",
+  "731.png",
+  "732.png",
+  "733.png",
+  "734.png",
+  "735.png",
+  "736.png",
+  "737.png",
+  "738.png",
+  "739.png",
+  "740.png",
+  "741.png",
+  "743.png",
+  "744.png",
+  "745.png",
+  "746.png",
+  "747.png",
+  "750.png",
+  "751.png",
+  "752.png",
+  "757.png",
+  "758.png",
+  "759.png",
+  "760.png",
+  "761.png",
+  "762.png",
+  "763.png",
+  "764.png",
+  "765.png",
+  "766.png",
+  "769.png",
+  "770.png",
+  "771.png",
+  "772.png",
+  "773.png",
+  "774.png",
+  "775.png",
+  "776.png",
+  "777.png",
+  "779.png",
+  "781.png",
+  "782.png",
+  "783.png",
+  "784.png",
+  "785.png",
+  "786.png",
+  "787.png",
+  "788.png",
+  "789.png"
+ ],
+ "validation": [
+  "6.png",
+  "18.png",
+  "24.png",
+  "53.png",
+  "87.png",
+  "92.png",
+  "101.png",
+  "126.png",
+  "144.png",
+  "167.png",
+  "172.png",
+  "180.png",
+  "183.png",
+  "232.png",
+  "250.png",
+  "478.png",
+  "579.png",
+  "583.png",
+  "628.png",
+  "643.png"
+ ],
+ "train_without_v2test": [
+  "2.png",
+  "5.png",
+  "9.png",
+  "10.png",
+  "12.png",
+  "13.png",
+  "14.png",
+  "15.png",
+  "16.png",
+  "17.png",
+  "21.png",
+  "25.png",
+  "26.png",
+  "27.png",
+  "28.png",
+  "33.png",
+  "35.png",
+  "36.png",
+  "38.png",
+  "39.png",
+  "40.png",
+  "42.png",
+  "43.png",
+  "44.png",
+  "45.png",
+  "46.png",
+  "47.png",
+  "48.png",
+  "50.png",
+  "51.png",
+  "52.png",
+  "54.png",
+  "56.png",
+  "57.png",
+  "58.png",
+  "59.png",
+  "60.png",
+  "61.png",
+  "62.png",
+  "63.png",
+  "64.png",
+  "67.png",
+  "68.png",
+  "69.png",
+  "70.png",
+  "73.png",
+  "74.png",
+  "75.png",
+  "76.png",
+  "77.png",
+  "78.png",
+  "80.png",
+  "81.png",
+  "82.png",
+  "83.png",
+  "84.png",
+  "86.png",
+  "88.png",
+  "89.png",
+  "91.png",
+  "93.png",
+  "94.png",
+  "95.png",
+  "96.png",
+  "97.png",
+  "98.png",
+  "99.png",
+  "100.png",
+  "102.png",
+  "103.png",
+  "104.png",
+  "105.png",
+  "106.png",
+  "107.png",
+  "109.png",
+  "110.png",
+  "112.png",
+  "113.png",
+  "114.png",
+  "115.png",
+  "116.png",
+  "117.png",
+  "118.png",
+  "119.png",
+  "120.png",
+  "121.png",
+  "122.png",
+  "123.png",
+  "124.png",
+  "125.png",
+  "127.png",
+  "128.png",
+  "129.png",
+  "130.png",
+  "131.png",
+  "132.png",
+  "135.png",
+  "136.png",
+  "137.png",
+  "138.png",
+  "139.png",
+  "140.png",
+  "141.png",
+  "142.png",
+  "143.png",
+  "145.png",
+  "147.png",
+  "149.png",
+  "150.png",
+  "151.png",
+  "152.png",
+  "154.png",
+  "157.png",
+  "159.png",
+  "160.png",
+  "162.png",
+  "169.png",
+  "171.png",
+  "173.png",
+  "174.png",
+  "175.png",
+  "176.png",
+  "184.png",
+  "185.png",
+  "186.png",
+  "187.png",
+  "188.png",
+  "189.png",
+  "191.png",
+  "193.png",
+  "194.png",
+  "195.png",
+  "196.png",
+  "198.png",
+  "199.png",
+  "200.png",
+  "201.png",
+  "202.png",
+  "203.png",
+  "204.png",
+  "206.png",
+  "207.png",
+  "209.png",
+  "210.png",
+  "211.png",
+  "212.png",
+  "213.png",
+  "215.png",
+  "216.png",
+  "219.png",
+  "220.png",
+  "221.png",
+  "222.png",
+  "225.png",
+  "227.png",
+  "228.png",
+  "229.png",
+  "230.png",
+  "231.png",
+  "233.png",
+  "235.png",
+  "236.png",
+  "237.png",
+  "238.png",
+  "239.png",
+  "240.png",
+  "241.png",
+  "242.png",
+  "243.png",
+  "244.png",
+  "246.png",
+  "247.png",
+  "248.png",
+  "249.png",
+  "251.png",
+  "252.png",
+  "253.png",
+  "254.png",
+  "257.png",
+  "258.png",
+  "259.png",
+  "260.png",
+  "261.png",
+  "262.png",
+  "263.png",
+  "264.png",
+  "265.png",
+  "267.png",
+  "328.png",
+  "330.png",
+  "342.png",
+  "344.png",
+  "450.png",
+  "460.png",
+  "464.png",
+  "468.png",
+  "469.png",
+  "470.png",
+  "471.png",
+  "472.png",
+  "473.png",
+  "474.png",
+  "475.png",
+  "476.png",
+  "477.png",
+  "479.png",
+  "480.png",
+  "481.png",
+  "482.png",
+  "483.png",
+  "484.png",
+  "485.png",
+  "486.png",
+  "487.png",
+  "488.png",
+  "489.png",
+  "490.png",
+  "491.png",
+  "492.png",
+  "494.png",
+  "495.png",
+  "496.png",
+  "497.png",
+  "498.png",
+  "499.png",
+  "500.png",
+  "501.png",
+  "502.png",
+  "504.png",
+  "505.png",
+  "506.png",
+  "507.png",
+  "508.png",
+  "511.png",
+  "512.png",
+  "514.png",
+  "515.png",
+  "517.png",
+  "522.png",
+  "523.png",
+  "524.png",
+  "525.png",
+  "526.png",
+  "527.png",
+  "528.png",
+  "529.png",
+  "530.png",
+  "531.png",
+  "532.png",
+  "533.png",
+  "534.png",
+  "535.png",
+  "537.png",
+  "538.png",
+  "539.png",
+  "540.png",
+  "541.png",
+  "542.png",
+  "543.png",
+  "544.png",
+  "545.png",
+  "546.png",
+  "548.png",
+  "549.png",
+  "550.png",
+  "551.png",
+  "552.png",
+  "553.png",
+  "554.png",
+  "555.png",
+  "556.png",
+  "557.png",
+  "558.png",
+  "559.png",
+  "560.png",
+  "561.png",
+  "562.png",
+  "563.png",
+  "564.png",
+  "565.png",
+  "566.png",
+  "567.png",
+  "568.png",
+  "569.png",
+  "570.png",
+  "571.png",
+  "572.png",
+  "573.png",
+  "574.png",
+  "575.png",
+  "576.png",
+  "578.png",
+  "580.png",
+  "585.png",
+  "586.png",
+  "587.png",
+  "588.png",
+  "590.png",
+  "591.png",
+  "592.png",
+  "593.png",
+  "594.png",
+  "595.png",
+  "596.png",
+  "597.png",
+  "598.png",
+  "600.png",
+  "601.png",
+  "604.png",
+  "605.png",
+  "606.png",
+  "607.png",
+  "608.png",
+  "609.png",
+  "610.png",
+  "611.png",
+  "612.png",
+  "613.png",
+  "614.png",
+  "615.png",
+  "616.png",
+  "617.png",
+  "620.png",
+  "621.png",
+  "622.png",
+  "623.png",
+  "624.png",
+  "625.png",
+  "626.png",
+  "627.png",
+  "629.png",
+  "630.png",
+  "633.png",
+  "634.png",
+  "637.png",
+  "638.png",
+  "639.png",
+  "640.png",
+  "641.png",
+  "642.png",
+  "644.png",
+  "645.png",
+  "646.png",
+  "647.png",
+  "648.png",
+  "649.png",
+  "650.png",
+  "651.png",
+  "653.png",
+  "654.png",
+  "655.png",
+  "658.png",
+  "659.png",
+  "660.png",
+  "661.png",
+  "662.png",
+  "663.png",
+  "664.png",
+  "666.png",
+  "667.png",
+  "668.png",
+  "670.png",
+  "671.png",
+  "674.png",
+  "675.png",
+  "676.png",
+  "677.png",
+  "678.png",
+  "679.png",
+  "680.png",
+  "681.png",
+  "682.png",
+  "683.png",
+  "684.png",
+  "685.png",
+  "686.png",
+  "687.png",
+  "688.png",
+  "689.png"
+ ],
+ "standard_validation_in_removed": [
+  "712.png",
+  "716.png",
+  "724.png",
+  "786.png"
+ ],
+ "lolv2_test_input_identical": {
+  "low00690.png": [
+   "690.png"
+  ],
+  "low00691.png": [
+   "691.png"
+  ],
+  "low00692.png": [
+   "692.png"
+  ],
+  "low00693.png": [
+   "693.png"
+  ],
+  "low00694.png": [
+   "694.png"
+  ],
+  "low00695.png": [
+   "695.png"
+  ],
+  "low00696.png": [
+   "696.png"
+  ],
+  "low00697.png": [
+   "697.png"
+  ],
+  "low00698.png": [
+   "698.png"
+  ],
+  "low00699.png": [
+   "699.png"
+  ],
+  "low00700.png": [
+   "700.png"
+  ],
+  "low00701.png": [
+   "701.png"
+  ],
+  "low00702.png": [
+   "702.png"
+  ],
+  "low00703.png": [
+   "703.png"
+  ],
+  "low00704.png": [
+   "704.png"
+  ],
+  "low00708.png": [
+   "708.png"
+  ],
+  "low00709.png": [
+   "709.png"
+  ],
+  "low00710.png": [
+   "710.png"
+  ],
+  "low00711.png": [
+   "711.png"
+  ],
+  "low00712.png": [
+   "712.png"
+  ],
+  "low00713.png": [
+   "713.png"
+  ],
+  "low00714.png": [
+   "714.png"
+  ],
+  "low00715.png": [
+   "715.png"
+  ],
+  "low00716.png": [
+   "716.png"
+  ],
+  "low00717.png": [
+   "717.png"
+  ],
+  "low00718.png": [
+   "718.png"
+  ],
+  "low00719.png": [
+   "719.png"
+  ],
+  "low00720.png": [
+   "720.png"
+  ],
+  "low00721.png": [
+   "721.png"
+  ],
+  "low00722.png": [
+   "722.png"
+  ],
+  "low00723.png": [
+   "723.png"
+  ],
+  "low00724.png": [
+   "724.png"
+  ],
+  "low00725.png": [
+   "725.png"
+  ],
+  "low00726.png": [
+   "726.png"
+  ],
+  "low00727.png": [
+   "727.png"
+  ],
+  "low00728.png": [
+   "728.png"
+  ],
+  "low00729.png": [
+   "729.png"
+  ],
+  "low00730.png": [
+   "730.png"
+  ],
+  "low00731.png": [
+   "731.png"
+  ],
+  "low00732.png": [
+   "732.png"
+  ],
+  "low00733.png": [
+   "733.png"
+  ],
+  "low00734.png": [
+   "734.png"
+  ],
+  "low00735.png": [
+   "735.png"
+  ],
+  "low00736.png": [
+   "736.png"
+  ],
+  "low00737.png": [
+   "737.png"
+  ],
+  "low00738.png": [
+   "738.png"
+  ],
+  "low00739.png": [
+   "739.png"
+  ],
+  "low00740.png": [
+   "740.png"
+  ],
+  "low00741.png": [
+   "741.png"
+  ],
+  "low00743.png": [
+   "743.png"
+  ],
+  "low00744.png": [
+   "744.png"
+  ],
+  "low00745.png": [
+   "745.png"
+  ],
+  "low00746.png": [
+   "746.png"
+  ],
+  "low00747.png": [
+   "747.png"
+  ],
+  "low00750.png": [
+   "750.png"
+  ],
+  "low00751.png": [
+   "751.png"
+  ],
+  "low00752.png": [
+   "752.png"
+  ],
+  "low00757.png": [
+   "757.png"
+  ],
+  "low00758.png": [
+   "758.png"
+  ],
+  "low00759.png": [
+   "759.png"
+  ],
+  "low00760.png": [
+   "760.png"
+  ],
+  "low00761.png": [
+   "761.png"
+  ],
+  "low00762.png": [
+   "762.png"
+  ],
+  "low00763.png": [
+   "763.png"
+  ],
+  "low00764.png": [
+   "764.png"
+  ],
+  "low00765.png": [
+   "765.png"
+  ],
+  "low00766.png": [
+   "766.png"
+  ],
+  "low00769.png": [
+   "769.png"
+  ],
+  "low00770.png": [
+   "770.png"
+  ],
+  "low00771.png": [
+   "771.png"
+  ],
+  "low00772.png": [
+   "772.png"
+  ],
+  "low00773.png": [
+   "773.png"
+  ],
+  "low00774.png": [
+   "774.png"
+  ],
+  "low00775.png": [
+   "775.png"
+  ],
+  "low00776.png": [
+   "776.png"
+  ],
+  "low00777.png": [
+   "777.png"
+  ],
+  "low00779.png": [
+   "779.png"
+  ],
+  "low00781.png": [
+   "781.png"
+  ],
+  "low00782.png": [
+   "782.png"
+  ],
+  "low00783.png": [
+   "783.png"
+  ],
+  "low00784.png": [
+   "784.png"
+  ],
+  "low00785.png": [
+   "785.png"
+  ],
+  "low00786.png": [
+   "786.png"
+  ],
+  "low00787.png": [
+   "787.png"
+  ],
+  "low00788.png": [
+   "788.png"
+  ],
+  "low00789.png": [
+   "789.png"
+  ]
+ },
+ "lolv2_test_reference_identical": {
+  "low00690.png": [
+   "690.png",
+   "691.png"
+  ],
+  "low00691.png": [
+   "690.png",
+   "691.png"
+  ],
+  "low00692.png": [
+   "692.png",
+   "693.png"
+  ],
+  "low00693.png": [
+   "692.png",
+   "693.png"
+  ],
+  "low00694.png": [
+   "694.png",
+   "695.png"
+  ],
+  "low00695.png": [
+   "694.png",
+   "695.png"
+  ],
+  "low00696.png": [
+   "696.png",
+   "697.png"
+  ],
+  "low00697.png": [
+   "696.png",
+   "697.png"
+  ],
+  "low00698.png": [
+   "698.png",
+   "699.png",
+   "700.png",
+   "701.png"
+  ],
+  "low00699.png": [
+   "698.png",
+   "699.png",
+   "700.png",
+   "701.png"
+  ],
+  "low00700.png": [
+   "698.png",
+   "699.png",
+   "700.png",
+   "701.png"
+  ],
+  "low00701.png": [
+   "698.png",
+   "699.png",
+   "700.png",
+   "701.png"
+  ],
+  "low00702.png": [
+   "702.png",
+   "703.png",
+   "704.png"
+  ],
+  "low00703.png": [
+   "702.png",
+   "703.png",
+   "704.png"
+  ],
+  "low00704.png": [
+   "702.png",
+   "703.png",
+   "704.png"
+  ],
+  "low00708.png": [
+   "708.png",
+   "709.png"
+  ],
+  "low00709.png": [
+   "708.png",
+   "709.png"
+  ],
+  "low00710.png": [
+   "710.png",
+   "711.png"
+  ],
+  "low00711.png": [
+   "710.png",
+   "711.png"
+  ],
+  "low00712.png": [
+   "712.png",
+   "713.png"
+  ],
+  "low00713.png": [
+   "712.png",
+   "713.png"
+  ],
+  "low00714.png": [
+   "714.png",
+   "715.png"
+  ],
+  "low00715.png": [
+   "714.png",
+   "715.png"
+  ],
+  "low00716.png": [
+   "716.png",
+   "717.png"
+  ],
+  "low00717.png": [
+   "716.png",
+   "717.png"
+  ],
+  "low00718.png": [
+   "718.png",
+   "719.png"
+  ],
+  "low00719.png": [
+   "718.png",
+   "719.png"
+  ],
+  "low00720.png": [
+   "720.png",
+   "721.png"
+  ],
+  "low00721.png": [
+   "720.png",
+   "721.png"
+  ],
+  "low00722.png": [
+   "722.png",
+   "723.png"
+  ],
+  "low00723.png": [
+   "722.png",
+   "723.png"
+  ],
+  "low00724.png": [
+   "724.png",
+   "725.png"
+  ],
+  "low00725.png": [
+   "724.png",
+   "725.png"
+  ],
+  "low00726.png": [
+   "726.png",
+   "727.png",
+   "728.png"
+  ],
+  "low00727.png": [
+   "726.png",
+   "727.png",
+   "728.png"
+  ],
+  "low00728.png": [
+   "726.png",
+   "727.png",
+   "728.png"
+  ],
+  "low00729.png": [
+   "729.png",
+   "730.png"
+  ],
+  "low00730.png": [
+   "729.png",
+   "730.png"
+  ],
+  "low00731.png": [
+   "731.png",
+   "732.png"
+  ],
+  "low00732.png": [
+   "731.png",
+   "732.png"
+  ],
+  "low00733.png": [
+   "733.png",
+   "734.png"
+  ],
+  "low00734.png": [
+   "733.png",
+   "734.png"
+  ],
+  "low00735.png": [
+   "736.png"
+  ],
+  "low00736.png": [
+   "736.png"
+  ],
+  "low00737.png": [
+   "737.png",
+   "738.png"
+  ],
+  "low00738.png": [
+   "737.png",
+   "738.png"
+  ],
+  "low00739.png": [
+   "739.png",
+   "740.png"
+  ],
+  "low00740.png": [
+   "739.png",
+   "740.png"
+  ],
+  "low00741.png": [
+   "741.png"
+  ],
+  "low00742.png": [
+   "741.png"
+  ],
+  "low00743.png": [
+   "743.png",
+   "744.png"
+  ],
+  "low00744.png": [
+   "743.png",
+   "744.png"
+  ],
+  "low00745.png": [
+   "745.png",
+   "746.png"
+  ],
+  "low00746.png": [
+   "745.png",
+   "746.png"
+  ],
+  "low00747.png": [
+   "747.png"
+  ],
+  "low00748.png": [
+   "747.png"
+  ],
+  "low00749.png": [
+   "750.png"
+  ],
+  "low00750.png": [
+   "750.png"
+  ],
+  "low00751.png": [
+   "751.png",
+   "752.png"
+  ],
+  "low00752.png": [
+   "751.png",
+   "752.png"
+  ],
+  "low00757.png": [
+   "757.png",
+   "758.png"
+  ],
+  "low00758.png": [
+   "757.png",
+   "758.png"
+  ],
+  "low00759.png": [
+   "759.png",
+   "760.png"
+  ],
+  "low00760.png": [
+   "759.png",
+   "760.png"
+  ],
+  "low00761.png": [
+   "761.png",
+   "762.png"
+  ],
+  "low00762.png": [
+   "761.png",
+   "762.png"
+  ],
+  "low00763.png": [
+   "763.png",
+   "764.png"
+  ],
+  "low00764.png": [
+   "763.png",
+   "764.png"
+  ],
+  "low00765.png": [
+   "765.png",
+   "766.png"
+  ],
+  "low00766.png": [
+   "765.png",
+   "766.png"
+  ],
+  "low00769.png": [
+   "769.png",
+   "770.png"
+  ],
+  "low00770.png": [
+   "769.png",
+   "770.png"
+  ],
+  "low00771.png": [
+   "771.png",
+   "772.png"
+  ],
+  "low00772.png": [
+   "771.png",
+   "772.png"
+  ],
+  "low00773.png": [
+   "773.png",
+   "774.png"
+  ],
+  "low00774.png": [
+   "773.png",
+   "774.png"
+  ],
+  "low00775.png": [
+   "775.png",
+   "776.png",
+   "777.png"
+  ],
+  "low00776.png": [
+   "775.png",
+   "776.png",
+   "777.png"
+  ],
+  "low00777.png": [
+   "775.png",
+   "776.png",
+   "777.png"
+  ],
+  "low00778.png": [
+   "775.png",
+   "776.png",
+   "777.png"
+  ],
+  "low00779.png": [
+   "779.png"
+  ],
+  "low00780.png": [
+   "779.png"
+  ],
+  "low00781.png": [
+   "781.png",
+   "782.png",
+   "783.png",
+   "784.png",
+   "785.png",
+   "786.png"
+  ],
+  "low00782.png": [
+   "781.png",
+   "782.png",
+   "783.png",
+   "784.png",
+   "785.png",
+   "786.png"
+  ],
+  "low00783.png": [
+   "781.png",
+   "782.png",
+   "783.png",
+   "784.png",
+   "785.png",
+   "786.png"
+  ],
+  "low00784.png": [
+   "781.png",
+   "782.png",
+   "783.png",
+   "784.png",
+   "785.png",
+   "786.png"
+  ],
+  "low00785.png": [
+   "781.png",
+   "782.png",
+   "783.png",
+   "784.png",
+   "785.png",
+   "786.png"
+  ],
+  "low00786.png": [
+   "781.png",
+   "782.png",
+   "783.png",
+   "784.png",
+   "785.png",
+   "786.png"
+  ],
+  "low00787.png": [
+   "787.png",
+   "788.png",
+   "789.png"
+  ],
+  "low00788.png": [
+   "787.png",
+   "788.png",
+   "789.png"
+  ],
+  "low00789.png": [
+   "787.png",
+   "788.png",
+   "789.png"
+  ]
+ },
+ "lolv2_test_input_is_lolv1_test": {
+  "low00748.png": "748.png",
+  "low00778.png": "778.png",
+  "low00780.png": "780.png"
+ },
+ "n_lolv2_test_scenes_in_lolv1": 41
+}
