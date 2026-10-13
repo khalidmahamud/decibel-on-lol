@@ -99,6 +99,24 @@ def main():
            'n_scenes': int(len(np.unique(groups))), 'methods': {}}
     print(f"seen {out['n_seen']}, unseen {100 - out['n_seen']} (re-captures of a LOLv1 training scene "
           f"{out['n_unseen_recapture']}, novel scenes {out['n_unseen_novel']}); {out['n_scenes']} scenes")
+    out['n_scenes_unseen'] = int(len(np.unique(groups[cat != 'seen'])))
+    out['n_scenes_novel'] = int(len(np.unique(groups[cat == 'novel'])))
+
+    # an exposure prior instead of recall? mean reference luminance (Rec. 601 luma, as audit/lolv2_brightness.py)
+    # of each group, against the mean over the LOLv1 training references
+    from PIL import Image
+    lum = lambda path: float((np.asarray(Image.open(path).convert('RGB'), np.float64) / 255 @ [0.299, 0.587, 0.114]).mean())
+    v1_high = os.path.join(args.data, 'LOLdataset', 'our485', 'high')
+    m1 = float(np.mean([lum(os.path.join(v1_high, f)) for f in sorted(os.listdir(v1_high))]))
+    ref = np.array([lum(os.path.join(v2_high, h)) for h in highs])
+    out['reference_luminance'] = {'lolv1_train_mean': m1, **{
+        c: {'mean': float(ref[cat == c].mean()), 'mean_abs_from_lolv1_mean': float(np.abs(ref[cat == c] - m1).mean())}
+        for c in ('seen', 'recapture', 'novel')}}
+    out['reference_luminance']['unseen'] = {'mean': float(ref[cat != 'seen'].mean()),
+                                            'mean_abs_from_lolv1_mean': float(np.abs(ref[cat != 'seen'] - m1).mean())}
+    print(f"unseen pairs in {out['n_scenes_unseen']} scenes (novel {out['n_scenes_novel']}); reference luminance: LOLv1 "
+          f"training mean {m1:.3f}; " + ', '.join(f"{c} {v['mean']:.3f} (|diff| {v['mean_abs_from_lolv1_mean']:.3f})"
+                                                   for c, v in out['reference_luminance'].items() if c != 'lolv1_train_mean'))
 
     def scores(name, folder, suffix):
         path = os.path.join(args.scores, folder, f'{name}_{suffix}_per_image.csv')

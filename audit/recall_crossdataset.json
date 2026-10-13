@@ -474,6 +474,27 @@
    }
   }
  },
+ "n_scenes_unseen": 8,
+ "n_scenes_novel": 3,
+ "reference_luminance": {
+  "lolv1_train_mean": 0.4585150979472071,
+  "seen": {
+   "mean": 0.37400408986453115,
+   "mean_abs_from_lolv1_mean": 0.09768931778187667
+  },
+  "recapture": {
+   "mean": 0.34430232059803917,
+   "mean_abs_from_lolv1_mean": 0.1142127773491679
+  },
+  "novel": {
+   "mean": 0.3530080481517792,
+   "mean_abs_from_lolv1_mean": 0.13920767828813946
+  },
+  "unseen": {
+   "mean": 0.34989885973972923,
+   "mean_abs_from_lolv1_mean": 0.13028092795279247
+  }
+ },
  "pooled_psnr": {
   "n_methods": 10,
   "recall_effect": -4.037249259689659,
