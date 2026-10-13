@@ -1,7 +1,7 @@
 {
  "n_seen": 86,
- "n_unseen_recapture": 4,
- "n_unseen_novel": 10,
+ "n_unseen_recapture": 5,
+ "n_unseen_novel": 9,
  "unseen_files": [
   "low00705.png",
   "low00706.png",
@@ -71,7 +71,7 @@
   "low00739.png": "seen",
   "low00740.png": "seen",
   "low00741.png": "seen",
-  "low00742.png": "novel",
+  "low00742.png": "recapture",
   "low00743.png": "seen",
   "low00744.png": "seen",
   "low00745.png": "seen",
@@ -120,408 +120,17 @@
   "low00788.png": "seen",
   "low00789.png": "seen"
  },
- "nearest_distances": {
-  "low00690.png": [
-   0.0,
-   0.0
-  ],
-  "low00691.png": [
-   0.0,
-   0.0
-  ],
-  "low00692.png": [
-   0.0,
-   0.0
-  ],
-  "low00693.png": [
-   0.0,
-   0.0
-  ],
-  "low00694.png": [
-   0.0,
-   0.0
-  ],
-  "low00695.png": [
-   0.0,
-   0.0
-  ],
-  "low00696.png": [
-   0.0,
-   0.0
-  ],
-  "low00697.png": [
-   0.0,
-   0.0
-  ],
-  "low00698.png": [
-   0.0,
-   0.0
-  ],
-  "low00699.png": [
-   0.0,
-   0.0
-  ],
-  "low00700.png": [
-   0.0,
-   0.0
-  ],
-  "low00701.png": [
-   0.0,
-   0.0
-  ],
-  "low00702.png": [
-   0.0,
-   0.0
-  ],
-  "low00703.png": [
-   0.0,
-   0.0
-  ],
-  "low00704.png": [
-   0.0,
-   0.0
-  ],
-  "low00705.png": [
-   3.612060546875,
-   0.05451741814613342
-  ],
-  "low00706.png": [
-   3.56591796875,
-   0.05253821238875389
-  ],
-  "low00707.png": [
-   3.58251953125,
-   0.054362185299396515
-  ],
-  "low00708.png": [
-   0.0,
-   0.0
-  ],
-  "low00709.png": [
-   0.0,
-   0.0
-  ],
-  "low00710.png": [
-   0.0,
-   0.0
-  ],
-  "low00711.png": [
-   0.0,
-   0.0
-  ],
-  "low00712.png": [
-   0.0,
-   0.0
-  ],
-  "low00713.png": [
-   0.0,
-   0.0
-  ],
-  "low00714.png": [
-   0.0,
-   0.0
-  ],
-  "low00715.png": [
-   0.0,
-   0.0
-  ],
-  "low00716.png": [
-   0.0,
-   0.0
-  ],
-  "low00717.png": [
-   0.0,
-   0.0
-  ],
-  "low00718.png": [
-   0.0,
-   0.0
-  ],
-  "low00719.png": [
-   0.0,
-   0.0
-  ],
-  "low00720.png": [
-   0.0,
-   0.0
-  ],
-  "low00721.png": [
-   0.0,
-   0.0
-  ],
-  "low00722.png": [
-   0.0,
-   0.0
-  ],
-  "low00723.png": [
-   0.0,
-   0.0
-  ],
-  "low00724.png": [
-   0.0,
-   0.0
-  ],
-  "low00725.png": [
-   0.0,
-   0.0
-  ],
-  "low00726.png": [
-   0.0,
-   0.0
-  ],
-  "low00727.png": [
-   0.0,
-   0.0
-  ],
-  "low00728.png": [
-   0.0,
-   0.0
-  ],
-  "low00729.png": [
-   0.0,
-   0.0
-  ],
-  "low00730.png": [
-   0.0,
-   0.0
-  ],
-  "low00731.png": [
-   0.0,
-   0.0
-  ],
-  "low00732.png": [
-   0.0,
-   0.0
-  ],
-  "low00733.png": [
-   0.0,
-   0.0
-  ],
-  "low00734.png": [
-   0.0,
-   0.0
-  ],
-  "low00735.png": [
-   0.0,
-   0.0
-  ],
-  "low00736.png": [
-   0.0,
-   0.0
-  ],
-  "low00737.png": [
-   0.0,
-   0.0
-  ],
-  "low00738.png": [
-   0.0,
-   0.0
-  ],
-  "low00739.png": [
-   0.0,
-   0.0
-  ],
-  "low00740.png": [
-   0.0,
-   0.0
-  ],
-  "low00741.png": [
-   0.0,
-   0.0
-  ],
-  "low00742.png": [
-   1.7978515625,
-   0.02028852328658104
-  ],
-  "low00743.png": [
-   0.0,
-   0.0
-  ],
-  "low00744.png": [
-   0.0,
-   0.0
-  ],
-  "low00745.png": [
-   0.0,
-   0.0
-  ],
-  "low00746.png": [
-   0.0,
-   0.0
-  ],
-  "low00747.png": [
-   0.0,
-   0.0
-  ],
-  "low00748.png": [
-   0.401611328125,
-   0.00024848731118254364
-  ],
-  "low00749.png": [
-   1.548095703125,
-   0.005826834589242935
-  ],
-  "low00750.png": [
-   0.0,
-   0.0
-  ],
-  "low00751.png": [
-   0.0,
-   0.0
-  ],
-  "low00752.png": [
-   0.0,
-   0.0
-  ],
-  "low00753.png": [
-   3.54833984375,
-   0.03935457766056061
-  ],
-  "low00754.png": [
-   3.56396484375,
-   0.03963134437799454
-  ],
-  "low00755.png": [
-   2.2607421875,
-   0.04924984648823738
-  ],
-  "low00756.png": [
-   2.21630859375,
-   0.049744412302970886
-  ],
-  "low00757.png": [
-   0.0,
-   0.0
-  ],
-  "low00758.png": [
-   0.0,
-   0.0
-  ],
-  "low00759.png": [
-   0.0,
-   0.0
-  ],
-  "low00760.png": [
-   0.0,
-   0.0
-  ],
-  "low00761.png": [
-   0.0,
-   0.0
-  ],
-  "low00762.png": [
-   0.0,
-   0.0
-  ],
-  "low00763.png": [
-   0.0,
-   0.0
-  ],
-  "low00764.png": [
-   0.0,
-   0.0
-  ],
-  "low00765.png": [
-   0.0,
-   0.0
-  ],
-  "low00766.png": [
-   0.0,
-   0.0
-  ],
-  "low00767.png": [
-   3.68017578125,
-   0.0932551696896553
-  ],
-  "low00768.png": [
-   3.87255859375,
-   0.08344851434230804
-  ],
-  "low00769.png": [
-   0.0,
-   0.0
-  ],
-  "low00770.png": [
-   0.0,
-   0.0
-  ],
-  "low00771.png": [
-   0.0,
-   0.0
-  ],
-  "low00772.png": [
-   0.0,
-   0.0
-  ],
-  "low00773.png": [
-   0.0,
-   0.0
-  ],
-  "low00774.png": [
-   0.0,
-   0.0
-  ],
-  "low00775.png": [
-   0.0,
-   0.0
-  ],
-  "low00776.png": [
-   0.0,
-   0.0
-  ],
-  "low00777.png": [
-   0.0,
-   0.0
-  ],
-  "low00778.png": [
-   1.25439453125,
-   0.0018825213192030787
-  ],
-  "low00779.png": [
-   0.0,
-   0.0
-  ],
-  "low00780.png": [
-   0.1845703125,
-   3.7142366636544466e-05
-  ],
-  "low00781.png": [
-   0.0,
-   0.0
-  ],
-  "low00782.png": [
-   0.0,
-   0.0
-  ],
-  "low00783.png": [
-   0.0,
-   0.0
-  ],
-  "low00784.png": [
-   0.0,
-   0.0
-  ],
-  "low00785.png": [
-   0.0,
-   0.0
-  ],
-  "low00786.png": [
-   0.0,
-   0.0
-  ],
-  "low00787.png": [
-   0.0,
-   0.0
-  ],
-  "low00788.png": [
-   0.0,
-   0.0
-  ],
-  "low00789.png": [
-   0.0,
-   0.0
-  ]
- },
+ "unseen_lolv1_test": [
+  "low00748.png",
+  "low00778.png",
+  "low00780.png"
+ ],
+ "ddalfnet_validation_pairs": [
+  "low00712.png",
+  "low00716.png",
+  "low00724.png",
+  "low00786.png"
+ ],
  "n_scenes": 43,
  "methods": {
   "Retinexformer": {
@@ -533,8 +142,9 @@
      -7.810127553615205,
      -1.3733671787452075
     ],
-    "recall_effect_novel_only": -4.4527922673853695,
-    "recall_effect_recapture_only": -3.7743950315871615,
+    "recall_effect_novel_only": -3.7560437398120925,
+    "recall_effect_recapture_only": -5.164221828378707,
+    "recall_effect_without_lolv1_test": -4.674624502311989,
     "n_seeds": [
      1,
      1
@@ -548,8 +158,9 @@
      -3.1120006602773453,
      -0.18030812797163673
     ],
-    "recall_effect_novel_only": -2.3213097498781714,
-    "recall_effect_recapture_only": -0.4372136709045904,
+    "recall_effect_novel_only": -2.230525499890323,
+    "recall_effect_recapture_only": -0.9774445366774209,
+    "recall_effect_without_lolv1_test": -2.3641360684396346,
     "n_seeds": [
      1,
      1
@@ -565,8 +176,9 @@
      -11.089898849289336,
      1.1311675413405444
     ],
-    "recall_effect_novel_only": -6.259768181486411,
-    "recall_effect_recapture_only": -3.6540827837433696,
+    "recall_effect_novel_only": -5.855178589415484,
+    "recall_effect_recapture_only": -4.903481129019642,
+    "recall_effect_without_lolv1_test": -5.720336284402471,
     "n_seeds": [
      1,
      1
@@ -580,8 +192,9 @@
      -1.910779646124284,
      0.4958029855621204
     ],
-    "recall_effect_novel_only": -0.21935647070304043,
-    "recall_effect_recapture_only": -1.2270834830670339,
+    "recall_effect_novel_only": -0.207618379454928,
+    "recall_effect_recapture_only": -1.0466666448408404,
+    "recall_effect_without_lolv1_test": -0.2947829084917011,
     "n_seeds": [
      1,
      1
@@ -597,8 +210,9 @@
      -1.8608203719669754,
      2.2936590374069468
     ],
-    "recall_effect_novel_only": 1.5527541181737625,
-    "recall_effect_recapture_only": -1.495857616584761,
+    "recall_effect_novel_only": 1.9437743907824192,
+    "recall_effect_recapture_only": -1.5899717603286376,
+    "recall_effect_without_lolv1_test": 0.9944111711423602,
     "n_seeds": [
      1,
      1
@@ -612,8 +226,9 @@
      -0.6989409862892929,
      1.3093365339366012
     ],
-    "recall_effect_novel_only": 0.7786286629724302,
-    "recall_effect_recapture_only": -0.49235723946157606,
+    "recall_effect_novel_only": 0.9740831004286719,
+    "recall_effect_recapture_only": -0.5899780463960198,
+    "recall_effect_without_lolv1_test": 0.6292348097828437,
     "n_seeds": [
      1,
      1
@@ -629,8 +244,9 @@
      -4.902108639615493,
      3.616737588878795
     ],
-    "recall_effect_novel_only": -0.8326764443540533,
-    "recall_effect_recapture_only": -1.8299551644114587,
+    "recall_effect_novel_only": -0.6100866269710039,
+    "recall_effect_recapture_only": -2.0311610916894622,
+    "recall_effect_without_lolv1_test": -1.11827335671639,
     "n_seeds": [
      1,
      1
@@ -644,8 +260,9 @@
      -1.3536777698282236,
      1.9400138574966888
     ],
-    "recall_effect_novel_only": 0.41207414253345576,
-    "recall_effect_recapture_only": -0.4041326911920322,
+    "recall_effect_novel_only": 0.533689201033166,
+    "recall_effect_recapture_only": -0.4597984297464137,
+    "recall_effect_without_lolv1_test": 0.18105298551404303,
     "n_seeds": [
      1,
      1
@@ -661,8 +278,9 @@
      -7.059130327865258,
      0.5162497914962123
     ],
-    "recall_effect_novel_only": -5.9781276344824725,
-    "recall_effect_recapture_only": 0.6921187952771071,
+    "recall_effect_novel_only": -6.535135591271452,
+    "recall_effect_recapture_only": 0.3606838315453551,
+    "recall_effect_without_lolv1_test": -5.378532438709911,
     "n_seeds": [
      1,
      1
@@ -676,8 +294,9 @@
      -2.077888909887722,
      2.7147114603319333
     ],
-    "recall_effect_novel_only": 0.5563122734777011,
-    "recall_effect_recapture_only": 0.6515385913971663,
+    "recall_effect_novel_only": 0.7074392346426812,
+    "recall_effect_recapture_only": 0.3604647977163076,
+    "recall_effect_without_lolv1_test": 0.35353025648227643,
     "n_seeds": [
      1,
      1
@@ -693,8 +312,9 @@
      -12.546338510812935,
      -1.0531474696217469
     ],
-    "recall_effect_novel_only": -8.78164309259272,
-    "recall_effect_recapture_only": -2.14418885313788,
+    "recall_effect_novel_only": -9.194698268258929,
+    "recall_effect_recapture_only": -2.7281803848296633,
+    "recall_effect_without_lolv1_test": -8.712266982020623,
     "n_seeds": [
      1,
      1
@@ -708,8 +328,9 @@
      -5.449766686076813,
      -0.12280194789252791
     ],
-    "recall_effect_novel_only": -3.998187944321824,
-    "recall_effect_recapture_only": -0.5105446092635937,
+    "recall_effect_novel_only": -3.753821620923329,
+    "recall_effect_recapture_only": -1.6479326583925342,
+    "recall_effect_without_lolv1_test": -4.042058782627766,
     "n_seeds": [
      1,
      1
@@ -725,8 +346,9 @@
      -6.871177390967715,
      0.19468834232268672
     ],
-    "recall_effect_novel_only": -5.370741835464045,
-    "recall_effect_recapture_only": 0.3441106866500103,
+    "recall_effect_novel_only": -5.579086525885252,
+    "recall_effect_recapture_only": -0.42383937501462476,
+    "recall_effect_without_lolv1_test": -5.03779558305116,
     "n_seeds": [
      1,
      1
@@ -740,8 +362,9 @@
      -3.337795081360456,
      1.1192411599960774
     ],
-    "recall_effect_novel_only": -1.3335311656412152,
-    "recall_effect_recapture_only": 0.07141664629434885,
+    "recall_effect_novel_only": -1.2608379612566125,
+    "recall_effect_recapture_only": -0.34042068398504455,
+    "recall_effect_without_lolv1_test": -1.3997758201299746,
     "n_seeds": [
      1,
      1
@@ -757,8 +380,9 @@
      -10.965934313541217,
      -0.5650944167462212
     ],
-    "recall_effect_novel_only": -9.47890084823512,
-    "recall_effect_recapture_only": -0.7233449393553677,
+    "recall_effect_novel_only": -10.285665755099032,
+    "recall_effect_recapture_only": -1.0222792887762786,
+    "recall_effect_without_lolv1_test": -9.33562463475361,
     "n_seeds": [
      1,
      1
@@ -772,8 +396,9 @@
      -4.662739588811069,
      0.6001314320334131
     ],
-    "recall_effect_novel_only": -3.97156795954216,
-    "recall_effect_recapture_only": 0.27018834224445243,
+    "recall_effect_novel_only": -4.25946944636166,
+    "recall_effect_recapture_only": -0.05994024183777924,
+    "recall_effect_without_lolv1_test": -3.7828535926117297,
     "n_seeds": [
      1,
      1
@@ -789,8 +414,9 @@
      -12.47848081775583,
      2.8900997748753117
     ],
-    "recall_effect_novel_only": -6.22206819554652,
-    "recall_effect_recapture_only": -0.18922814090754514,
+    "recall_effect_novel_only": -6.304734818589196,
+    "recall_effect_recapture_only": -1.246996230358512,
+    "recall_effect_without_lolv1_test": -5.430470230132212,
     "n_seeds": [
      1,
      1
@@ -804,8 +430,9 @@
      -4.522562865772408,
      0.5042218618168176
     ],
-    "recall_effect_novel_only": -3.675436230753995,
-    "recall_effect_recapture_only": 0.11482641926802373,
+    "recall_effect_novel_only": -3.308910738993063,
+    "recall_effect_recapture_only": -1.3029719959060486,
+    "recall_effect_without_lolv1_test": -3.413804988059727,
     "n_seeds": [
      1,
      1
@@ -814,30 +441,32 @@
   },
   "DDA-LFNet": {
    "psnr": {
-    "gap_lolv1_weights": -4.236441189416457,
-    "gap_lolv2_weights": -0.3955225924240189,
-    "recall_effect": -3.840918596992438,
+    "gap_lolv1_weights": -4.268065572879657,
+    "gap_lolv2_weights": -0.24087407112178383,
+    "recall_effect": -4.027191501757873,
     "ci95": [
-     -7.337616928098641,
-     0.4085896128756627
+     -7.519353069554854,
+     0.21169938551774597
     ],
-    "recall_effect_novel_only": -5.788502516963764,
-    "recall_effect_recapture_only": 1.0280412029358956,
+    "recall_effect_novel_only": -5.735669356201626,
+    "recall_effect_recapture_only": -0.9519313637591118,
+    "recall_effect_without_lolv1_test": -5.5731176594503005,
     "n_seeds": [
      3,
      3
     ]
    },
    "psnr_gtmean": {
-    "gap_lolv1_weights": -1.3259055338598138,
-    "gap_lolv2_weights": -0.43207507205581663,
-    "recall_effect": -0.8938304618039972,
+    "gap_lolv1_weights": -1.3015356166388443,
+    "gap_lolv2_weights": -0.38756805363170344,
+    "recall_effect": -0.9139675630071409,
     "ci95": [
-     -2.3857982477344,
-     1.311240482979797
+     -2.4355084326041023,
+     1.2978695924056924
     ],
-    "recall_effect_novel_only": -1.6012919920674236,
-    "recall_effect_recapture_only": 0.8748233638545742,
+    "recall_effect_novel_only": -1.495157661466493,
+    "recall_effect_recapture_only": 0.13217461421968935,
+    "recall_effect_without_lolv1_test": -1.7026827811583587,
     "n_seeds": [
      3,
      3
@@ -846,19 +475,49 @@
   }
  },
  "pooled_psnr": {
-  "recall_effect": -4.022227116877323,
+  "n_methods": 10,
+  "recall_effect": -4.037249259689659,
   "ci95": [
-   -5.743745249194872,
-   -1.4497542292573038
+   -5.757012198010894,
+   -1.4645789196900445
   ],
-  "n_methods": 10
+  "recall_effect_without_lolv1_test": -4.995057902376424,
+  "ci95_without_lolv1_test": [
+   -6.408009385131405,
+   -3.551408267110193
+  ],
+  "recall_effect_recapture_only": -1.9665327143967204,
+  "ci95_recapture_only": [
+   -5.131179127679223,
+   1.5198682413044282
+  ],
+  "recall_effect_novel_only": -5.187647340407959,
+  "ci95_novel_only": [
+   -6.736551624506222,
+   -3.7286563685868477
+  ]
  },
  "pooled_psnr_gtmean": {
-  "recall_effect": -1.1292201261611692,
+  "n_methods": 10,
+  "recall_effect": -1.132812918748166,
   "ci95": [
-   -2.014023822824504,
-   0.26270732706305716
+   -2.022860422219503,
+   0.258679529123493
   ],
-  "n_methods": 10
+  "recall_effect_without_lolv1_test": -1.5852067714406581,
+  "ci95_without_lolv1_test": [
+   -2.4173821402492925,
+   -0.7207578305126227
+  ],
+  "recall_effect_recapture_only": -0.5948304650512961,
+  "ci95_recapture_only": [
+   -2.3142858530476396,
+   1.9223539453465772
+  ],
+  "recall_effect_novel_only": -1.4316920596908713,
+  "ci95_novel_only": [
+   -2.2474121336871327,
+   -0.16513188990662817
+  ]
  }
 }

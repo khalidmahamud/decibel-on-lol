@@ -10,9 +10,11 @@ inputs are, so
 
     recall effect = (unseen - seen | LOLv1 weights) - (unseen - seen | LOLv2-Real weights)
 
-is negative when having trained on an image helps beyond its difficulty. The unseen inputs are split further into
-re-captures of a LOLv1 training scene (same scene, different exposure; audit/scene_recapture.py criterion) and
-novel scenes. Metrics: PSNR and PSNR after GT-mean (which removes the darker LOLv2-Real references' brightness offset,
+is negative when having trained on an image helps beyond its difficulty. The unseen pairs are split further by their
+reference: re-captures, whose reference is identical to a LOLv1 training reference (same scene, another input
+exposure; 5), and novel scenes, whose reference is not (9). Three of the unseen inputs are LOLv1 test inputs, on which
+released LOLv1 checkpoints may have been selected; the effect is also given without them. DDA-LFNet held 4 of the 86
+pairs out for validation, so they are left out of its seen set (and of the pooled estimate for DDA-LFNet). Metrics: PSNR and PSNR after GT-mean (which removes the darker LOLv2-Real references' brightness offset,
 the same for both weights). 95 % intervals resample the 43 LOLv2-Real test scenes (identical references, as in
 audit/bootstrap.py), 10000 times; for DDA-LFNet also its three seeds.
 
@@ -24,12 +26,12 @@ import csv
 import json
 import os
 import sys
+import warnings
 
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'audit'))
-from scene_recapture import THRESHOLD, thumbnail  # noqa: E402
 
 # method: (score name with LOLv1 weights on the LOLv2-Real test set, score name with the LOLv2-Real weights)
 METHODS = {
@@ -43,11 +45,6 @@ METHODS = {
     'GLARE': ('glare', 'glare'),
     'GSAD': ('gsad', 'gsad'),
 }
-
-
-def grey_thumb(path):
-    from PIL import Image
-    return np.asarray(Image.open(path).convert('L').resize((64, 64), Image.BILINEAR), np.float32)
 
 
 def read(path, key):
@@ -75,25 +72,19 @@ def main():
     p.add_argument('--scores', required=True, help='eval_state folder (scores_all, scores, scores_xrecall)')
     p.add_argument('--output', required=True)
     args = p.parse_args()
-    v1_train = os.path.join(args.data, 'LOLdataset', 'our485', 'low')
     v2_low = os.path.join(args.data, 'LOL-v2', 'Real_captured', 'Test', 'Low')
     files = sorted(os.listdir(v2_low))
     keys = [f.replace('low', '') for f in files]
 
-    # which test inputs are LOLv1 training inputs, and which re-capture a LOLv1 training scene
-    tr = sorted(os.listdir(v1_train))
-    gt_tr = np.stack([grey_thumb(os.path.join(v1_train, f)) for f in tr])
-    th_tr = np.stack([thumbnail(os.path.join(v1_train, f)) for f in tr])
-    exact, scene_seen, nearest = [], [], []
-    for f in files:
-        g = grey_thumb(os.path.join(v2_low, f))
-        d_exact = np.abs(gt_tr - g).mean(axis=(1, 2)).min()
-        d_scene = ((th_tr - thumbnail(os.path.join(v2_low, f))) ** 2).mean(1).min()
-        exact.append(d_exact < 0.05)
-        scene_seen.append(d_scene < THRESHOLD)
-        nearest.append((float(d_exact), float(d_scene)))
-    exact, scene_seen = np.array(exact), np.array(scene_seen)
-    cat = np.where(exact, 'seen', np.where(scene_seen, 'recapture', 'novel'))
+    # which test pairs are LOLv1 training pairs (identical inputs), and which share a LOLv1 training reference
+    # (audit/recall_split.py: identical 64 x 64 grey thumbnails)
+    split = json.load(open(os.path.join(ROOT, 'audit', 'recall_split_lolv1.json')))
+    exact = np.array([f in split['lolv2_test_input_identical'] for f in files])
+    ref_seen = np.array([f in split['lolv2_test_reference_identical'] for f in files])
+    cat = np.where(exact, 'seen', np.where(ref_seen, 'recapture', 'novel'))
+    lolv1_test = np.array([f in split['lolv2_test_input_is_lolv1_test'] for f in files])
+    held_out = {f for f, m in split['lolv2_test_input_identical'].items() if set(m) & set(split['standard_validation_in_removed'])}
+    ours_val = np.array([f in held_out for f in files])          # DDA-LFNet's validation pairs (not trained on)
     # scenes as in audit/bootstrap.py: test pairs whose references are identical are one scene (43)
     from bootstrap import scene_groups
     v2_high = os.path.join(args.data, 'LOL-v2', 'Real_captured', 'Test', 'Normal')
@@ -103,7 +94,8 @@ def main():
     out = {'n_seen': int(exact.sum()), 'n_unseen_recapture': int((cat == 'recapture').sum()),
            'n_unseen_novel': int((cat == 'novel').sum()),
            'unseen_files': [f for f, c in zip(files, cat) if c != 'seen'],
-           'categories': dict(zip(files, cat.tolist())), 'nearest_distances': dict(zip(files, nearest)),
+           'categories': dict(zip(files, cat.tolist())), 'unseen_lolv1_test': [f for f, t in zip(files, lolv1_test) if t],
+           'ddalfnet_validation_pairs': sorted(held_out),
            'n_scenes': int(len(np.unique(groups))), 'methods': {}}
     print(f"seen {out['n_seen']}, unseen {100 - out['n_seen']} (re-captures of a LOLv1 training scene "
           f"{out['n_unseen_recapture']}, novel scenes {out['n_unseen_novel']}); {out['n_scenes']} scenes")
@@ -129,31 +121,37 @@ def main():
     seen, unseen = cat == 'seen', cat != 'seen'
     rng = np.random.default_rng(1)
     pooled = {}
+
+    def did(A, B, u, s):
+        """(unseen - seen | LOLv1 weights) - (unseen - seen | LOLv2-Real weights); NaN entries are not used"""
+        return float((np.nanmean(A[:, u]) - np.nanmean(A[:, s])) - (np.nanmean(B[:, u]) - np.nanmean(B[:, s])))
     for label, (f1, f2) in entries.items():
         res = {}
         for key in ('psnr', 'psnr_gtmean'):
             A = np.array([[read(f, key)[k] for k in keys] for f in f1])     # (seeds, images), LOLv1 weights
             B = np.array([[read(f, key)[k] for k in keys] for f in f2])     # LOLv2-Real weights
+            if label == 'DDA-LFNet':
+                A[:, ours_val] = np.nan
+                B[:, ours_val] = np.nan
 
             def stat(idx, A=A, B=B, mask_u=unseen):
                 s, u = idx[seen[idx]], idx[mask_u[idx]]
                 if len(s) == 0 or len(u) == 0:
                     return None
                 a, b = A[rng.integers(0, len(A), len(A))], B[rng.integers(0, len(B), len(B))]
-                return float((a[:, u].mean() - a[:, s].mean()) - (b[:, u].mean() - b[:, s].mean()))
-            full = np.arange(len(keys))
+                return did(a, b, u, s)
             res[key] = {
-                'gap_lolv1_weights': float(A[:, unseen].mean() - A[:, seen].mean()),
-                'gap_lolv2_weights': float(B[:, unseen].mean() - B[:, seen].mean()),
-                'recall_effect': float((A[:, unseen].mean() - A[:, seen].mean()) - (B[:, unseen].mean() - B[:, seen].mean())),
+                'gap_lolv1_weights': float(np.nanmean(A[:, unseen]) - np.nanmean(A[:, seen])),
+                'gap_lolv2_weights': float(np.nanmean(B[:, unseen]) - np.nanmean(B[:, seen])),
+                'recall_effect': did(A, B, unseen, seen),
                 'ci95': boot(stat, groups),
-                'recall_effect_novel_only': float((A[:, cat == 'novel'].mean() - A[:, seen].mean())
-                                                  - (B[:, cat == 'novel'].mean() - B[:, seen].mean())),
-                'recall_effect_recapture_only': float((A[:, cat == 'recapture'].mean() - A[:, seen].mean())
-                                                      - (B[:, cat == 'recapture'].mean() - B[:, seen].mean()))
-                if (cat == 'recapture').any() else None,
+                'recall_effect_novel_only': did(A, B, cat == 'novel', seen),
+                'recall_effect_recapture_only': did(A, B, cat == 'recapture', seen),
+                'recall_effect_without_lolv1_test': did(A, B, unseen & ~lolv1_test, seen),
                 'n_seeds': [len(A), len(B)]}
-            pooled.setdefault(key, []).append((A.mean(0), B.mean(0)))
+            with warnings.catch_warnings():   # DDA-LFNet's validation pairs are NaN for every seed
+                warnings.simplefilter('ignore', RuntimeWarning)
+                pooled.setdefault(key, []).append((np.nanmean(A, 0), np.nanmean(B, 0)))
         out['methods'][label] = res
         r, g = res['psnr'], res['psnr_gtmean']
         print(f"{label:18s} recall effect PSNR {r['recall_effect']:+.2f} [{r['ci95'][0]:+.2f}, {r['ci95'][1]:+.2f}]  "
@@ -163,12 +161,17 @@ def main():
     for key, pairs in pooled.items():
         A = np.stack([a for a, _ in pairs]); B = np.stack([b for _, b in pairs])
         D = (A - B)                                                          # (methods, images)
-        stat = lambda idx: float(D[:, idx[unseen[idx]]].mean() - D[:, idx[seen[idx]]].mean()) \
-            if unseen[idx].any() and seen[idx].any() else None
-        out[f'pooled_{key}'] = {'recall_effect': float(D[:, unseen].mean() - D[:, seen].mean()),
-                                'ci95': boot(stat, groups), 'n_methods': len(pairs)}
-        print(f"pooled over {len(pairs)} methods, {key}: {out[f'pooled_{key}']['recall_effect']:+.2f} "
-              f"[{out[f'pooled_{key}']['ci95'][0]:+.2f}, {out[f'pooled_{key}']['ci95'][1]:+.2f}]")
+
+        def pooled_stat(u_mask):
+            return lambda idx: float(np.nanmean(D[:, idx[u_mask[idx]]]) - np.nanmean(D[:, idx[seen[idx]]])) \
+                if u_mask[idx].any() and seen[idx].any() else None
+        o = out[f'pooled_{key}'] = {'n_methods': len(pairs)}
+        for tag, u in (('', unseen), ('_without_lolv1_test', unseen & ~lolv1_test),
+                       ('_recapture_only', cat == 'recapture'), ('_novel_only', cat == 'novel')):
+            o['recall_effect' + tag] = float(np.nanmean(D[:, u]) - np.nanmean(D[:, seen]))
+            o['ci95' + tag] = boot(pooled_stat(u), groups)
+            print(f"pooled over {len(pairs)} methods, {key}{tag}: {o['recall_effect' + tag]:+.2f} "
+                  f"[{o['ci95' + tag][0]:+.2f}, {o['ci95' + tag][1]:+.2f}]")
     with open(args.output, 'w') as fh:
         json.dump(out, fh, indent=1)
 

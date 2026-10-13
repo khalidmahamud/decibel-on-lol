@@ -5,7 +5,8 @@ does the spread between them shrink? With bootstrap intervals.
 For the supervised methods trained on LOLv1 (released weights; DDA-LFNet and DDA-LFNet-C as the mean of three seeds),
 per-image PSNR (and GT-mean PSNR) on the LOLv1 test set and on the 39 size-matched LSRW pairs. Statistics: Kendall's
 tau between the method means on the two test sets, the spread of the method means (max - min) on each, and their
-ratio. 95 % intervals resample the 14 LOLv1 test scenes and the 39 LSRW pairs independently, 10000 times.
+ratio. 95 % intervals resample the 14 LOLv1 test scenes and the 39 LSRW pairs independently, 10000 times. The
+statistics are also given with one entry per network (without HVI-CIDNet's official-script outputs and DDA-LFNet-C).
 
     python audit/rank_transfer.py --scores <eval_state> --output audit/rank_transfer.json
 """
@@ -43,6 +44,34 @@ def find(scores, name):
     raise FileNotFoundError(name)
 
 
+DUPLICATES = ('HVI-CIDNet (official)', 'DDA-LFNet-C')
+
+
+def summarise(A, L, names, g):
+    """Kendall tau and spreads of the method means, with intervals resampling LOLv1 test scenes and LSRW pairs"""
+    ids = np.unique(g); members = [np.flatnonzero(g == i) for i in ids]
+    rng = np.random.default_rng(0)
+
+    def stats(a, l):
+        ma, ml = a.mean(1), l.mean(1)
+        return kendalltau(ma, ml)[0], np.ptp(ma), np.ptp(ml)
+    t0, s1, s2 = stats(A, L)
+    boots = []
+    for _ in range(10000):
+        ia = np.concatenate([members[i] for i in rng.integers(0, len(ids), len(ids))])
+        il = rng.integers(0, L.shape[1], L.shape[1])
+        boots.append(stats(A[:, ia], L[:, il]))
+    b = np.array(boots)
+    ci = lambda x: [float(np.percentile(x, 2.5)), float(np.percentile(x, 97.5))]
+    return {'methods': names, 'lolv1_means': A.mean(1).tolist(), 'lsrw_means': L.mean(1).tolist(),
+            'kendall_tau': float(t0), 'kendall_tau_ci95': ci(b[:, 0]),
+            'spread_lolv1': float(s1), 'spread_lolv1_ci95': ci(b[:, 1]),
+            'spread_lsrw': float(s2), 'spread_lsrw_ci95': ci(b[:, 2]),
+            'spread_ratio': float(s2 / s1), 'spread_ratio_ci95': ci(b[:, 2] / b[:, 1]),
+            'rank_lolv1': (np.argsort(np.argsort(-A.mean(1))) + 1).tolist(),
+            'rank_lsrw': (np.argsort(np.argsort(-L.mean(1))) + 1).tolist()}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--scores', required=True)
@@ -71,32 +100,18 @@ def main():
         A = np.array([[d[f] for f in f1] for d in V1])        # (methods, 15)
         L = np.array([[d[f] for f in fl] for d in LS])        # (methods, 39)
         g = lolv1_groups([f.replace('low', '') for f in f1])
-        ids = np.unique(g); members = [np.flatnonzero(g == i) for i in ids]
-        rng = np.random.default_rng(0)
-
-        def stats(a, l):
-            ma, ml = a.mean(1), l.mean(1)
-            return kendalltau(ma, ml)[0], np.ptp(ma), np.ptp(ml)
-        t0, s1, s2 = stats(A, L)
-        boots = []
-        for _ in range(10000):
-            ia = np.concatenate([members[i] for i in rng.integers(0, len(ids), len(ids))])
-            il = rng.integers(0, L.shape[1], L.shape[1])
-            boots.append(stats(A[:, ia], L[:, il]))
-        b = np.array(boots)
-        ci = lambda x: [float(np.percentile(x, 2.5)), float(np.percentile(x, 97.5))]
-        out[key] = {'methods': names, 'lolv1_means': A.mean(1).tolist(), 'lsrw_means': L.mean(1).tolist(),
-                    'kendall_tau': float(t0), 'kendall_tau_ci95': ci(b[:, 0]),
-                    'spread_lolv1': float(s1), 'spread_lolv1_ci95': ci(b[:, 1]),
-                    'spread_lsrw': float(s2), 'spread_lsrw_ci95': ci(b[:, 2]),
-                    'spread_ratio': float(s2 / s1), 'spread_ratio_ci95': ci(b[:, 2] / b[:, 1]),
-                    'rank_lolv1': (np.argsort(np.argsort(-A.mean(1))) + 1).tolist(),
-                    'rank_lsrw': (np.argsort(np.argsort(-L.mean(1))) + 1).tolist()}
+        out[key] = summarise(A, L, names, g)
+        # one entry per network: HVI-CIDNet's official-script outputs and DDA-LFNet-C are left out (two entries of
+        # one network are not independent ranks)
+        keep = [i for i, n in enumerate(names) if n not in DUPLICATES]
+        out[key]['one_per_network'] = summarise(A[keep], L[keep], [names[i] for i in keep], g)
+        for tag, o in (('all entries', out[key]), ('one per network', out[key]['one_per_network'])):
+            print(f"{key}, {tag} ({len(o['methods'])}): Kendall tau {o['kendall_tau']:+.2f} "
+                  f"[{o['kendall_tau_ci95'][0]:+.2f}, {o['kendall_tau_ci95'][1]:+.2f}]; "
+                  f"spread LOLv1 {o['spread_lolv1']:.2f} dB [{o['spread_lolv1_ci95'][0]:.2f}, {o['spread_lolv1_ci95'][1]:.2f}], "
+                  f"LSRW {o['spread_lsrw']:.2f} dB [{o['spread_lsrw_ci95'][0]:.2f}, {o['spread_lsrw_ci95'][1]:.2f}], "
+                  f"ratio {o['spread_ratio']:.2f} [{o['spread_ratio_ci95'][0]:.2f}, {o['spread_ratio_ci95'][1]:.2f}]")
         o = out[key]
-        print(f"{key}: Kendall tau {o['kendall_tau']:+.2f} [{o['kendall_tau_ci95'][0]:+.2f}, {o['kendall_tau_ci95'][1]:+.2f}]; "
-              f"spread LOLv1 {s1:.2f} dB [{o['spread_lolv1_ci95'][0]:.2f}, {o['spread_lolv1_ci95'][1]:.2f}], "
-              f"LSRW {s2:.2f} dB [{o['spread_lsrw_ci95'][0]:.2f}, {o['spread_lsrw_ci95'][1]:.2f}], "
-              f"ratio {o['spread_ratio']:.2f} [{o['spread_ratio_ci95'][0]:.2f}, {o['spread_ratio_ci95'][1]:.2f}]")
         for n, r1, r2, a, l in zip(names, o['rank_lolv1'], o['rank_lsrw'], o['lolv1_means'], o['lsrw_means']):
             print(f'   {n:22s} LOLv1 {a:6.2f} (#{r1:2d})   LSRW {l:6.2f} (#{r2:2d})')
     with open(args.output, 'w') as fh:

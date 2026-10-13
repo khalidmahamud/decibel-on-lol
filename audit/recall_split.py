@@ -8,8 +8,8 @@ reference, so a model trained without them has seen none of the 100 LOLv2-Real t
 these pairs (configs/lolv1_v2val.yaml with them, configs/lolv1_nov2test.yaml without), with one validation split:
 the standard one (val_fraction 0.05, split_seed 0) minus the 4 of the 86 pairs it contains.
 
-Identity: mean absolute difference of 64 x 64 grey thumbnails below 0.05 (of 255); identical files give 0 (the
-script prints the nearest non-identical distance, 0.11).
+Identity: the criterion of scripts/check_overlap.py (64 x 64 grey thumbnails, mean absolute difference below 0.05 of
+255); identical images are at 0, the gap to the nearest non-identical ones is in audit/overlap_distances.json.
 
     python audit/recall_split.py --data <LLIE_DATASETS> --output audit/recall_split_lolv1.json
 """
@@ -19,14 +19,13 @@ import json
 import os
 import random
 
+import sys
+
 import numpy as np
-from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-
-def grey_thumb(path):
-    return np.asarray(Image.open(path).convert('L').resize((64, 64), Image.BILINEAR), np.float32)
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+from check_overlap import thumbnail as grey_thumb  # noqa: E402
 
 
 def main():
@@ -48,14 +47,13 @@ def main():
     high = np.stack([grey_thumb(os.path.join(v1, 'our485', 'high', f)) for f in train])
     test_low = np.stack([grey_thumb(os.path.join(v1, 'eval15', 'low', f)) for f in sorted(os.listdir(os.path.join(v1, 'eval15', 'low')))])
     test_names = sorted(os.listdir(os.path.join(v1, 'eval15', 'low')))
-    inputs, refs, v1test, nearest_other = {}, {}, {}, []
+    inputs, refs, v1test = {}, {}, {}
     for f in sorted(os.listdir(os.path.join(v2, 'Low'))):
         lo = grey_thumb(os.path.join(v2, 'Low', f))
         hi = grey_thumb(os.path.join(v2, 'Normal', f.replace('low', 'normal')))
         dl, dh = np.abs(low - lo).mean((1, 2)), np.abs(high - hi).mean((1, 2))
         inputs[f] = [train[i] for i in np.flatnonzero(dl < 0.05)]
         refs[f] = [train[i] for i in np.flatnonzero(dh < 0.05)]
-        nearest_other.append(float(np.sort(dl)[1] if inputs[f] else dl.min()))
         dt = np.abs(test_low - lo).mean((1, 2))
         if dt.min() < 0.05:
             v1test[f] = test_names[int(dt.argmin())]
@@ -83,8 +81,7 @@ def main():
     print(f"removed {len(removed)} (in {len(scenes)} scenes), validation {len(out['validation'])}, "
           f"training without them {len(out['train_without_v2test'])}; LOLv2-Real test inputs identical to a LOLv1 "
           f"training input {len(out['lolv2_test_input_identical'])}, references identical to a LOLv1 training reference "
-          f"{len(out['lolv2_test_reference_identical'])}, inputs that are LOLv1 test inputs {len(v1test)}; "
-          f"nearest non-identical thumbnail distance {min(nearest_other):.2f}")
+          f"{len(out['lolv2_test_reference_identical'])}, inputs that are LOLv1 test inputs {len(v1test)}")
     with open(args.output, 'w') as fh:
         json.dump(out, fh, indent=1)
 
