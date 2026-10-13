@@ -28,6 +28,9 @@ TEST_SETS = {
     'lsrw_nikon': 'LSRW/Nikon/low',
     'lsrw_huawei_v2': 'LSRW/Huawei/low',
     'lsrw_nikon_v2': 'LSRW/Nikon/low',
+    # LOLv2-Real test set with the LOLv1-trained weights: 86 of its 100 inputs are LOLv1 training images, so comparing
+    # the seen and unseen inputs with the gap of the LOLv2-trained weights (which saw none of them) measures recall
+    'lolv2_real_v1w': 'LOL-v2/Real_captured/Test/Low',
     # unpaired (no reference); LOLv1 weights
     'dicm': 'DICM',
     'lime': 'LIME',
@@ -36,7 +39,7 @@ TEST_SETS = {
 }
 WEIGHTS_FOR = {'lolv1': 'lolv1', 'lolv2_real': 'lolv2_real',
                'lsrw_huawei': 'lolv1', 'lsrw_nikon': 'lolv1',
-               'lsrw_huawei_v2': 'lolv2_real', 'lsrw_nikon_v2': 'lolv2_real',
+               'lsrw_huawei_v2': 'lolv2_real', 'lsrw_nikon_v2': 'lolv2_real', 'lolv2_real_v1w': 'lolv1',
                'dicm': 'lolv1', 'lime': 'lolv1', 'mef': 'lolv1', 'npe': 'lolv1'}
 
 

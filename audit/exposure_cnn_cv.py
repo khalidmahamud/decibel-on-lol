@@ -78,11 +78,13 @@ def run(dense, seed, epochs=60):
 
 
 Xall, Mall, Yall = torch.cat([Xtr, Xva]), torch.cat([Mtr, Mva]), torch.cat([Ytr, Yva])
+# --repeat R (R >= 1): another assignment of scenes to folds and other initial weights; R = 0 is the reported run
+REPEAT = int(sys.argv[sys.argv.index('--repeat') + 1]) if '--repeat' in sys.argv else 0
 if '--grouped' in sys.argv:
     # folds of whole scenes (audit/scene_clusters_lolv1.json): no re-capture in training and held-out fold at once
     sys.path.insert(0, 'audit')
     from exposure_predictability import scene_folds
-    folds = [torch.from_numpy(f) for f in scene_folds([os.path.basename(lo) for lo, _ in tr + va])]
+    folds = [torch.from_numpy(f) for f in scene_folds([os.path.basename(lo) for lo, _ in tr + va], seed=REPEAT)]
 else:
     folds = torch.randperm(len(Xall), generator=torch.Generator().manual_seed(0)).chunk(5)
 
@@ -90,7 +92,7 @@ def cv(dense, epochs=40):
     preds = torch.zeros(len(Xall))
     for k, f in enumerate(folds):
         tr_idx = torch.cat([g for j, g in enumerate(folds) if j != k])
-        torch.manual_seed(k)
+        torch.manual_seed(k + 1000 * REPEAT)
         net = Net(dense=dense); opt = torch.optim.Adam(net.parameters(), 1e-3)
         sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
         for ep in range(epochs):

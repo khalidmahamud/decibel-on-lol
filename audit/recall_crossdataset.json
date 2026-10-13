@@ -1,0 +1,864 @@
+{
+ "n_seen": 86,
+ "n_unseen_recapture": 4,
+ "n_unseen_novel": 10,
+ "unseen_files": [
+  "low00705.png",
+  "low00706.png",
+  "low00707.png",
+  "low00742.png",
+  "low00748.png",
+  "low00749.png",
+  "low00753.png",
+  "low00754.png",
+  "low00755.png",
+  "low00756.png",
+  "low00767.png",
+  "low00768.png",
+  "low00778.png",
+  "low00780.png"
+ ],
+ "categories": {
+  "low00690.png": "seen",
+  "low00691.png": "seen",
+  "low00692.png": "seen",
+  "low00693.png": "seen",
+  "low00694.png": "seen",
+  "low00695.png": "seen",
+  "low00696.png": "seen",
+  "low00697.png": "seen",
+  "low00698.png": "seen",
+  "low00699.png": "seen",
+  "low00700.png": "seen",
+  "low00701.png": "seen",
+  "low00702.png": "seen",
+  "low00703.png": "seen",
+  "low00704.png": "seen",
+  "low00705.png": "novel",
+  "low00706.png": "novel",
+  "low00707.png": "novel",
+  "low00708.png": "seen",
+  "low00709.png": "seen",
+  "low00710.png": "seen",
+  "low00711.png": "seen",
+  "low00712.png": "seen",
+  "low00713.png": "seen",
+  "low00714.png": "seen",
+  "low00715.png": "seen",
+  "low00716.png": "seen",
+  "low00717.png": "seen",
+  "low00718.png": "seen",
+  "low00719.png": "seen",
+  "low00720.png": "seen",
+  "low00721.png": "seen",
+  "low00722.png": "seen",
+  "low00723.png": "seen",
+  "low00724.png": "seen",
+  "low00725.png": "seen",
+  "low00726.png": "seen",
+  "low00727.png": "seen",
+  "low00728.png": "seen",
+  "low00729.png": "seen",
+  "low00730.png": "seen",
+  "low00731.png": "seen",
+  "low00732.png": "seen",
+  "low00733.png": "seen",
+  "low00734.png": "seen",
+  "low00735.png": "seen",
+  "low00736.png": "seen",
+  "low00737.png": "seen",
+  "low00738.png": "seen",
+  "low00739.png": "seen",
+  "low00740.png": "seen",
+  "low00741.png": "seen",
+  "low00742.png": "novel",
+  "low00743.png": "seen",
+  "low00744.png": "seen",
+  "low00745.png": "seen",
+  "low00746.png": "seen",
+  "low00747.png": "seen",
+  "low00748.png": "recapture",
+  "low00749.png": "recapture",
+  "low00750.png": "seen",
+  "low00751.png": "seen",
+  "low00752.png": "seen",
+  "low00753.png": "novel",
+  "low00754.png": "novel",
+  "low00755.png": "novel",
+  "low00756.png": "novel",
+  "low00757.png": "seen",
+  "low00758.png": "seen",
+  "low00759.png": "seen",
+  "low00760.png": "seen",
+  "low00761.png": "seen",
+  "low00762.png": "seen",
+  "low00763.png": "seen",
+  "low00764.png": "seen",
+  "low00765.png": "seen",
+  "low00766.png": "seen",
+  "low00767.png": "novel",
+  "low00768.png": "novel",
+  "low00769.png": "seen",
+  "low00770.png": "seen",
+  "low00771.png": "seen",
+  "low00772.png": "seen",
+  "low00773.png": "seen",
+  "low00774.png": "seen",
+  "low00775.png": "seen",
+  "low00776.png": "seen",
+  "low00777.png": "seen",
+  "low00778.png": "recapture",
+  "low00779.png": "seen",
+  "low00780.png": "recapture",
+  "low00781.png": "seen",
+  "low00782.png": "seen",
+  "low00783.png": "seen",
+  "low00784.png": "seen",
+  "low00785.png": "seen",
+  "low00786.png": "seen",
+  "low00787.png": "seen",
+  "low00788.png": "seen",
+  "low00789.png": "seen"
+ },
+ "nearest_distances": {
+  "low00690.png": [
+   0.0,
+   0.0
+  ],
+  "low00691.png": [
+   0.0,
+   0.0
+  ],
+  "low00692.png": [
+   0.0,
+   0.0
+  ],
+  "low00693.png": [
+   0.0,
+   0.0
+  ],
+  "low00694.png": [
+   0.0,
+   0.0
+  ],
+  "low00695.png": [
+   0.0,
+   0.0
+  ],
+  "low00696.png": [
+   0.0,
+   0.0
+  ],
+  "low00697.png": [
+   0.0,
+   0.0
+  ],
+  "low00698.png": [
+   0.0,
+   0.0
+  ],
+  "low00699.png": [
+   0.0,
+   0.0
+  ],
+  "low00700.png": [
+   0.0,
+   0.0
+  ],
+  "low00701.png": [
+   0.0,
+   0.0
+  ],
+  "low00702.png": [
+   0.0,
+   0.0
+  ],
+  "low00703.png": [
+   0.0,
+   0.0
+  ],
+  "low00704.png": [
+   0.0,
+   0.0
+  ],
+  "low00705.png": [
+   3.612060546875,
+   0.05451741814613342
+  ],
+  "low00706.png": [
+   3.56591796875,
+   0.05253821238875389
+  ],
+  "low00707.png": [
+   3.58251953125,
+   0.054362185299396515
+  ],
+  "low00708.png": [
+   0.0,
+   0.0
+  ],
+  "low00709.png": [
+   0.0,
+   0.0
+  ],
+  "low00710.png": [
+   0.0,
+   0.0
+  ],
+  "low00711.png": [
+   0.0,
+   0.0
+  ],
+  "low00712.png": [
+   0.0,
+   0.0
+  ],
+  "low00713.png": [
+   0.0,
+   0.0
+  ],
+  "low00714.png": [
+   0.0,
+   0.0
+  ],
+  "low00715.png": [
+   0.0,
+   0.0
+  ],
+  "low00716.png": [
+   0.0,
+   0.0
+  ],
+  "low00717.png": [
+   0.0,
+   0.0
+  ],
+  "low00718.png": [
+   0.0,
+   0.0
+  ],
+  "low00719.png": [
+   0.0,
+   0.0
+  ],
+  "low00720.png": [
+   0.0,
+   0.0
+  ],
+  "low00721.png": [
+   0.0,
+   0.0
+  ],
+  "low00722.png": [
+   0.0,
+   0.0
+  ],
+  "low00723.png": [
+   0.0,
+   0.0
+  ],
+  "low00724.png": [
+   0.0,
+   0.0
+  ],
+  "low00725.png": [
+   0.0,
+   0.0
+  ],
+  "low00726.png": [
+   0.0,
+   0.0
+  ],
+  "low00727.png": [
+   0.0,
+   0.0
+  ],
+  "low00728.png": [
+   0.0,
+   0.0
+  ],
+  "low00729.png": [
+   0.0,
+   0.0
+  ],
+  "low00730.png": [
+   0.0,
+   0.0
+  ],
+  "low00731.png": [
+   0.0,
+   0.0
+  ],
+  "low00732.png": [
+   0.0,
+   0.0
+  ],
+  "low00733.png": [
+   0.0,
+   0.0
+  ],
+  "low00734.png": [
+   0.0,
+   0.0
+  ],
+  "low00735.png": [
+   0.0,
+   0.0
+  ],
+  "low00736.png": [
+   0.0,
+   0.0
+  ],
+  "low00737.png": [
+   0.0,
+   0.0
+  ],
+  "low00738.png": [
+   0.0,
+   0.0
+  ],
+  "low00739.png": [
+   0.0,
+   0.0
+  ],
+  "low00740.png": [
+   0.0,
+   0.0
+  ],
+  "low00741.png": [
+   0.0,
+   0.0
+  ],
+  "low00742.png": [
+   1.7978515625,
+   0.02028852328658104
+  ],
+  "low00743.png": [
+   0.0,
+   0.0
+  ],
+  "low00744.png": [
+   0.0,
+   0.0
+  ],
+  "low00745.png": [
+   0.0,
+   0.0
+  ],
+  "low00746.png": [
+   0.0,
+   0.0
+  ],
+  "low00747.png": [
+   0.0,
+   0.0
+  ],
+  "low00748.png": [
+   0.401611328125,
+   0.00024848731118254364
+  ],
+  "low00749.png": [
+   1.548095703125,
+   0.005826834589242935
+  ],
+  "low00750.png": [
+   0.0,
+   0.0
+  ],
+  "low00751.png": [
+   0.0,
+   0.0
+  ],
+  "low00752.png": [
+   0.0,
+   0.0
+  ],
+  "low00753.png": [
+   3.54833984375,
+   0.03935457766056061
+  ],
+  "low00754.png": [
+   3.56396484375,
+   0.03963134437799454
+  ],
+  "low00755.png": [
+   2.2607421875,
+   0.04924984648823738
+  ],
+  "low00756.png": [
+   2.21630859375,
+   0.049744412302970886
+  ],
+  "low00757.png": [
+   0.0,
+   0.0
+  ],
+  "low00758.png": [
+   0.0,
+   0.0
+  ],
+  "low00759.png": [
+   0.0,
+   0.0
+  ],
+  "low00760.png": [
+   0.0,
+   0.0
+  ],
+  "low00761.png": [
+   0.0,
+   0.0
+  ],
+  "low00762.png": [
+   0.0,
+   0.0
+  ],
+  "low00763.png": [
+   0.0,
+   0.0
+  ],
+  "low00764.png": [
+   0.0,
+   0.0
+  ],
+  "low00765.png": [
+   0.0,
+   0.0
+  ],
+  "low00766.png": [
+   0.0,
+   0.0
+  ],
+  "low00767.png": [
+   3.68017578125,
+   0.0932551696896553
+  ],
+  "low00768.png": [
+   3.87255859375,
+   0.08344851434230804
+  ],
+  "low00769.png": [
+   0.0,
+   0.0
+  ],
+  "low00770.png": [
+   0.0,
+   0.0
+  ],
+  "low00771.png": [
+   0.0,
+   0.0
+  ],
+  "low00772.png": [
+   0.0,
+   0.0
+  ],
+  "low00773.png": [
+   0.0,
+   0.0
+  ],
+  "low00774.png": [
+   0.0,
+   0.0
+  ],
+  "low00775.png": [
+   0.0,
+   0.0
+  ],
+  "low00776.png": [
+   0.0,
+   0.0
+  ],
+  "low00777.png": [
+   0.0,
+   0.0
+  ],
+  "low00778.png": [
+   1.25439453125,
+   0.0018825213192030787
+  ],
+  "low00779.png": [
+   0.0,
+   0.0
+  ],
+  "low00780.png": [
+   0.1845703125,
+   3.7142366636544466e-05
+  ],
+  "low00781.png": [
+   0.0,
+   0.0
+  ],
+  "low00782.png": [
+   0.0,
+   0.0
+  ],
+  "low00783.png": [
+   0.0,
+   0.0
+  ],
+  "low00784.png": [
+   0.0,
+   0.0
+  ],
+  "low00785.png": [
+   0.0,
+   0.0
+  ],
+  "low00786.png": [
+   0.0,
+   0.0
+  ],
+  "low00787.png": [
+   0.0,
+   0.0
+  ],
+  "low00788.png": [
+   0.0,
+   0.0
+  ],
+  "low00789.png": [
+   0.0,
+   0.0
+  ]
+ },
+ "n_scenes": 43,
+ "methods": {
+  "Retinexformer": {
+   "psnr": {
+    "gap_lolv1_weights": -5.108907564122493,
+    "gap_lolv2_weights": -0.8499430783937534,
+    "recall_effect": -4.25896448572874,
+    "ci95": [
+     -7.810127553615205,
+     -1.3733671787452075
+    ],
+    "recall_effect_novel_only": -4.4527922673853695,
+    "recall_effect_recapture_only": -3.7743950315871615,
+    "n_seeds": [
+     1,
+     1
+    ]
+   },
+   "psnr_gtmean": {
+    "gap_lolv1_weights": -1.1631827673165667,
+    "gap_lolv2_weights": 0.6198138171405851,
+    "recall_effect": -1.7829965844571518,
+    "ci95": [
+     -3.1120006602773453,
+     -0.18030812797163673
+    ],
+    "recall_effect_novel_only": -2.3213097498781714,
+    "recall_effect_recapture_only": -0.4372136709045904,
+    "n_seeds": [
+     1,
+     1
+    ]
+   }
+  },
+  "IAT": {
+   "psnr": {
+    "gap_lolv1_weights": -6.006869317094086,
+    "gap_lolv2_weights": -0.4915826778199772,
+    "recall_effect": -5.515286639274109,
+    "ci95": [
+     -11.089898849289336,
+     1.1311675413405444
+    ],
+    "recall_effect_novel_only": -6.259768181486411,
+    "recall_effect_recapture_only": -3.6540827837433696,
+    "n_seeds": [
+     1,
+     1
+    ]
+   },
+   "psnr_gtmean": {
+    "gap_lolv1_weights": -0.6939919955490943,
+    "gap_lolv2_weights": -0.18671352131347874,
+    "recall_effect": -0.5072784742356156,
+    "ci95": [
+     -1.910779646124284,
+     0.4958029855621204
+    ],
+    "recall_effect_novel_only": -0.21935647070304043,
+    "recall_effect_recapture_only": -1.2270834830670339,
+    "n_seeds": [
+     1,
+     1
+    ]
+   }
+  },
+  "MobileIE": {
+   "psnr": {
+    "gap_lolv1_weights": -4.092206013181926,
+    "gap_lolv2_weights": -4.773928207138965,
+    "recall_effect": 0.6817221939570395,
+    "ci95": [
+     -1.8608203719669754,
+     2.2936590374069468
+    ],
+    "recall_effect_novel_only": 1.5527541181737625,
+    "recall_effect_recapture_only": -1.495857616584761,
+    "n_seeds": [
+     1,
+     1
+    ]
+   },
+   "psnr_gtmean": {
+    "gap_lolv1_weights": -0.8474533519743908,
+    "gap_lolv2_weights": -1.2629431856799513,
+    "recall_effect": 0.4154898337055606,
+    "ci95": [
+     -0.6989409862892929,
+     1.3093365339366012
+    ],
+    "recall_effect_novel_only": 0.7786286629724302,
+    "recall_effect_recapture_only": -0.49235723946157606,
+    "n_seeds": [
+     1,
+     1
+    ]
+   }
+  },
+  "Multinex": {
+   "psnr": {
+    "gap_lolv1_weights": -4.224563076256484,
+    "gap_lolv2_weights": -3.1069498547431778,
+    "recall_effect": -1.1176132215133059,
+    "ci95": [
+     -4.902108639615493,
+     3.616737588878795
+    ],
+    "recall_effect_novel_only": -0.8326764443540533,
+    "recall_effect_recapture_only": -1.8299551644114587,
+    "n_seeds": [
+     1,
+     1
+    ]
+   },
+   "psnr_gtmean": {
+    "gap_lolv1_weights": -1.3426881738675185,
+    "gap_lolv2_weights": -1.5215603639079802,
+    "recall_effect": 0.17887219004046173,
+    "ci95": [
+     -1.3536777698282236,
+     1.9400138574966888
+    ],
+    "recall_effect_novel_only": 0.41207414253345576,
+    "recall_effect_recapture_only": -0.4041326911920322,
+    "n_seeds": [
+     1,
+     1
+    ]
+   }
+  },
+  "HVI-CIDNet (raw)": {
+   "psnr": {
+    "gap_lolv1_weights": -5.446228624426066,
+    "gap_lolv2_weights": -1.3738856841606157,
+    "recall_effect": -4.07234294026545,
+    "ci95": [
+     -7.059130327865258,
+     0.5162497914962123
+    ],
+    "recall_effect_novel_only": -5.9781276344824725,
+    "recall_effect_recapture_only": 0.6921187952771071,
+    "n_seeds": [
+     1,
+     1
+    ]
+   },
+   "psnr_gtmean": {
+    "gap_lolv1_weights": -0.7556076420967166,
+    "gap_lolv2_weights": -1.3391274349799822,
+    "recall_effect": 0.5835197928832656,
+    "ci95": [
+     -2.077888909887722,
+     2.7147114603319333
+    ],
+    "recall_effect_novel_only": 0.5563122734777011,
+    "recall_effect_recapture_only": 0.6515385913971663,
+    "n_seeds": [
+     1,
+     1
+    ]
+   }
+  },
+  "SNR-Aware": {
+   "psnr": {
+    "gap_lolv1_weights": -7.3804278043015366,
+    "gap_lolv2_weights": -0.4952002086959162,
+    "recall_effect": -6.88522759560562,
+    "ci95": [
+     -12.546338510812935,
+     -1.0531474696217469
+    ],
+    "recall_effect_novel_only": -8.78164309259272,
+    "recall_effect_recapture_only": -2.14418885313788,
+    "n_seeds": [
+     1,
+     1
+    ]
+   },
+   "psnr_gtmean": {
+    "gap_lolv1_weights": -2.574074078598379,
+    "gap_lolv2_weights": 0.4276443414210931,
+    "recall_effect": -3.001718420019472,
+    "ci95": [
+     -5.449766686076813,
+     -0.12280194789252791
+    ],
+    "recall_effect_novel_only": -3.998187944321824,
+    "recall_effect_recapture_only": -0.5105446092635937,
+    "n_seeds": [
+     1,
+     1
+    ]
+   }
+  },
+  "LLFlow": {
+   "psnr": {
+    "gap_lolv1_weights": -4.102891444228224,
+    "gap_lolv2_weights": -0.3649646150824779,
+    "recall_effect": -3.7379268291457457,
+    "ci95": [
+     -6.871177390967715,
+     0.19468834232268672
+    ],
+    "recall_effect_novel_only": -5.370741835464045,
+    "recall_effect_recapture_only": 0.3441106866500103,
+    "n_seeds": [
+     1,
+     1
+    ]
+   },
+   "psnr_gtmean": {
+    "gap_lolv1_weights": -0.9803280779199852,
+    "gap_lolv2_weights": -0.04821057283179542,
+    "recall_effect": -0.9321175050881898,
+    "ci95": [
+     -3.337795081360456,
+     1.1192411599960774
+    ],
+    "recall_effect_novel_only": -1.3335311656412152,
+    "recall_effect_recapture_only": 0.07141664629434885,
+    "n_seeds": [
+     1,
+     1
+    ]
+   }
+  },
+  "GLARE": {
+   "psnr": {
+    "gap_lolv1_weights": -6.832335018662619,
+    "gap_lolv2_weights": 0.14497842703543284,
+    "recall_effect": -6.9773134456980515,
+    "ci95": [
+     -10.965934313541217,
+     -0.5650944167462212
+    ],
+    "recall_effect_novel_only": -9.47890084823512,
+    "recall_effect_recapture_only": -0.7233449393553677,
+    "n_seeds": [
+     1,
+     1
+    ]
+   },
+   "psnr_gtmean": {
+    "gap_lolv1_weights": -2.270635937708523,
+    "gap_lolv2_weights": 0.48900164989460393,
+    "recall_effect": -2.7596375876031267,
+    "ci95": [
+     -4.662739588811069,
+     0.6001314320334131
+    ],
+    "recall_effect_novel_only": -3.97156795954216,
+    "recall_effect_recapture_only": 0.27018834224445243,
+    "n_seeds": [
+     1,
+     1
+    ]
+   }
+  },
+  "GSAD": {
+   "psnr": {
+    "gap_lolv1_weights": -4.029926010579526,
+    "gap_lolv2_weights": 0.4684735979272858,
+    "recall_effect": -4.498399608506812,
+    "ci95": [
+     -12.47848081775583,
+     2.8900997748753117
+    ],
+    "recall_effect_novel_only": -6.22206819554652,
+    "recall_effect_recapture_only": -0.18922814090754514,
+    "n_seeds": [
+     1,
+     1
+    ]
+   },
+   "psnr_gtmean": {
+    "gap_lolv1_weights": -1.5034529864394024,
+    "gap_lolv2_weights": 1.0890510585940127,
+    "recall_effect": -2.592504045033415,
+    "ci95": [
+     -4.522562865772408,
+     0.5042218618168176
+    ],
+    "recall_effect_novel_only": -3.675436230753995,
+    "recall_effect_recapture_only": 0.11482641926802373,
+    "n_seeds": [
+     1,
+     1
+    ]
+   }
+  },
+  "DDA-LFNet": {
+   "psnr": {
+    "gap_lolv1_weights": -4.236441189416457,
+    "gap_lolv2_weights": -0.3955225924240189,
+    "recall_effect": -3.840918596992438,
+    "ci95": [
+     -7.337616928098641,
+     0.4085896128756627
+    ],
+    "recall_effect_novel_only": -5.788502516963764,
+    "recall_effect_recapture_only": 1.0280412029358956,
+    "n_seeds": [
+     3,
+     3
+    ]
+   },
+   "psnr_gtmean": {
+    "gap_lolv1_weights": -1.3259055338598138,
+    "gap_lolv2_weights": -0.43207507205581663,
+    "recall_effect": -0.8938304618039972,
+    "ci95": [
+     -2.3857982477344,
+     1.311240482979797
+    ],
+    "recall_effect_novel_only": -1.6012919920674236,
+    "recall_effect_recapture_only": 0.8748233638545742,
+    "n_seeds": [
+     3,
+     3
+    ]
+   }
+  }
+ },
+ "pooled_psnr": {
+  "recall_effect": -4.022227116877323,
+  "ci95": [
+   -5.743745249194872,
+   -1.4497542292573038
+  ],
+  "n_methods": 10
+ },
+ "pooled_psnr_gtmean": {
+  "recall_effect": -1.1292201261611692,
+  "ci95": [
+   -2.014023822824504,
+   0.26270732706305716
+  ],
+  "n_methods": 10
+ }
+}
