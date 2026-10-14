@@ -107,8 +107,69 @@ def main():
                 print(f"    {tag:20s} recall effect {fmt(r['recall_effect_' + tag], True)}  change on unseen "
                       f"{fmt(r['change_unseen_' + tag], True)}  without-arm vs LOLv2-Real weights "
                       f"{fmt(r['without_vs_lolv2w_' + tag], True)}")
+    out['exposure'] = exposure(args, files, seen, members, rng)
     with open(args.output, 'w') as fh:
         json.dump(out, fh, indent=1)
+
+
+def exposure(args, files, seen, members, rng):
+    """Recall of the pairs, or a darker exposure prior learned from them? The 86 pairs have darker references than
+    the rest of LOLv1 (mean luminance 0.374 against 0.477), so the model trained with them may simply render
+    everything darker. Output exposure error per pair: log of output over reference mean luminance (Rec. 601 luma).
+    A prior moves the outputs of seen and unseen pairs alike; recall moves the seen pairs to their own references.
+    Also the PSNR gain of each pair (with minus without) regressed on whether it was trained on and on how much too
+    bright the model without the pairs rendered it (the gain a darker prior could give), by least squares."""
+    from PIL import Image
+    v2 = os.path.join(args.data, 'LOL-v2', 'Real_captured', 'Test')
+    luma = lambda path: float((np.asarray(Image.open(path).convert('RGB'), np.float64) / 255 @ [0.299, 0.587, 0.114]).mean())
+    ref = np.log([luma(os.path.join(v2, 'Normal', f.replace('low', 'normal'))) for f in files])
+    res = {'reference_luminance_seen': float(np.exp(ref[seen]).mean()),
+           'reference_luminance_unseen': float(np.exp(ref[~seen]).mean())}
+    for ckpt, folder, suffix in (('selected', 'results_lolv2_real', ''), ('final', 'results_final_lolv2_real', '_final')):
+        def arm(name):
+            e = np.array([[np.log(luma(os.path.join(args.runs, folder, f'{name}{suffix}_seed{s}', f))) for f in files]
+                          for s in SEEDS]) - ref                                    # (seeds, images) log exposure error
+            p = np.array([[read(os.path.join(args.runs, folder, f'{name}{suffix}_seed{s}_per_image.csv'), 'psnr')[f]
+                           for f in files] for s in SEEDS])
+            return e, p
+        Ew, Pw = arm('lolv1_v2val')
+        Eo, Po = arm('lolv1_nov2test')
+
+        def stats(ew, eo, pw, po, idx):
+            s, u = idx[seen[idx]], idx[~seen[idx]]
+            if len(u) == 0 or len(s) == 0:
+                return None
+            ew_, eo_ = ew.mean(0), eo.mean(0)
+            gain = (pw - po).mean(0)
+            X = np.stack([np.ones(len(idx)), seen[idx].astype(float), eo_[idx]], 1)
+            coef = np.linalg.lstsq(X, gain[idx], rcond=None)[0]
+            return {'error_with_seen': ew_[s].mean(), 'error_with_unseen': ew_[u].mean(),
+                    'error_without_seen': eo_[s].mean(), 'error_without_unseen': eo_[u].mean(),
+                    'abs_error_with_seen': np.abs(ew_[s]).mean(), 'abs_error_with_unseen': np.abs(ew_[u]).mean(),
+                    'abs_error_without_seen': np.abs(eo_[s]).mean(), 'abs_error_without_unseen': np.abs(eo_[u]).mean(),
+                    'darkening_seen': (ew_ - eo_)[s].mean(), 'darkening_unseen': (ew_ - eo_)[u].mean(),
+                    'darkening_seen_minus_unseen': (ew_ - eo_)[s].mean() - (ew_ - eo_)[u].mean(),
+                    'abs_error_change_seen_minus_unseen': (np.abs(ew_) - np.abs(eo_))[s].mean() - (np.abs(ew_) - np.abs(eo_))[u].mean(),
+                    'gain_seen_adjusted_for_overexposure': coef[1], 'gain_per_unit_overexposure': coef[2]}
+        point = stats(Ew, Eo, Pw, Po, np.arange(len(files)))
+        draws = []
+        for _ in range(args.n):
+            idx = np.concatenate([members[i] for i in rng.integers(0, len(members), len(members))])
+            pick = rng.integers(0, len(SEEDS), len(SEEDS)), rng.integers(0, len(SEEDS), len(SEEDS))
+            d = stats(Ew[pick[0]], Eo[pick[1]], Pw[pick[0]], Po[pick[1]], idx)
+            if d is not None:
+                draws.append(d)
+        r = res[ckpt] = {k: {'estimate': float(v), 'ci95': [float(np.percentile([d[k] for d in draws], q)) for q in (2.5, 97.5)]}
+                         for k, v in point.items()}
+        print(f"{ckpt}: log exposure error, with / without the pairs: seen {r['error_with_seen']['estimate']:+.3f} / "
+              f"{r['error_without_seen']['estimate']:+.3f}, unseen {r['error_with_unseen']['estimate']:+.3f} / "
+              f"{r['error_without_unseen']['estimate']:+.3f}; |error| seen {r['abs_error_with_seen']['estimate']:.3f} / "
+              f"{r['abs_error_without_seen']['estimate']:.3f}, unseen {r['abs_error_with_unseen']['estimate']:.3f} / "
+              f"{r['abs_error_without_unseen']['estimate']:.3f}")
+        for k in ('darkening_seen', 'darkening_unseen', 'darkening_seen_minus_unseen', 'abs_error_change_seen_minus_unseen',
+                  'gain_seen_adjusted_for_overexposure', 'gain_per_unit_overexposure'):
+            print(f"    {k:38s} {fmt(r[k], True)}")
+    return res
 
 
 def fmt(r, est=False):
