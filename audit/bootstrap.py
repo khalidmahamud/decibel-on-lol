@@ -276,6 +276,18 @@ def main():
         train_scenes = {v for k, v in sc.items() if k.startswith('train/')}
         recap = np.array([sc[f'test/{f}'] in train_scenes for f in files1])
         out['_lolv1_test_images_with_training_recaptures'] = [f for f, r in zip(files1, recap) if r]   # not an interval
+        with open(os.path.join(ROOT, 'audit', 'scene_clusters_lolv1_viewpoint.json')) as fh:
+            vp = json.load(fh)
+        with open(os.path.join(ROOT, 'audit', 'scene_clusters_lolv1.json')) as fh:
+            old = json.load(fh)
+        g1_train = set(old['scene_disjoint_train']) | set(old['scene_disjoint_validation'])
+        vp_train = {}
+        for k, v in vp['scene'].items():
+            if k.startswith('train/'):
+                vp_train.setdefault(v, []).append(k[len('train/'):])
+        removed_all = np.array([bool(vp_train.get(vp['scene'][f'test/{f}'])) and
+                                not (set(vp_train[vp['scene'][f'test/{f}']]) & g1_train) for f in files1])
+        out['_lolv1_test_images_with_all_recaptures_removed_in_g1'] = [f for f, r in zip(files1, removed_all) if r]
         std = seeds_v1['A']
         for key in keys4:
             for tag, get in (('selected', lambda runs, cfg: runs_csv(runs, cfg, files1, key)[0]),
@@ -285,6 +297,11 @@ def main():
                 out[f'lolv1_sdval_minus_standard_{tag}_{key}'] = boot(sdv, ref, g1)
                 out[f'lolv1_sdtrain_minus_standard_{tag}_{key}'] = boot(sdt, ref, g1)
                 for part, mask in (('recaptured', recap), ('novel', ~recap)):
+                    out[f'lolv1_sdtrain_minus_sdval_{tag}_{key}_{part}'] = boot(sdt[:, mask], sdv[:, mask], g1[mask])
+                # with the viewpoint clusters (audit/scene_clusters.py --deep 0.95), the removal missed three
+                # re-captures (training 81 and 82 of test 79, 494 of test 493): the test images whose re-captures were
+                # all removed against the other three (79, 493 with re-captures still in training; 179 novel)
+                for part, mask in (('allremoved', removed_all), ('notremoved', ~removed_all)):
                     out[f'lolv1_sdtrain_minus_sdval_{tag}_{key}_{part}'] = boot(sdt[:, mask], sdv[:, mask], g1[mask])
     if os.path.isfile(f'{RUNS}/run21g2/results/lolv2_real_sdval_seed42_per_image.csv'):
         for key in keys4:

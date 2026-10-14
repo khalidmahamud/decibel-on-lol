@@ -28,7 +28,10 @@ from ddalfnet.models import histogram, rgb_to_ycbcr  # noqa: E402
 
 def scene_folds(names, k=5, seed=0):
     """k folds of whole scenes: scenes in random order, each added to the currently smallest fold"""
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene_clusters_lolv1.json')) as fh:
+    # SCENE_CLUSTERS: another cluster file, e.g. scene_clusters_lolv1_viewpoint.json (re-captures with a small change
+    # of viewpoint merged; audit/scene_clusters.py --deep)
+    name = os.environ.get('SCENE_CLUSTERS', 'scene_clusters_lolv1.json')
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name)) as fh:
         scene = json.load(fh)['scene']
     ids = np.array([scene[f'train/{n}'] for n in names])
     order = np.random.RandomState(seed).permutation(np.unique(ids))

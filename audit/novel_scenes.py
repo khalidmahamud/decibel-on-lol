@@ -1,9 +1,11 @@
 #!/usr/bin/env python
-"""LOLv1 test images with and without a re-captured training scene (audit/scene_recapture.py: 179 and 493 have no
-close training counterpart, the other 13 do). For every re-evaluated method and our two models (mean of three seeds):
-mean PSNR and GT-mean PSNR on the 13 re-captures and on the 2 novel scenes, and, as a control for darkness (both novel
-references are dark), on the two re-captures with the darkest references. Two images: an observation, not a
-measurement.
+"""LOLv1 test images with and without a re-captured training scene. The thumbnail criterion of
+audit/scene_recapture.py finds no close training counterpart for 179 and 493; the visual check of
+audit/scene_check_sheets.py (and audit/scene_clusters.py --deep 0.95) shows that 493 re-captures training image 494
+from a slightly shifted viewpoint, so 179 is the only novel scene. For every re-evaluated method and our two models
+(mean of three seeds): mean PSNR and GT-mean PSNR on the 13 re-captures at the same viewpoint, on 493 (shifted
+viewpoint) and on 179 (novel), and, as a control for darkness (both references are dark), on the two re-captures with
+the darkest references. Single images: an observation, not a measurement.
 
     python audit/novel_scenes.py --scores <dir with <method>_lolv1_per_image.csv> [<dir> ...] --runs kaggle_runs \
         --high <LOLv1 eval15/high> [--output audit/novel_scenes.json]
@@ -17,7 +19,8 @@ import os
 import numpy as np
 from PIL import Image
 
-NOVEL = ['179.png', '493.png']
+NOVEL = ['179.png']
+SHIFTED = ['493.png']
 METHODS = [('zero_dce_pp', 'Zero-DCE++', 'zero-reference'), ('sci', 'SCI', 'zero-reference'),
            ('ruas', 'RUAS', 'zero-reference'), ('iat', 'IAT', 'supervised'), ('mobileie', 'MobileIE', 'supervised'),
            ('multinex', 'Multinex', 'supervised'), ('retinexformer', 'Retinexformer', 'supervised'),
@@ -48,22 +51,26 @@ def main():
         scores[label] = ('ours', {f: {k: float(np.mean([q[f][k] for q in per])) for k in per[0][f]} for f in per[0]})
     files = sorted(next(iter(scores.values()))[1])
     grey = {f: float(np.asarray(Image.open(os.path.join(args.high, f)).convert('L'), float).mean() / 255) for f in files}
-    recap = [f for f in files if f not in NOVEL]
+    recap = [f for f in files if f not in NOVEL + SHIFTED]
     dark = sorted(recap, key=grey.get)[:2]
     order = sorted(files, key=grey.get)
     print('reference mean grey level: novel %s, darkest re-captures %s; darkness ranks of the novel images %s' % (
-        {f: round(grey[f], 3) for f in NOVEL}, {f: round(grey[f], 3) for f in dark}, [order.index(f) + 1 for f in NOVEL]))
+        {f: round(grey[f], 3) for f in NOVEL + SHIFTED}, {f: round(grey[f], 3) for f in dark},
+        [order.index(f) + 1 for f in NOVEL + SHIFTED]))
     rows = []
     for label, (kind, d) in scores.items():
         m = {name: {k: float(np.mean([d[f][k] for f in fs])) for k in ('psnr', 'psnr_gtmean')}
-             for name, fs in (('recaptured', recap), ('novel', NOVEL), ('darkest_recaptured', dark))}
+             for name, fs in (('recaptured', recap), ('novel', NOVEL), ('shifted', SHIFTED),
+                              ('darkest_recaptured', dark))}
         rows.append({'method': label, 'kind': kind, **m})
-        print(f"{label:24s} PSNR {m['recaptured']['psnr']:6.2f} / novel {m['novel']['psnr']:6.2f} "
-              f"({m['novel']['psnr'] - m['recaptured']['psnr']:+.2f}) / darkest re-captures {m['darkest_recaptured']['psnr']:6.2f}   "
-              f"GT-mean {m['recaptured']['psnr_gtmean']:6.2f} / {m['novel']['psnr_gtmean']:6.2f} "
-              f"({m['novel']['psnr_gtmean'] - m['recaptured']['psnr_gtmean']:+.2f}) / {m['darkest_recaptured']['psnr_gtmean']:6.2f}")
+        d_ = lambda c, k: m[c][k] - m['recaptured'][k]
+        print(f"{label:24s} PSNR on the 13 same-viewpoint re-captures {m['recaptured']['psnr']:6.2f}; difference on 493 "
+              f"(shifted) {d_('shifted', 'psnr'):+6.2f}, on 179 (novel) {d_('novel', 'psnr'):+6.2f}, on the darkest "
+              f"re-captures {d_('darkest_recaptured', 'psnr'):+6.2f} | GT-mean {m['recaptured']['psnr_gtmean']:6.2f}; "
+              f"{d_('shifted', 'psnr_gtmean'):+6.2f}, {d_('novel', 'psnr_gtmean'):+6.2f}, "
+              f"{d_('darkest_recaptured', 'psnr_gtmean'):+6.2f}")
     if args.output:
-        json.dump({'novel': NOVEL, 'darkest_recaptured': dark, 'reference_mean_grey': grey, 'rows': rows},
+        json.dump({'novel': NOVEL, 'shifted_viewpoint': SHIFTED, 'darkest_recaptured': dark, 'reference_mean_grey': grey, 'rows': rows},
                   open(args.output, 'w'), indent=1)
 
 

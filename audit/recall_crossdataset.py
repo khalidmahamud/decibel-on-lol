@@ -169,7 +169,7 @@ def main():
                 'n_seeds': [len(A), len(B)]}
             with warnings.catch_warnings():   # DDA-LFNet's validation pairs are NaN for every seed
                 warnings.simplefilter('ignore', RuntimeWarning)
-                pooled.setdefault(key, []).append((np.nanmean(A, 0), np.nanmean(B, 0)))
+                pooled.setdefault(key, []).append((np.nanmean(A, 0), np.nanmean(B, 0), label))
         out['methods'][label] = res
         r, g = res['psnr'], res['psnr_gtmean']
         print(f"{label:18s} recall effect PSNR {r['recall_effect']:+.2f} [{r['ci95'][0]:+.2f}, {r['ci95'][1]:+.2f}]  "
@@ -177,13 +177,21 @@ def main():
               f"(gaps {r['gap_lolv1_weights']:+.2f} / {r['gap_lolv2_weights']:+.2f} dB)")
     # all methods together (equal weight per method): is there a recall effect on average?
     for key, pairs in pooled.items():
-        A = np.stack([a for a, _ in pairs]); B = np.stack([b for _, b in pairs])
+        A = np.stack([a for a, _, _ in pairs]); B = np.stack([b for _, b, _ in pairs])
         D = (A - B)                                                          # (methods, images)
+        # the nine other methods alone: is our model, whose global stage is supervised with each pair's reference
+        # histogram, more prone to recall than the rest?
+        others = np.array([m != 'DDA-LFNet' for _, _, m in pairs])
 
-        def pooled_stat(u_mask):
-            return lambda idx: float(np.nanmean(D[:, idx[u_mask[idx]]]) - np.nanmean(D[:, idx[seen[idx]]])) \
+        def pooled_stat(u_mask, rows=slice(None)):
+            return lambda idx: float(np.nanmean(D[rows][:, idx[u_mask[idx]]]) - np.nanmean(D[rows][:, idx[seen[idx]]])) \
                 if u_mask[idx].any() and seen[idx].any() else None
         o = out[f'pooled_{key}'] = {'n_methods': len(pairs)}
+        if not others.all():
+            o['recall_effect_without_ddalfnet'] = float(np.nanmean(D[others][:, unseen]) - np.nanmean(D[others][:, seen]))
+            o['ci95_without_ddalfnet'] = boot(pooled_stat(unseen, others), groups)
+            print(f"pooled over the {int(others.sum())} other methods, {key}: {o['recall_effect_without_ddalfnet']:+.2f} "
+                  f"[{o['ci95_without_ddalfnet'][0]:+.2f}, {o['ci95_without_ddalfnet'][1]:+.2f}]")
         for tag, u in (('', unseen), ('_without_lolv1_test', unseen & ~lolv1_test),
                        ('_recapture_only', cat == 'recapture'), ('_novel_only', cat == 'novel')):
             o['recall_effect' + tag] = float(np.nanmean(D[:, u]) - np.nanmean(D[:, seen]))

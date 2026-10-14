@@ -497,6 +497,11 @@
  },
  "pooled_psnr": {
   "n_methods": 10,
+  "recall_effect_without_ddalfnet": -4.042372507975642,
+  "ci95_without_ddalfnet": [
+   -5.701510196865131,
+   -1.615741872139954
+  ],
   "recall_effect": -4.037249259689659,
   "ci95": [
    -5.757012198010894,
@@ -520,6 +525,11 @@
  },
  "pooled_psnr_gtmean": {
   "n_methods": 10,
+  "recall_effect_without_ddalfnet": -1.155374533311966,
+  "ci95_without_ddalfnet": [
+   -2.0765694311363423,
+   0.16957919368324406
+  ],
   "recall_effect": -1.132812918748166,
   "ci95": [
    -2.022860422219503,
