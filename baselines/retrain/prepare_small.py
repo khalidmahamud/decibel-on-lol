@@ -12,6 +12,13 @@ intervals (IAT every epoch, MobileIE every 10 epochs), which are scored on the t
     python baselines/retrain/prepare_small.py --dataset lolv1 --data <LOLdataset> --repos <dir with the repos> --out <work dir>
     python baselines/retrain/prepare_small.py --dataset lolv2_real --data <Real_captured> --repos ... --out ...
 
+Recall test with retraining (notebook kaggle_recall_iat.ipynb): IAT alone on the training/validation lists of
+audit/recall_split_lolv1.json, with (--arm with) or without (--arm without) the 86 LOLv1 training pairs that are
+LOLv2-Real test pairs, as configs/lolv1_v2val.yaml and configs/lolv1_nov2test.yaml for DDA-LFNet:
+
+    python baselines/retrain/prepare_small.py --dataset lolv1 --data <LOLdataset> --repos ... --out <work>/with \
+        --split audit/recall_split_lolv1.json --arm with --iat_only --epochs 150
+
 Writes under <out>/<dataset>: the split as symlinks (IAT and MobileIE layouts), IAT's training patches for LOLv1
 (its LOL_patch.py: ten random 256 x 256 patches per training image), configs/iat_args.txt, a MobileIE repository
 copy per run with its config/lle.yaml pointed at our split, and IAT training scripts that additionally save every
@@ -72,9 +79,24 @@ def main():
     p.add_argument('--out', required=True)
     p.add_argument('--runs', type=int, default=3)
     p.add_argument('--quick', action='store_true', help='2 IAT epochs, 3 MobileIE epochs, to test the pipeline')
+    p.add_argument('--split', help='recall split (audit/recall_split_lolv1.json): its validation list, and training '
+                                   'pairs with (--arm with) or without (--arm without) the 86 LOLv2-Real test pairs')
+    p.add_argument('--arm', choices=['with', 'without'])
+    p.add_argument('--iat_only', action='store_true')
+    p.add_argument('--epochs', type=int, default=200, help='IAT epochs (official: 200)')
     args = p.parse_args()
     low, high = LAYOUT[args.dataset]
-    train, val = split_train_val(find_pairs(args.data, low, high), 0.05, 0)
+    if args.split:
+        import json
+        rs = json.load(open(args.split))
+        pairs = find_pairs(args.data, low, high)
+        name = lambda pr: os.path.basename(pr[0])
+        val = [pr for pr in pairs if name(pr) in set(rs['validation'])]
+        keep = set(rs['train_without_v2test']) if args.arm == 'without' else {name(pr) for pr in pairs} - set(rs['validation'])
+        train = [pr for pr in pairs if name(pr) in keep]
+        assert len(val) == len(rs['validation']) and (args.arm == 'with' or len(train) == len(keep)), 'split mismatch'
+    else:
+        train, val = split_train_val(find_pairs(args.data, low, high), 0.05, 0)
     print(f'{args.dataset}: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
     root = os.path.join(args.out, args.dataset)
     # folder names contain 'low'/'high' (LOLv1) or 'Low'/'Normal' (LOLv2) exactly once: IAT derives the reference
@@ -94,7 +116,7 @@ def main():
     os.makedirs(cfg, exist_ok=True)
 
     iat_repo = os.path.join(args.repos, 'Illumination-Adaptive-Transformer', 'IAT_enhance')
-    epochs = 2 if args.quick else 200
+    epochs = 2 if args.quick else args.epochs
     if v1:
         patches = f'{root}/iat_patch'
         if not os.path.isdir(f'{patches}/low'):
@@ -114,6 +136,9 @@ def main():
     with open(f'{cfg}/iat_args.txt', 'w') as fh:
         fh.write(iat_args)
 
+    if args.iat_only:
+        print('prepared', root)
+        return
     mob_repo = os.path.join(args.repos, 'MobileIE')
     with open(os.path.join(mob_repo, 'config', 'lle.yaml')) as fh:
         opt = yaml.safe_load(fh)
