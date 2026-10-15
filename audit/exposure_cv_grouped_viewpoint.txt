@@ -1,0 +1,11 @@
+# SCENE_CLUSTERS=scene_clusters_lolv1_viewpoint.json python audit/exposure_cnn_cv.py --grouped --repeat R (folds of whole viewpoint scenes)
+# repeat 0 (2026-10-14)
+scalar supervision (current design)  5-fold CV on 485 images: R^2 -0.005   mean |log error| 0.188   error std 0.233   RMS log error 0.233   (1657s)
+dense map supervision (proposed)     5-fold CV on 485 images: R^2 +0.031   mean |log error| 0.186   error std 0.229   RMS log error 0.229   (2697s)
+# repeat 1 (2026-10-14)
+scalar supervision (current design)  5-fold CV on 485 images: R^2 -0.047   mean |log error| 0.193   error std 0.238   RMS log error 0.238   (1538s)
+dense map supervision (proposed)     5-fold CV on 485 images: R^2 +0.057   mean |log error| 0.184   error std 0.226   RMS log error 0.226   (1109s)
+# repeat 2 (2026-10-14)
+scalar supervision (current design)  5-fold CV on 485 images: R^2 -0.010   mean |log error| 0.178   error std 0.234   RMS log error 0.234   (1027s)
+dense map supervision (proposed)     5-fold CV on 485 images: R^2 -0.027   mean |log error| 0.188   error std 0.235   RMS log error 0.236   (1107s)
+# done Wed Oct 14 10:26:15 PM +06 2026
