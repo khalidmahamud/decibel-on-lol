@@ -9,6 +9,9 @@ workers, checkpoint frequency and, for quick tests only, the number of iteration
 
     python baselines/retrain/prepare.py --lolv2 <.../Real_captured> --repos <dir with the three repos> --out <work dir> [--gpus 2] [--quick]
 
+With --lolv1 <.../LOLdataset> instead, only Retinexformer is prepared, on LOLv1 (its official RetinexFormer_LOL_v1.yml;
+our split of our485: 461 training / 24 validation pairs, split_seed 0, as for DDA-LFNet).
+
 Also writes retinexformer_dda.yml: the Retinexformer configuration with DDA-LFNet's global stage as a front-end
 (network RetinexFormerDDA, model ImageCleanDDAModel adding the distribution loss; files in baselines/plugin/), stopped
 after --dda_iters iterations (the learning-rate schedule is unchanged, so the first iterations are identical in
@@ -56,9 +59,23 @@ def basicsr_config(src, out_path, data, gpus, quick, workers):
     return opt
 
 
+def prepare_lolv1(args):
+    train, val = split_train_val(find_pairs(args.lolv1, 'our485/low', 'our485/high'), 0.05, 0)
+    print(f'LOLv1 split: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
+    same = os.path.join(args.out, 'data_samename')     # basicsr layout of LOLv2 (Low/Normal), identical names
+    for part, pairs in (('Train', train), ('Val', val)):
+        for lo, hi in pairs:
+            link(lo, f'{same}/{part}/Low/{os.path.basename(lo)}'); link(hi, f'{same}/{part}/Normal/{os.path.basename(hi)}')
+    cfg = os.path.join(args.out, 'configs'); os.makedirs(cfg, exist_ok=True)
+    basicsr_config(f'{args.repos}/Retinexformer/Options/RetinexFormer_LOL_v1.yml', f'{cfg}/retinexformer.yml',
+                   same, args.gpus, args.quick, args.workers)
+    print('configs in', cfg)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument('--lolv2', required=True, help='.../Real_captured')
+    p.add_argument('--lolv2', help='.../Real_captured')
+    p.add_argument('--lolv1', help='.../LOLdataset: prepare Retinexformer on LOLv1 instead')
     p.add_argument('--repos', required=True)
     p.add_argument('--out', required=True)
     p.add_argument('--gpus', type=int, default=1, help='GPUs for Retinexformer (Multinex always uses 1)')
@@ -66,6 +83,8 @@ def main():
     p.add_argument('--quick', action='store_true')
     p.add_argument('--dda_iters', type=int, default=30000, help='iterations of the Retinexformer + DDA front-end run')
     args = p.parse_args()
+    if args.lolv1:
+        return prepare_lolv1(args)
     train, val = split_train_val(find_pairs(args.lolv2, 'Train/Low', 'Train/Normal'), 0.05, 0)
     print(f'split: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
     same = os.path.join(args.out, 'data_samename')     # basicsr: identical names in Low and Normal
