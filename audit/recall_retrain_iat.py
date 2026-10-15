@@ -80,6 +80,9 @@ def main():
     keys = [f.replace('low', '') for f in files]
     split = json.load(open(os.path.join(ROOT, 'audit', 'recall_split_lolv1.json')))
     seen = np.array([f in split['lolv2_test_input_identical'] for f in files])
+    # the 14 unseen pairs: 5 share their reference with a LOLv1 training pair (re-captures of the 86 pairs' scenes)
+    recap = np.array([f in split['lolv2_test_reference_identical'] for f in files]) & ~seen
+    novel = ~seen & ~recap
     highs = [f.replace('low', 'normal') for f in files]
     sc = scene_groups(os.path.join(v2, 'Normal'), highs)
     groups = np.array([sc[h] for h in highs])
@@ -112,6 +115,9 @@ def main():
                 return {'mean_with': w[:, idx].mean(), 'mean_without': o[:, idx].mean(),
                         'change_seen': gain[s].mean(), 'change_unseen': gain[u].mean(),
                         'recall_effect': gain[s].mean() - gain[u].mean(),
+                        'change_recapture': gain[idx[recap[idx]]].mean() if recap[idx].any() else np.nan,
+                        'change_novel': gain[idx[novel[idx]]].mean() if novel[idx].any() else np.nan,
+                        'recall_effect_novel_only': gain[s].mean() - gain[idx[novel[idx]]].mean() if novel[idx].any() else np.nan,
                         'abs_error_with_seen': aw[s].mean(), 'abs_error_without_seen': ao[s].mean(),
                         'abs_error_with_unseen': aw[u].mean(), 'abs_error_without_unseen': ao[u].mean(),
                         'abs_error_change_seen_minus_unseen': (aw - ao)[s].mean() - (aw - ao)[u].mean(),
@@ -124,14 +130,17 @@ def main():
                 d = stats(W[a], O[b], Ew[a], Eo[b], idx)
                 if d is not None:
                     draws.append(d)
-            r = res[key] = {k: {'estimate': float(v), 'ci95': [float(np.percentile([d[k] for d in draws], q)) for q in (2.5, 97.5)]}
+            r = res[key] = {k: {'estimate': float(v), 'ci95': [float(np.nanpercentile([d[k] for d in draws], q)) for q in (2.5, 97.5)]}
                             for k, v in point.items()}
+            per_run = lambda m: [float(x) for x in (W[:, m].mean(1) - O[:, m].mean(1))]
+            r['per_run_change'] = {'seen': per_run(seen), 'recapture': per_run(recap), 'novel': per_run(novel)}
             r['per_run_mean_with'] = W.mean(1).tolist()
             r['per_run_mean_without'] = O.mean(1).tolist()
             f = lambda k: f"{r[k]['estimate']:+.2f} [{r[k]['ci95'][0]:+.2f}, {r[k]['ci95'][1]:+.2f}]"
             print(f"{ckpt:8s} {key:11s} ({len(runs)} runs per arm) mean with {point['mean_with']:.2f} / without "
                   f"{point['mean_without']:.2f}; change seen {f('change_seen')}, unseen {f('change_unseen')}; "
-                  f"recall effect {f('recall_effect')}")
+                  f"recall effect {f('recall_effect')}; re-captures {f('change_recapture')}, novel {f('change_novel')}, "
+                  f"seen minus novel {f('recall_effect_novel_only')}; per run {r['per_run_change']}")
             if key == 'psnr':
                 print(f"    |log exposure error| seen {point['abs_error_with_seen']:.3f} / {point['abs_error_without_seen']:.3f}, "
                       f"unseen {point['abs_error_with_unseen']:.3f} / {point['abs_error_without_unseen']:.3f} (with / without); "
