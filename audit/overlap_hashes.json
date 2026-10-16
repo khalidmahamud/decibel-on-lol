@@ -1,0 +1,74 @@
+{
+ "comparisons": [
+  {
+   "query": "v1 test low",
+   "against": [
+    "v2 train low",
+    "v2 test low"
+   ],
+   "n": 15,
+   "thumbnail_identical": 15,
+   "pixel_identical": 15,
+   "file_identical": 15
+  },
+  {
+   "query": "v1 test high",
+   "against": [
+    "v2 train high",
+    "v2 test high"
+   ],
+   "n": 15,
+   "thumbnail_identical": 0,
+   "pixel_identical": 0,
+   "file_identical": 0
+  },
+  {
+   "query": "v2 test low",
+   "against": [
+    "v1 train low"
+   ],
+   "n": 100,
+   "thumbnail_identical": 86,
+   "pixel_identical": 86,
+   "file_identical": 86
+  },
+  {
+   "query": "v2 test high",
+   "against": [
+    "v1 train high"
+   ],
+   "n": 100,
+   "thumbnail_identical": 91,
+   "pixel_identical": 91,
+   "file_identical": 6
+  },
+  {
+   "query": "v1 train low",
+   "against": [
+    "v2 train low"
+   ],
+   "n": 485,
+   "thumbnail_identical": 399,
+   "pixel_identical": 399,
+   "file_identical": 399
+  },
+  {
+   "query": "v2 test low",
+   "against": [
+    "v2 train low"
+   ],
+   "n": 100,
+   "thumbnail_identical": 0,
+   "pixel_identical": 0,
+   "file_identical": 0
+  }
+ ],
+ "recall_pairs": {
+  "n": 86,
+  "input_and_reference_pixel_identical": 85
+ },
+ "recall_reference_identical": {
+  "n": 91,
+  "pixel_identical": 91
+ }
+}

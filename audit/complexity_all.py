@@ -1,7 +1,9 @@
 #!/usr/bin/env python
 """Parameters and MACs of every re-evaluated method, counted with one tool on one 256x256 input,
 through each method's own inference function (baselines/run_baselines.py), including its padding and,
-for diffusion models, all sampling steps.
+for diffusion models, all sampling steps. Parameters are those of the modules that run during that pass (forward
+hooks), so weights loaded but not used at inference are not counted (LLFlow 1.2 M, GLARE 33 M); every parameter of
+SNR-Aware (its transformer: 37.8 M) and both parts of LLFlow (encoder 17.5 M, flow network 21.4 M) run at inference.
 
     python audit/complexity_all.py --baselines_root ~/Downloads/DDA-LFNet-baselines
 """
@@ -57,8 +59,17 @@ def main():
         try:
             fn = next(iter(rb.METHODS[m](args.baselines_root, 'lolv1').values()))
             mods = {id(q): q for q in ([fn] if isinstance(fn, torch.nn.Module) else modules_of(fn))}
-            n = sum(t.numel() for t in {id(t): t for mod in mods.values() for t in mod.parameters()}.values())
-            print(f'{m:14s} params {n:>11,d}   GMACs {count(fn, x):10.4f}', flush=True)
+            called = set()
+            hooks = [sub.register_forward_hook(lambda s, i, o: called.add(id(s)))
+                     for mod in mods.values() for sub in mod.modules()]
+            macs = count(fn, x)
+            for h in hooks:
+                h.remove()
+            subs = {id(sub): sub for mod in mods.values() for sub in mod.modules()}
+            own = {id(t): t for i, sub in subs.items() if i in called for t in sub.parameters(recurse=False)}
+            n = sum(t.numel() for t in own.values())
+            n_all = sum(t.numel() for t in {id(t): t for mod in mods.values() for t in mod.parameters()}.values())
+            print(f'{m:14s} params {n:>11,d} (loaded {n_all:,d})   GMACs {macs:10.4f}', flush=True)
         except Exception as e:
             print(f'{m:14s} failed: {type(e).__name__}: {str(e)[:120]}', flush=True)
 

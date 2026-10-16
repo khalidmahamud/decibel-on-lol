@@ -1,0 +1,42 @@
+{
+ "Retinexformer (150k it., test-selected at 25k)": {
+  "psnr": {
+   "mean_validation_selected": 19.72880127963934,
+   "mean_test_selected": 21.328578460830542,
+   "gap_seen_minus_unseen_validation_selected": -0.4938554771098751,
+   "gap_seen_minus_unseen_test_selected": 0.09362363242326666,
+   "selection_gain_seen": 1.6820242565258314,
+   "selection_gain_unseen": 1.0945451469927003,
+   "bias_of_recall_estimate": -0.5874791095331418
+  },
+  "psnr_gtmean": {
+   "mean_validation_selected": 27.56291453039377,
+   "mean_test_selected": 28.371348264422387,
+   "gap_seen_minus_unseen_validation_selected": 0.06823955867501752,
+   "gap_seen_minus_unseen_test_selected": 0.24786093888175742,
+   "selection_gain_seen": 0.8335807272575626,
+   "selection_gain_unseen": 0.6539593470508159,
+   "bias_of_recall_estimate": -0.1796213802067399
+  }
+ },
+ "IAT (run b, test-selected at epoch 121)": {
+  "psnr": {
+   "mean_validation_selected": 18.916216229955797,
+   "mean_test_selected": 22.127545356639416,
+   "gap_seen_minus_unseen_validation_selected": 0.3632787483126769,
+   "gap_seen_minus_unseen_test_selected": 2.1416907378999497,
+   "selection_gain_seen": 3.4603068052258372,
+   "selection_gain_unseen": 1.6818948156385605,
+   "bias_of_recall_estimate": -1.7784119895872728
+  },
+  "psnr_gtmean": {
+   "mean_validation_selected": 25.36019901409864,
+   "mean_test_selected": 25.40558810707161,
+   "gap_seen_minus_unseen_validation_selected": 0.35282859448587445,
+   "gap_seen_minus_unseen_test_selected": 0.5687696219090981,
+   "selection_gain_seen": 0.07562083681221805,
+   "selection_gain_unseen": -0.14032019061100268,
+   "bias_of_recall_estimate": -0.21594102742322363
+  }
+ }
+}
