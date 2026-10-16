@@ -10,7 +10,11 @@
    "saturation_v2": 0.2774910559189881,
    "psnr_as_is": 27.31633978682939,
    "k": 1.5953996077387393,
-   "psnr_after_k": 38.91891845753288
+   "psnr_after_k": 38.91891845753288,
+   "psnr_after_hsv_1.3": 29.5534385442797,
+   "hsv_best_factor": 1.26,
+   "psnr_after_hsv_best": 29.588750170242776,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "test",
@@ -20,7 +24,11 @@
    "saturation_v2": 0.07859050875836857,
    "psnr_as_is": 35.25399098447653,
    "k": 1.575805024385862,
-   "psnr_after_k": 42.85837323760436
+   "psnr_after_k": 42.85837323760436,
+   "psnr_after_hsv_1.3": 38.27568831431601,
+   "hsv_best_factor": 1.3,
+   "psnr_after_hsv_best": 38.27568831431601,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "test",
@@ -30,7 +38,11 @@
    "saturation_v2": 0.16527657516717195,
    "psnr_as_is": 30.250227780281573,
    "k": 1.419209496074425,
-   "psnr_after_k": 35.26502348858846
+   "psnr_after_k": 35.26502348858846,
+   "psnr_after_hsv_1.3": 33.63713316832071,
+   "hsv_best_factor": 1.3,
+   "psnr_after_hsv_best": 33.63713316832071,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "test",
@@ -40,7 +52,11 @@
    "saturation_v2": 0.47976281310482083,
    "psnr_as_is": 24.60599759021695,
    "k": 1.4886049310619107,
-   "psnr_after_k": 31.163459610951463
+   "psnr_after_k": 31.163459610951463,
+   "psnr_after_hsv_1.3": 28.010937185003122,
+   "hsv_best_factor": 1.3,
+   "psnr_after_hsv_best": 28.010937185003122,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "test",
@@ -50,7 +66,11 @@
    "saturation_v2": 0.1638278580257298,
    "psnr_as_is": 32.39613270180462,
    "k": 1.610140847085244,
-   "psnr_after_k": 42.767359166826495
+   "psnr_after_k": 42.767359166826495,
+   "psnr_after_hsv_1.3": 35.56199416656042,
+   "hsv_best_factor": 1.3,
+   "psnr_after_hsv_best": 35.56199416656042,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "test",
@@ -60,7 +80,11 @@
    "saturation_v2": 0.15986157064977502,
    "psnr_as_is": 31.766598093407627,
    "k": 1.6124585073813829,
-   "psnr_after_k": 42.46753080787296
+   "psnr_after_k": 42.46753080787296,
+   "psnr_after_hsv_1.3": 34.906990509562675,
+   "hsv_best_factor": 1.28,
+   "psnr_after_hsv_best": 34.907080887262715,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "test",
@@ -70,7 +94,11 @@
    "saturation_v2": 0.474931778506415,
    "psnr_as_is": 28.444161179443906,
    "k": 1.3245662557291766,
-   "psnr_after_k": 32.21644938145959
+   "psnr_after_k": 32.21644938145959,
+   "psnr_after_hsv_1.3": 31.42614166236082,
+   "hsv_best_factor": 1.3,
+   "psnr_after_hsv_best": 31.42614166236082,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "test",
@@ -80,7 +108,11 @@
    "saturation_v2": 0.13159403530332367,
    "psnr_as_is": 35.70187963125335,
    "k": 1.5850338691918024,
-   "psnr_after_k": 44.43202994734199
+   "psnr_after_k": 44.43202994734199,
+   "psnr_after_hsv_1.3": 38.667815337200075,
+   "hsv_best_factor": 1.28,
+   "psnr_after_hsv_best": 38.67557816784219,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "test",
@@ -90,7 +122,11 @@
    "saturation_v2": 0.1345781369003138,
    "psnr_as_is": 31.17993878505245,
    "k": 1.6178408942447673,
-   "psnr_after_k": 40.67906061095643
+   "psnr_after_k": 40.67906061095643,
+   "psnr_after_hsv_1.3": 34.41460375788748,
+   "hsv_best_factor": 1.3,
+   "psnr_after_hsv_best": 34.41460375788748,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "test",
@@ -100,7 +136,13 @@
    "saturation_v2": 0.1568098226497709,
    "psnr_as_is": 30.24089870297611,
    "k": 1.573074606630266,
-   "psnr_after_k": 37.85245290705098
+   "psnr_after_k": 37.85245290705098,
+   "psnr_after_hsv_1.3": 32.48747067015379,
+   "hsv_best_factor": 1.28,
+   "psnr_after_hsv_best": 32.50259016465195,
+   "v2_reference_is_v1_training_reference": [
+    "664.png"
+   ]
   },
   {
    "part": "test",
@@ -110,7 +152,13 @@
    "saturation_v2": 0.1541946891541685,
    "psnr_as_is": 30.835367978076466,
    "k": 1.5699213693483147,
-   "psnr_after_k": 38.72418337480942
+   "psnr_after_k": 38.72418337480942,
+   "psnr_after_hsv_1.3": 33.2559441042154,
+   "hsv_best_factor": 1.28,
+   "psnr_after_hsv_best": 33.273434824739255,
+   "v2_reference_is_v1_training_reference": [
+    "668.png"
+   ]
   },
   {
    "part": "test",
@@ -120,7 +168,13 @@
    "saturation_v2": 0.21868084332340348,
    "psnr_as_is": 31.525133653172965,
    "k": 1.5213644591614606,
-   "psnr_after_k": 38.06231019825726
+   "psnr_after_k": 38.06231019825726,
+   "psnr_after_hsv_1.3": 33.658334733642626,
+   "hsv_best_factor": 1.26,
+   "psnr_after_hsv_best": 33.710915193323075,
+   "v2_reference_is_v1_training_reference": [
+    "747.png"
+   ]
   },
   {
    "part": "test",
@@ -130,7 +184,15 @@
    "saturation_v2": 0.3140703536988875,
    "psnr_as_is": 27.51344261948445,
    "k": 1.575073954636006,
-   "psnr_after_k": 36.45494511644705
+   "psnr_after_k": 36.45494511644705,
+   "psnr_after_hsv_1.3": 30.009170618424598,
+   "hsv_best_factor": 1.28,
+   "psnr_after_hsv_best": 30.022996124946953,
+   "v2_reference_is_v1_training_reference": [
+    "775.png",
+    "776.png",
+    "777.png"
+   ]
   },
   {
    "part": "test",
@@ -140,7 +202,13 @@
    "saturation_v2": 0.45042825784551543,
    "psnr_as_is": 29.706055591172166,
    "k": 1.420505452522444,
-   "psnr_after_k": 37.46065948515908
+   "psnr_after_k": 37.46065948515908,
+   "psnr_after_hsv_1.3": 31.865577419211945,
+   "hsv_best_factor": 1.26,
+   "psnr_after_hsv_best": 31.89143951870568,
+   "v2_reference_is_v1_training_reference": [
+    "779.png"
+   ]
   },
   {
    "part": "test",
@@ -150,7 +218,11 @@
    "saturation_v2": 0.05586730275137543,
    "psnr_as_is": 38.99921459752575,
    "k": 1.6058381637308514,
-   "psnr_after_k": 47.159882119840894
+   "psnr_after_k": 47.159882119840894,
+   "psnr_after_hsv_1.3": 42.075394070532106,
+   "hsv_best_factor": 1.3,
+   "psnr_after_hsv_best": 42.075394070532106,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "train",
@@ -160,7 +232,11 @@
    "saturation_v2": 0.3635183995983527,
    "psnr_as_is": 27.46534915474129,
    "k": 1.2822963334811073,
-   "psnr_after_k": 31.157233192139145
+   "psnr_after_k": 31.157233192139145,
+   "psnr_after_hsv_1.3": 29.914599882514246,
+   "hsv_best_factor": 1.28,
+   "psnr_after_hsv_best": 29.929416508977432,
+   "v2_reference_is_v1_training_reference": []
   },
   {
    "part": "train",
@@ -170,7 +246,13 @@
    "saturation_v2": 0.1494396267058193,
    "psnr_as_is": 34.5062003494611,
    "k": 1.5866977144233885,
-   "psnr_after_k": 44.21208922385404
+   "psnr_after_k": 44.21208922385404,
+   "psnr_after_hsv_1.3": 37.04268805872122,
+   "hsv_best_factor": 1.28,
+   "psnr_after_hsv_best": 37.065144258136144,
+   "v2_reference_is_v1_training_reference": [
+    "736.png"
+   ]
   }
  ],
  "summary": {
@@ -189,6 +271,21 @@
    31.157233192139145,
    38.72418337480942,
    47.159882119840894
+  ],
+  "test_psnr_after_hsv_1.3_min_median_max": [
+   28.010937185003122,
+   33.63713316832071,
+   42.075394070532106
+  ],
+  "test_hsv_best_factor_min_median_max": [
+   1.26,
+   1.28,
+   1.3
+  ],
+  "test_psnr_after_hsv_best_min_median_max": [
+   28.010937185003122,
+   33.63713316832071,
+   42.075394070532106
   ],
   "test_saturation_v1_mean": 0.323108488793525,
   "test_saturation_v2_mean": 0.22773104011720186
@@ -334,5 +431,35 @@
   "LLFlow": 0.19938319370542282,
   "GLARE": 0.22183209547224864,
   "GSAD": 0.24916219995354696
+ },
+ "hvi_cidnet": {
+  "hvi_cidnet_wperc_raw": {
+   "psnr_v1": 23.218852974556956,
+   "psnr_v2": 24.900010939619385,
+   "gtmean_psnr_v1": 26.651836649269445,
+   "gtmean_psnr_v2": 29.821277234869054,
+   "saturation": 0.21512981673247264
+  },
+  "hvi_cidnet_wperc_official": {
+   "psnr_v1": 23.840983393143595,
+   "psnr_v2": 24.099141938501234,
+   "gtmean_psnr_v1": 27.726700751384843,
+   "gtmean_psnr_v2": 27.982936422409782,
+   "saturation": 0.2740069972782175
+  },
+  "hvi_cidnet_woperc_raw": {
+   "psnr_v1": 23.08113566951261,
+   "psnr_v2": 25.065804855776502,
+   "gtmean_psnr_v1": 26.94712629979142,
+   "gtmean_psnr_v2": 30.47842078449607,
+   "saturation": 0.22600400244565966
+  },
+  "hvi_cidnet_woperc_official": {
+   "psnr_v1": 23.613044274748702,
+   "psnr_v2": 23.833099092317003,
+   "gtmean_psnr_v1": 28.229516978310706,
+   "gtmean_psnr_v2": 28.478346395689112,
+   "saturation": 0.2870890640082383
+  }
  }
 }
