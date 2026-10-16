@@ -1,0 +1,9 @@
+# lolv1 with the 86 pairs that are LOLv2-Real test pairs but the size of lolv1_nov2test.yaml (379 training pairs): 86
+# other training pairs, whole scenes with the reference luminance of the 86, are left out instead
+# (audit/recall_split_sizematched.py); same validation split. Against lolv1_nov2test.yaml, on the LOLv2-Real test set,
+# the recall effect without the difference in training-set size.
+_base_: lolv1.yaml
+
+data:
+  val_list: audit/recall_split_lolv1.json:validation
+  train_list: audit/recall_split_sizematched.json:train_with_v2test_size_matched

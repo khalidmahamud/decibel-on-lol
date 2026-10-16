@@ -3,7 +3,8 @@
 PSNR between them as they are and after the nested global fits of audit/error_decomposition_rgb.py (one brightness
 scale, per-channel gains, 3x3+bias affine colour, per-channel monotone curves then affine), fitting each version to
 the other, so that what remains is directly comparable with the local-restoration column of the paper's error
-decomposition (the PSNR a method reaches after the same fit).
+decomposition (the PSNR a method reaches after the same fit). The SHA-256 of each reference file, and one digest over
+the 15 LOLv1 test reference files, identify the release of the dataset used.
 
 With --outputs (the baseline outputs folder of baselines/run_baselines.py), also the LOLv1 test PSNR of each
 supervised method's released LOLv1 checkpoint against either version of the references.
@@ -23,6 +24,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from error_decomposition_rgb import METHODS, fits, psnr  # noqa: E402
 
 STAGES = ['as is', 'GT-mean', 'gains', 'affine', 'curves+affine']
+
+
+def file_sha(path):
+    with open(path, 'rb') as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
 
 
 def rgb(path):
@@ -46,12 +52,17 @@ def main():
     for f in sorted(os.listdir(os.path.join(v1, 'low'))):
         a = rgb(os.path.join(v1, 'high', f))
         b = rgb(ref_of[h(os.path.join(v1, 'low', f))])
-        r = {'file': f, 'v2_reference': os.path.relpath(ref_of[h(os.path.join(v1, 'low', f))], v2)}
+        r = {'file': f, 'v2_reference': os.path.relpath(ref_of[h(os.path.join(v1, 'low', f))], v2),
+             'sha256_v1_reference': file_sha(os.path.join(v1, 'high', f)),
+             'sha256_v2_reference': file_sha(ref_of[h(os.path.join(v1, 'low', f))])}
         for tag, (o, y) in (('v2_fitted_to_v1', (b, a)), ('v1_fitted_to_v2', (a, b))):
             r[tag] = dict(zip(STAGES, [float(x) for x in fits(o, y)]))
         rows.append(r)
         print(f, ' '.join(f"{r['v2_fitted_to_v1'][k]:.1f}" for k in STAGES), '|', ' '.join(f"{r['v1_fitted_to_v2'][k]:.1f}" for k in STAGES))
-    out = {'stages': STAGES, 'images': rows, 'summary': {}}
+    # one digest over the 15 LOLv1 test reference files (sorted by name), to identify the release of the dataset
+    out = {'stages': STAGES, 'images': rows, 'summary': {},
+           'sha256_of_lolv1_test_reference_digests': hashlib.sha256(''.join(r['sha256_v1_reference'] for r in rows).encode()).hexdigest()}
+    print('digest of the LOLv1 test reference files:', out['sha256_of_lolv1_test_reference_digests'])
     for tag in ('v2_fitted_to_v1', 'v1_fitted_to_v2'):
         out['summary'][tag] = {k: {q: float(np.percentile([r[tag][k] for r in rows], qq)) for q, qq in (('min', 0), ('median', 50), ('max', 100))}
                                | {'mean': float(np.mean([r[tag][k] for r in rows]))} for k in STAGES}
