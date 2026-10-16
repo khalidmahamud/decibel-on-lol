@@ -7,8 +7,10 @@ training uses our training part and validation our held-out part (5 % of the off
 as for DDA-LFNet: LOLv1 461 / 24, LOLv2-Real 655 / 34); everything else is the default of data/options.py, because
 the authors state that some of the training parameters of the released weights are no longer available
 (Readme.md, "Train"). The script saves weights every 10 epochs and measures them on the validation pairs
-(train.py); the checkpoint with the best validation PSNR is selected afterwards, and every saved checkpoint can be
-scored on the test set on a CPU (analysis only).
+(train.py), but its validation applies the official test-set-specific factors (saturation x1.3 for LOLv1, output
+x0.8 for LOLv2-Real; train.py:262-263), which lower PSNR on our validation pairs (LOLv2-Real: 18.2 instead of
+21.0 dB at epoch 410). The checkpoint is therefore selected afterwards by the validation PSNR of the raw output,
+rescored on a CPU, and every saved checkpoint can be scored on the test set the same way (analysis only).
 
     python baselines/retrain/prepare_hvi.py --lolv1 <LOLdataset> --lolv2 <Real_captured> --repo <HVI-CIDNet> --out <work dir>
 
