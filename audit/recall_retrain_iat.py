@@ -121,6 +121,9 @@ def main():
                         'abs_error_with_seen': aw[s].mean(), 'abs_error_without_seen': ao[s].mean(),
                         'abs_error_with_unseen': aw[u].mean(), 'abs_error_without_unseen': ao[u].mean(),
                         'abs_error_change_seen_minus_unseen': (aw - ao)[s].mean() - (aw - ao)[u].mean(),
+                        'abs_error_change_seen': (aw - ao)[s].mean(),
+                        'abs_error_change_recapture': (aw - ao)[idx[recap[idx]]].mean() if recap[idx].any() else np.nan,
+                        'abs_error_change_novel': (aw - ao)[idx[novel[idx]]].mean() if novel[idx].any() else np.nan,
                         'gain_seen_adjusted_for_overexposure': coef[1]}
             point = stats(W, O, Ew, Eo, np.arange(len(files)))
             draws = []
@@ -145,7 +148,9 @@ def main():
                 print(f"    |log exposure error| seen {point['abs_error_with_seen']:.3f} / {point['abs_error_without_seen']:.3f}, "
                       f"unseen {point['abs_error_with_unseen']:.3f} / {point['abs_error_without_unseen']:.3f} (with / without); "
                       f"change seen minus unseen {f('abs_error_change_seen_minus_unseen')}; gain adjusted for "
-                      f"overexposure {f('gain_seen_adjusted_for_overexposure')}")
+                      f"overexposure {f('gain_seen_adjusted_for_overexposure')}; change of |error| on the 86 "
+                      f"{f('abs_error_change_seen')}, the 5 re-captures {f('abs_error_change_recapture')}, the 9 novel "
+                      f"{f('abs_error_change_novel')}")
     if args.output:
         with open(args.output, 'w') as fh:
             json.dump(out, fh, indent=1)
