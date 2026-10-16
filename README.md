@@ -93,9 +93,10 @@ python scripts/evaluate.py --checkpoint runs/lolv1_seed42/best.pth \
 python scripts/evaluate.py --checkpoint runs/lolv1_seed42/best.pth --low data/DICM --name dicm  # NIQE/BRISQUE
 ```
 
-The validation-selected weights of the twelve final models (DDA-LFNet and DDA-LFNet-C on LOLv1 and LOLv2-Real,
-seeds 42, 123 and 456) are exported to `pretrained/<config>_seed<seed>.pth` by `scripts/export_weights.py` (weights
-and model configuration only; not tracked by git) and load with `--checkpoint` in the same way.
+The weights of DDA-LFNet and DDA-LFNet-C on LOLv1 and LOLv2-Real (seeds 42, 123 and 456), at the validation-selected
+epoch (`pretrained/<config>_seed<seed>.pth`) and the final epoch (`pretrained/<config>_seed<seed>_final.pth`, the
+"final" rows), are exported by `scripts/export_weights.py` (weights and model configuration only; not tracked by git)
+and load with `--checkpoint` in the same way.
 
 ## Efficiency
 
