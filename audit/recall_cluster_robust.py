@@ -17,7 +17,7 @@ the 43 scenes as clusters, and checked three ways:
 
 y per image: released weights, (LOLv1 weights - LOLv2-Real weights) of each method, stacked over methods (pooled; the
 4 pairs DDA-LFNet held out for validation are left out of its rows); retraining, (mean over seeds with the 86 pairs -
-mean without them). Seeds are averaged, so these checks cover the sampling of scenes only.
+mean without them; also the size-matched arm of part G4 in place of the arm with them). Seeds are averaged, so these checks cover the sampling of scenes only.
 
     python audit/recall_cluster_robust.py --data <LLIE_DATASETS> --scores <eval_state> --output audit/recall_cluster_robust.json
 """
@@ -187,6 +187,12 @@ def main():
         W = np.mean([[_read_file(os.path.join(g3, f'lolv1_v2val_seed{s}_per_image.csv'), key)[f] for f in files] for s in (42, 123, 456)], 0)
         O = np.mean([[_read_file(os.path.join(g3, f'lolv1_nov2test_seed{s}_per_image.csv'), key)[f] for f in files] for s in (42, 123, 456)], 0)
         res['retrain_ddalfnet'] = check(W - O, seen, groups, unseen_scenes, args.B, 0, f'{key} retraining DDA-LFNet (3 seeds)')
+        # size-matched arm (part G4; audit/recall_split_sizematched.py): the 86 pairs kept, 86 other pairs left out, 379 pairs
+        g4 = os.path.join(ROOT, 'kaggle_runs', 'run25g4', 'results_lolv2_real')
+        if os.path.isdir(g4):
+            S = np.mean([[_read_file(os.path.join(g4, f'lolv1_v2val_sized_seed{s}_per_image.csv'), key)[f] for f in files] for s in (42, 123, 456)], 0)
+            res['retrain_ddalfnet_size_matched'] = check(S - O, seen, groups, unseen_scenes, args.B, 0,
+                                                         f'{key} retraining DDA-LFNet, size-matched (3 seeds)')
         iat = os.path.join(ROOT, 'kaggle_runs', 'run23iat', 'scores')
         W = np.mean([[read(os.path.join(iat, f'iat_with_selected_{r}_per_image.csv'), key)[k] for k in keys] for r in ('run1', 'run2')], 0)
         O = np.mean([[read(os.path.join(iat, f'iat_without_selected_{r}_per_image.csv'), key)[k] for k in keys] for r in ('run1', 'run2')], 0)

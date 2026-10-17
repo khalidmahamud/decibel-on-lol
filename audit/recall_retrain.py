@@ -17,6 +17,14 @@ validation-selected (best.pth) and the last (latest.pth). 95 % intervals resampl
 seeds of each arm, 10000 times.
 
     python audit/recall_retrain.py --data <LLIE_DATASETS> --runs kaggle_runs/run22g3 --output audit/recall_retrain.json
+
+Size-matched arm (notebook part G4): the arm with the 86 pairs has 23 % more training pairs (465 against 379). With
+--with_runs kaggle_runs/run25g4 --with_name lolv1_v2val_sized the arm with the 86 is replaced by one that keeps them
+and leaves out 86 other pairs of whole scenes with similarly dark references instead (audit/recall_split_sizematched.py),
+so both arms have 379 pairs and the recall effect is free of the difference in size:
+
+    python audit/recall_retrain.py --data <LLIE_DATASETS> --runs kaggle_runs/run22g3 --with_runs kaggle_runs/run25g4 \
+        --with_name lolv1_v2val_sized --output audit/recall_retrain_sizematched.json
 """
 import argparse
 import csv
@@ -40,9 +48,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--data', required=True)
     p.add_argument('--runs', required=True, help='downloaded output of notebook part G3')
+    p.add_argument('--with_runs', help='output holding the arm with the 86 pairs (default: --runs)')
+    p.add_argument('--with_name', default='lolv1_v2val', help='configuration of the arm with the 86 pairs')
     p.add_argument('--output', required=True)
     p.add_argument('--n', type=int, default=10000)
     args = p.parse_args()
+    args.with_runs = args.with_runs or args.runs
     v2 = os.path.join(args.data, 'LOL-v2', 'Real_captured', 'Test')
     files = sorted(os.listdir(os.path.join(v2, 'Low')))
     split = json.load(open(os.path.join(ROOT, 'audit', 'recall_split_lolv1.json')))
@@ -58,18 +69,18 @@ def main():
     subsets = {'all_unseen': unseen, 'without_lolv1_test': unseen & ~lolv1_test,
                'recapture_only': unseen & ref_seen, 'novel_only': unseen & ~ref_seen}
 
-    def arm(folder, name):
-        return [os.path.join(args.runs, folder, f'{name}_seed{s}_per_image.csv') for s in SEEDS]
+    def arm(folder, name, runs=args.runs):
+        return [os.path.join(runs, folder, f'{name}_seed{s}_per_image.csv') for s in SEEDS]
     lolv2w = [os.path.join(ROOT, 'kaggle_runs', r, 'results', f'lolv2_real_seed{s}_per_image.csv')
               for r, s in (('run7a', 42), ('run7b', 123), ('run7b', 456))]
-    out = {'n_seen': int(seen.sum()), 'n_unseen': int(unseen.sum()), 'n_scenes': len(members),
+    out = {'with_arm': args.with_name, 'n_seen': int(seen.sum()), 'n_unseen': int(unseen.sum()), 'n_scenes': len(members),
            'n_unseen_per_subset': {k: int(v.sum()) for k, v in subsets.items()}, 'checkpoints': {}}
     rng = np.random.default_rng(0)
     for ckpt, folder, suffix in (('selected', 'results_lolv2_real', ''), ('final', 'results_final_lolv2_real', '_final')):
         res = out['checkpoints'][ckpt] = {}
         for key in ('psnr', 'psnr_gtmean'):
             load = lambda paths: np.array([[read(f, key)[k] for k in files] for f in paths])
-            W = load(arm(folder, 'lolv1_v2val' + suffix))       # (seeds, images) with the 86 pairs
+            W = load(arm(folder, args.with_name + suffix, args.with_runs))   # (seeds, images) with the 86 pairs
             O = load(arm(folder, 'lolv1_nov2test' + suffix))    # without them
             V2 = load(lolv2w)                                   # trained on LOLv2-Real (validation-selected)
             gap = lambda M, u, s: M[:, u].mean() - M[:, s].mean()            # unseen - seen
@@ -126,13 +137,13 @@ def exposure(args, files, seen, members, rng):
     res = {'reference_luminance_seen': float(np.exp(ref[seen]).mean()),
            'reference_luminance_unseen': float(np.exp(ref[~seen]).mean())}
     for ckpt, folder, suffix in (('selected', 'results_lolv2_real', ''), ('final', 'results_final_lolv2_real', '_final')):
-        def arm(name):
-            e = np.array([[np.log(luma(os.path.join(args.runs, folder, f'{name}{suffix}_seed{s}', f))) for f in files]
+        def arm(name, runs=args.runs):
+            e = np.array([[np.log(luma(os.path.join(runs, folder, f'{name}{suffix}_seed{s}', f))) for f in files]
                           for s in SEEDS]) - ref                                    # (seeds, images) log exposure error
-            p = np.array([[read(os.path.join(args.runs, folder, f'{name}{suffix}_seed{s}_per_image.csv'), 'psnr')[f]
+            p = np.array([[read(os.path.join(runs, folder, f'{name}{suffix}_seed{s}_per_image.csv'), 'psnr')[f]
                            for f in files] for s in SEEDS])
             return e, p
-        Ew, Pw = arm('lolv1_v2val')
+        Ew, Pw = arm(args.with_name, args.with_runs)
         Eo, Po = arm('lolv1_nov2test')
 
         def stats(ew, eo, pw, po, idx):
