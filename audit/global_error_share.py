@@ -1,7 +1,9 @@
 #!/usr/bin/env python
 """Share of each method's squared error that the global fits of audit/error_decomposition_rgb.py remove, as a
-fraction of the mean squared error over the test images rather than in dB: brightness (one scale, GT-mean),
-brightness and colour (affine) and all global (curves+affine); the rest is local restoration error.
+fraction of the squared error rather than in dB: brightness (one scale, GT-mean), brightness and colour (affine) and
+all global (curves+affine); the rest is local restoration error. Two summaries over the test images: the share of the
+pooled (arithmetic-mean) squared error, in which the worst images weigh most, and the share of the geometric mean of
+the per-image squared errors, which is what a gain in mean PSNR measures (a gain of d dB removes 1 - 10^(-d/10)).
 
     LLIE_DATA=<LLIE_DATASETS> python audit/global_error_share.py <baseline outputs dir> [kaggle_runs] [--output audit/global_error_share.json]
 """
@@ -49,15 +51,19 @@ def main():
         res[name] = {}
         for ds, m in d.items():
             mse = m.mean(0)                                 # mean squared error over images after each stage
+            geo = np.exp(np.log(m).mean(0))                 # geometric mean, = 10^(-mean PSNR/10)
             res[name][ds] = {'mse': dict(zip(STAGES, mse.tolist())),
                              'share_brightness': float(1 - mse[1] / mse[0]),
                              'share_brightness_colour': float(1 - mse[3] / mse[0]),
-                             'share_global': float(1 - mse[4] / mse[0])}
+                             'share_global': float(1 - mse[4] / mse[0]),
+                             'geometric_share_brightness': float(1 - geo[1] / geo[0]),
+                             'geometric_share_global': float(1 - geo[4] / geo[0])}
         print(f"{name:18s} " + '  '.join(
             f"{ds}: brightness {r['share_brightness']:.0%}, +colour {r['share_brightness_colour']:.0%}, global {r['share_global']:.0%}"
+            f" (geometric {r['geometric_share_brightness']:.0%}, {r['geometric_share_global']:.0%})"
             for ds, r in res[name].items()), flush=True)
     for ds in SETS:
-        for k in ('share_brightness', 'share_global'):
+        for k in ('share_brightness', 'share_global', 'geometric_share_brightness', 'geometric_share_global'):
             v = [r[ds][k] for n, r in res.items() if n != 'DDA-LFNet']
             print(f'{ds} {k}: supervised baselines {min(v):.0%}-{max(v):.0%}')
     if output:

@@ -10,7 +10,9 @@
    },
    "share_brightness": 0.35820859534398686,
    "share_brightness_colour": 0.7261175186741122,
-   "share_global": 0.7240578641622777
+   "share_global": 0.7240578641622777,
+   "geometric_share_brightness": 0.35314957237296773,
+   "geometric_share_global": 0.7166977536118256
   },
   "lolv2_real": {
    "mse": {
@@ -22,7 +24,9 @@
    },
    "share_brightness": 0.6772066570608624,
    "share_brightness_colour": 0.7891571400997184,
-   "share_global": 0.8110753115455991
+   "share_global": 0.8110753115455991,
+   "geometric_share_brightness": 0.5783691801966119,
+   "geometric_share_global": 0.7577405205990664
   }
  },
  "MobileIE": {
@@ -36,7 +40,9 @@
    },
    "share_brightness": 0.5864811034848149,
    "share_brightness_colour": 0.7946858606570503,
-   "share_global": 0.8080904436853671
+   "share_global": 0.8080904436853671,
+   "geometric_share_brightness": 0.4325244248547617,
+   "geometric_share_global": 0.7306519264126743
   },
   "lolv2_real": {
    "mse": {
@@ -48,7 +54,9 @@
    },
    "share_brightness": 0.7600998491802631,
    "share_brightness_colour": 0.8567127234735039,
-   "share_global": 0.876688019343608
+   "share_global": 0.876688019343608,
+   "geometric_share_brightness": 0.5809014612410862,
+   "geometric_share_global": 0.7815770026353499
   }
  },
  "Multinex": {
@@ -62,7 +70,9 @@
    },
    "share_brightness": 0.6187265167598385,
    "share_brightness_colour": 0.8034289420356444,
-   "share_global": 0.8272347305242236
+   "share_global": 0.8272347305242236,
+   "geometric_share_brightness": 0.5473918198113151,
+   "geometric_share_global": 0.7911870136530479
   },
   "lolv2_real": {
    "mse": {
@@ -74,7 +84,9 @@
    },
    "share_brightness": 0.7445087744593766,
    "share_brightness_colour": 0.8635354655628293,
-   "share_global": 0.8855969366126822
+   "share_global": 0.8855969366126822,
+   "geometric_share_brightness": 0.6534948889904035,
+   "geometric_share_global": 0.8489840543008377
   }
  },
  "Retinexformer": {
@@ -88,7 +100,9 @@
    },
    "share_brightness": 0.4443464610034755,
    "share_brightness_colour": 0.701457475339518,
-   "share_global": 0.70546012519206
+   "share_global": 0.70546012519206,
+   "geometric_share_brightness": 0.37159777449759346,
+   "geometric_share_global": 0.6859027450010935
   },
   "lolv2_real": {
    "mse": {
@@ -100,7 +114,9 @@
    },
    "share_brightness": 0.7419070942403518,
    "share_brightness_colour": 0.8566903876703414,
-   "share_global": 0.8745641084937658
+   "share_global": 0.8745641084937658,
+   "geometric_share_brightness": 0.6760390031310447,
+   "geometric_share_global": 0.8446816192441242
   }
  },
  "HVI-CIDNet (raw)": {
@@ -114,7 +130,9 @@
    },
    "share_brightness": 0.7413879238910085,
    "share_brightness_colour": 0.8748156824139716,
-   "share_global": 0.8845750874981274
+   "share_global": 0.8845750874981274,
+   "geometric_share_brightness": 0.5463701262326257,
+   "geometric_share_global": 0.8063917924889389
   },
   "lolv2_real": {
    "mse": {
@@ -126,7 +144,9 @@
    },
    "share_brightness": 0.8508027236279011,
    "share_brightness_colour": 0.9158425438369886,
-   "share_global": 0.9363716185552282
+   "share_global": 0.9363716185552282,
+   "geometric_share_brightness": 0.8177001736505856,
+   "geometric_share_global": 0.917050187953297
   }
  },
  "SNR-Aware": {
@@ -140,7 +160,9 @@
    },
    "share_brightness": 0.5801477701273721,
    "share_brightness_colour": 0.7963698070438071,
-   "share_global": 0.809559332472957
+   "share_global": 0.809559332472957,
+   "geometric_share_brightness": 0.4092651028736424,
+   "geometric_share_global": 0.7272732726248032
   },
   "lolv2_real": {
    "mse": {
@@ -152,7 +174,9 @@
    },
    "share_brightness": 0.7663130689527637,
    "share_brightness_colour": 0.8602851125617827,
-   "share_global": 0.9038665332364086
+   "share_global": 0.9038665332364086,
+   "geometric_share_brightness": 0.7467951380038997,
+   "geometric_share_global": 0.8838295647405591
   }
  },
  "LLFlow": {
@@ -166,7 +190,9 @@
    },
    "share_brightness": 0.7135622143348794,
    "share_brightness_colour": 0.8612000511179253,
-   "share_global": 0.8631492142605127
+   "share_global": 0.8631492142605127,
+   "geometric_share_brightness": 0.6031756036250087,
+   "geometric_share_global": 0.8006677330994265
   },
   "lolv2_real": {
    "mse": {
@@ -178,7 +204,9 @@
    },
    "share_brightness": 0.8501850240258937,
    "share_brightness_colour": 0.8937340276331998,
-   "share_global": 0.9157064121234887
+   "share_global": 0.9157064121234887,
+   "geometric_share_brightness": 0.8480786461732983,
+   "geometric_share_global": 0.9211612063595881
   }
  },
  "GLARE": {
@@ -192,7 +220,9 @@
    },
    "share_brightness": 0.7392203813731848,
    "share_brightness_colour": 0.8840132954784271,
-   "share_global": 0.9010240543626999
+   "share_global": 0.9010240543626999,
+   "geometric_share_brightness": 0.5777004503372538,
+   "geometric_share_global": 0.8349088582161331
   },
   "lolv2_real": {
    "mse": {
@@ -204,7 +234,9 @@
    },
    "share_brightness": 0.8192192208377236,
    "share_brightness_colour": 0.9036281763810046,
-   "share_global": 0.9217990147793327
+   "share_global": 0.9217990147793327,
+   "geometric_share_brightness": 0.7744255001182642,
+   "geometric_share_global": 0.8983564776835224
   }
  },
  "GSAD": {
@@ -218,7 +250,9 @@
    },
    "share_brightness": 0.8175135358589074,
    "share_brightness_colour": 0.8954017697962015,
-   "share_global": 0.9128216353393818
+   "share_global": 0.9128216353393818,
+   "geometric_share_brightness": 0.6515640361900817,
+   "geometric_share_global": 0.8446961452761718
   },
   "lolv2_real": {
    "mse": {
@@ -230,7 +264,9 @@
    },
    "share_brightness": 0.8953942997395152,
    "share_brightness_colour": 0.9418980208419421,
-   "share_global": 0.9599191724181244
+   "share_global": 0.9599191724181244,
+   "geometric_share_brightness": 0.8745772300019199,
+   "geometric_share_global": 0.9516988708958967
   }
  },
  "DDA-LFNet": {
@@ -244,7 +280,9 @@
    },
    "share_brightness": 0.6608749221367467,
    "share_brightness_colour": 0.8401456393032011,
-   "share_global": 0.8472926433171618
+   "share_global": 0.8472926433171618,
+   "geometric_share_brightness": 0.5664953384633882,
+   "geometric_share_global": 0.8070388360974287
   },
   "lolv2_real": {
    "mse": {
@@ -256,7 +294,9 @@
    },
    "share_brightness": 0.87628924075242,
    "share_brightness_colour": 0.9336302878219097,
-   "share_global": 0.9490071518284815
+   "share_global": 0.9490071518284815,
+   "geometric_share_brightness": 0.8408620008486848,
+   "geometric_share_global": 0.9334708922712178
   }
  }
 }
