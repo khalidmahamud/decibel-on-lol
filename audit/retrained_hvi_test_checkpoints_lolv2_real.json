@@ -1,0 +1,707 @@
+{
+ "method": "hvi_cidnet",
+ "variant": "raw",
+ "dataset": "lolv2_real",
+ "checkpoints": [
+  {
+   "checkpoint": "epoch_10.pth",
+   "epoch": 10,
+   "psnr": 18.923873887842102,
+   "ssim": 0.7756393239563337,
+   "psnr_gtmean": 25.63718098612019
+  },
+  {
+   "checkpoint": "epoch_20.pth",
+   "epoch": 20,
+   "psnr": 18.363096450364033,
+   "ssim": 0.7835058107504321,
+   "psnr_gtmean": 25.966256524913966
+  },
+  {
+   "checkpoint": "epoch_30.pth",
+   "epoch": 30,
+   "psnr": 18.64200256208982,
+   "ssim": 0.7893208973622435,
+   "psnr_gtmean": 26.495933657900405
+  },
+  {
+   "checkpoint": "epoch_40.pth",
+   "epoch": 40,
+   "psnr": 20.687531196783837,
+   "ssim": 0.8089772812265065,
+   "psnr_gtmean": 27.296882604595197
+  },
+  {
+   "checkpoint": "epoch_50.pth",
+   "epoch": 50,
+   "psnr": 18.428335510408388,
+   "ssim": 0.7942004350963581,
+   "psnr_gtmean": 26.570955977056283
+  },
+  {
+   "checkpoint": "epoch_60.pth",
+   "epoch": 60,
+   "psnr": 20.505884268256377,
+   "ssim": 0.8145604296806388,
+   "psnr_gtmean": 27.075262052977326
+  },
+  {
+   "checkpoint": "epoch_70.pth",
+   "epoch": 70,
+   "psnr": 19.208037327584908,
+   "ssim": 0.8045937651247632,
+   "psnr_gtmean": 26.838336595627776
+  },
+  {
+   "checkpoint": "epoch_80.pth",
+   "epoch": 80,
+   "psnr": 19.605787355335625,
+   "ssim": 0.80928504519976,
+   "psnr_gtmean": 27.169048309376667
+  },
+  {
+   "checkpoint": "epoch_90.pth",
+   "epoch": 90,
+   "psnr": 20.131725905145142,
+   "ssim": 0.8225164687618779,
+   "psnr_gtmean": 27.42836473927824
+  },
+  {
+   "checkpoint": "epoch_100.pth",
+   "epoch": 100,
+   "psnr": 19.917108144044956,
+   "ssim": 0.8217442713219829,
+   "psnr_gtmean": 27.096593835711857
+  },
+  {
+   "checkpoint": "epoch_110.pth",
+   "epoch": 110,
+   "psnr": 18.39932207679327,
+   "ssim": 0.8003702012839337,
+   "psnr_gtmean": 27.014678905324654
+  },
+  {
+   "checkpoint": "epoch_120.pth",
+   "epoch": 120,
+   "psnr": 20.879204032795595,
+   "ssim": 0.8319134943867021,
+   "psnr_gtmean": 27.45395106038401
+  },
+  {
+   "checkpoint": "epoch_130.pth",
+   "epoch": 130,
+   "psnr": 19.596882129004044,
+   "ssim": 0.8211242060413239,
+   "psnr_gtmean": 26.904563814827533
+  },
+  {
+   "checkpoint": "epoch_140.pth",
+   "epoch": 140,
+   "psnr": 18.662596048239482,
+   "ssim": 0.8143731959259017,
+   "psnr_gtmean": 27.411384131716133
+  },
+  {
+   "checkpoint": "epoch_150.pth",
+   "epoch": 150,
+   "psnr": 19.900022239635074,
+   "ssim": 0.8218130430022943,
+   "psnr_gtmean": 27.52149190919717
+  },
+  {
+   "checkpoint": "epoch_160.pth",
+   "epoch": 160,
+   "psnr": 19.249813573289206,
+   "ssim": 0.816147800825399,
+   "psnr_gtmean": 27.44827894253459
+  },
+  {
+   "checkpoint": "epoch_170.pth",
+   "epoch": 170,
+   "psnr": 17.556547403681023,
+   "ssim": 0.8026074143133671,
+   "psnr_gtmean": 27.12421192294455
+  },
+  {
+   "checkpoint": "epoch_180.pth",
+   "epoch": 180,
+   "psnr": 18.061138841826857,
+   "ssim": 0.8087631436611566,
+   "psnr_gtmean": 27.076933174037162
+  },
+  {
+   "checkpoint": "epoch_190.pth",
+   "epoch": 190,
+   "psnr": 20.021166803682643,
+   "ssim": 0.824058191881154,
+   "psnr_gtmean": 27.447141076849885
+  },
+  {
+   "checkpoint": "epoch_200.pth",
+   "epoch": 200,
+   "psnr": 18.997975127146994,
+   "ssim": 0.8118230657488691,
+   "psnr_gtmean": 27.197577598662896
+  },
+  {
+   "checkpoint": "epoch_210.pth",
+   "epoch": 210,
+   "psnr": 19.59833297766663,
+   "ssim": 0.8244220947208853,
+   "psnr_gtmean": 27.370592052814445
+  },
+  {
+   "checkpoint": "epoch_220.pth",
+   "epoch": 220,
+   "psnr": 20.4083395386356,
+   "ssim": 0.8298593220671451,
+   "psnr_gtmean": 27.502247068725033
+  },
+  {
+   "checkpoint": "epoch_230.pth",
+   "epoch": 230,
+   "psnr": 19.73053128964195,
+   "ssim": 0.8262719586946429,
+   "psnr_gtmean": 27.34486928290196
+  },
+  {
+   "checkpoint": "epoch_240.pth",
+   "epoch": 240,
+   "psnr": 18.891673750574867,
+   "ssim": 0.8151212101566966,
+   "psnr_gtmean": 27.08033040226743
+  },
+  {
+   "checkpoint": "epoch_250.pth",
+   "epoch": 250,
+   "psnr": 20.038930927604753,
+   "ssim": 0.830671585532335,
+   "psnr_gtmean": 27.532954159130114
+  },
+  {
+   "checkpoint": "epoch_260.pth",
+   "epoch": 260,
+   "psnr": 20.261474249294594,
+   "ssim": 0.831413489251689,
+   "psnr_gtmean": 27.33037910288478
+  },
+  {
+   "checkpoint": "epoch_270.pth",
+   "epoch": 270,
+   "psnr": 19.25367516630419,
+   "ssim": 0.8228802980769079,
+   "psnr_gtmean": 27.155762749995016
+  },
+  {
+   "checkpoint": "epoch_280.pth",
+   "epoch": 280,
+   "psnr": 19.994887382698124,
+   "ssim": 0.832875151946492,
+   "psnr_gtmean": 27.676072340432157
+  },
+  {
+   "checkpoint": "epoch_290.pth",
+   "epoch": 290,
+   "psnr": 19.15275294138574,
+   "ssim": 0.8253377775340052,
+   "psnr_gtmean": 27.478121596128716
+  },
+  {
+   "checkpoint": "epoch_300.pth",
+   "epoch": 300,
+   "psnr": 19.298324280835345,
+   "ssim": 0.827955263242197,
+   "psnr_gtmean": 27.53576866432745
+  },
+  {
+   "checkpoint": "epoch_310.pth",
+   "epoch": 310,
+   "psnr": 19.26850349101963,
+   "ssim": 0.8248738648456931,
+   "psnr_gtmean": 27.46506543353404
+  },
+  {
+   "checkpoint": "epoch_320.pth",
+   "epoch": 320,
+   "psnr": 18.99448139536948,
+   "ssim": 0.8230450720594089,
+   "psnr_gtmean": 27.099822213470063
+  },
+  {
+   "checkpoint": "epoch_330.pth",
+   "epoch": 330,
+   "psnr": 20.12197333159346,
+   "ssim": 0.8332970477446664,
+   "psnr_gtmean": 27.191036507594276
+  },
+  {
+   "checkpoint": "epoch_340.pth",
+   "epoch": 340,
+   "psnr": 19.93319983622301,
+   "ssim": 0.8340076491992384,
+   "psnr_gtmean": 27.607809145454677
+  },
+  {
+   "checkpoint": "epoch_350.pth",
+   "epoch": 350,
+   "psnr": 17.69012444505675,
+   "ssim": 0.807160250447891,
+   "psnr_gtmean": 27.215624420607888
+  },
+  {
+   "checkpoint": "epoch_360.pth",
+   "epoch": 360,
+   "psnr": 20.355582674270963,
+   "ssim": 0.8340399128886195,
+   "psnr_gtmean": 27.6443641072938
+  },
+  {
+   "checkpoint": "epoch_370.pth",
+   "epoch": 370,
+   "psnr": 18.681875389221222,
+   "ssim": 0.8213949115601626,
+   "psnr_gtmean": 27.260414090983787
+  },
+  {
+   "checkpoint": "epoch_380.pth",
+   "epoch": 380,
+   "psnr": 19.027463930286228,
+   "ssim": 0.8247005085569461,
+   "psnr_gtmean": 27.493524444404486
+  },
+  {
+   "checkpoint": "epoch_390.pth",
+   "epoch": 390,
+   "psnr": 19.950250727263462,
+   "ssim": 0.8342824388368608,
+   "psnr_gtmean": 27.390070448452494
+  },
+  {
+   "checkpoint": "epoch_400.pth",
+   "epoch": 400,
+   "psnr": 19.865197584692407,
+   "ssim": 0.8315010373602117,
+   "psnr_gtmean": 27.419860913981
+  },
+  {
+   "checkpoint": "epoch_410.pth",
+   "epoch": 410,
+   "psnr": 17.94896056850266,
+   "ssim": 0.8157659420685077,
+   "psnr_gtmean": 27.253454740610685
+  },
+  {
+   "checkpoint": "epoch_420.pth",
+   "epoch": 420,
+   "psnr": 19.2887916793474,
+   "ssim": 0.8264834350879683,
+   "psnr_gtmean": 27.020572647724272
+  },
+  {
+   "checkpoint": "epoch_430.pth",
+   "epoch": 430,
+   "psnr": 18.774400298619124,
+   "ssim": 0.8224214767409408,
+   "psnr_gtmean": 27.325387457168695
+  },
+  {
+   "checkpoint": "epoch_440.pth",
+   "epoch": 440,
+   "psnr": 18.758973174482488,
+   "ssim": 0.8232117669345952,
+   "psnr_gtmean": 27.11769208307742
+  },
+  {
+   "checkpoint": "epoch_450.pth",
+   "epoch": 450,
+   "psnr": 18.84580536560561,
+   "ssim": 0.8238637947462832,
+   "psnr_gtmean": 27.350961310057937
+  },
+  {
+   "checkpoint": "epoch_460.pth",
+   "epoch": 460,
+   "psnr": 18.689906306154988,
+   "ssim": 0.8216483693701615,
+   "psnr_gtmean": 27.254206432858158
+  },
+  {
+   "checkpoint": "epoch_470.pth",
+   "epoch": 470,
+   "psnr": 19.394585571293803,
+   "ssim": 0.8297686010458183,
+   "psnr_gtmean": 27.26891042394657
+  },
+  {
+   "checkpoint": "epoch_480.pth",
+   "epoch": 480,
+   "psnr": 18.899714475684256,
+   "ssim": 0.8251409284094907,
+   "psnr_gtmean": 27.274630208341776
+  },
+  {
+   "checkpoint": "epoch_490.pth",
+   "epoch": 490,
+   "psnr": 19.225456130279518,
+   "ssim": 0.8235692714556714,
+   "psnr_gtmean": 27.29277258381897
+  },
+  {
+   "checkpoint": "epoch_500.pth",
+   "epoch": 500,
+   "psnr": 18.74154332482705,
+   "ssim": 0.8241113818270247,
+   "psnr_gtmean": 27.45710842811604
+  },
+  {
+   "checkpoint": "epoch_510.pth",
+   "epoch": 510,
+   "psnr": 18.940220805247694,
+   "ssim": 0.8237961398942002,
+   "psnr_gtmean": 27.017105298142038
+  },
+  {
+   "checkpoint": "epoch_520.pth",
+   "epoch": 520,
+   "psnr": 18.999122659762126,
+   "ssim": 0.8269960889198515,
+   "psnr_gtmean": 27.35694168561189
+  },
+  {
+   "checkpoint": "epoch_530.pth",
+   "epoch": 530,
+   "psnr": 19.174014372755916,
+   "ssim": 0.827296650530872,
+   "psnr_gtmean": 27.29289105501211
+  },
+  {
+   "checkpoint": "epoch_540.pth",
+   "epoch": 540,
+   "psnr": 19.290312074496516,
+   "ssim": 0.8282988250028832,
+   "psnr_gtmean": 27.302125587532757
+  },
+  {
+   "checkpoint": "epoch_550.pth",
+   "epoch": 550,
+   "psnr": 19.618016508672337,
+   "ssim": 0.8312770892304938,
+   "psnr_gtmean": 27.495389647142037
+  },
+  {
+   "checkpoint": "epoch_560.pth",
+   "epoch": 560,
+   "psnr": 18.63582464743832,
+   "ssim": 0.8238279569261199,
+   "psnr_gtmean": 27.24124927527328
+  },
+  {
+   "checkpoint": "epoch_570.pth",
+   "epoch": 570,
+   "psnr": 18.729248311170416,
+   "ssim": 0.8240881380860311,
+   "psnr_gtmean": 27.309407996147858
+  },
+  {
+   "checkpoint": "epoch_580.pth",
+   "epoch": 580,
+   "psnr": 19.505205517816044,
+   "ssim": 0.830311780474886,
+   "psnr_gtmean": 27.337663351301035
+  },
+  {
+   "checkpoint": "epoch_590.pth",
+   "epoch": 590,
+   "psnr": 19.5036831953259,
+   "ssim": 0.8327222709581938,
+   "psnr_gtmean": 27.50681065749763
+  },
+  {
+   "checkpoint": "epoch_600.pth",
+   "epoch": 600,
+   "psnr": 18.85052332305743,
+   "ssim": 0.8256173698160879,
+   "psnr_gtmean": 27.227261871098158
+  },
+  {
+   "checkpoint": "epoch_610.pth",
+   "epoch": 610,
+   "psnr": 19.067847464093113,
+   "ssim": 0.8280108018433187,
+   "psnr_gtmean": 27.35550543691686
+  },
+  {
+   "checkpoint": "epoch_620.pth",
+   "epoch": 620,
+   "psnr": 19.028616246208795,
+   "ssim": 0.8289502446932395,
+   "psnr_gtmean": 27.364254727397462
+  },
+  {
+   "checkpoint": "epoch_630.pth",
+   "epoch": 630,
+   "psnr": 19.13638696122863,
+   "ssim": 0.8294843338620673,
+   "psnr_gtmean": 27.33174003133268
+  },
+  {
+   "checkpoint": "epoch_640.pth",
+   "epoch": 640,
+   "psnr": 19.34768436935265,
+   "ssim": 0.830476168625614,
+   "psnr_gtmean": 27.487655676189142
+  },
+  {
+   "checkpoint": "epoch_650.pth",
+   "epoch": 650,
+   "psnr": 19.8960671379665,
+   "ssim": 0.8371778586553773,
+   "psnr_gtmean": 27.733260206741473
+  },
+  {
+   "checkpoint": "epoch_660.pth",
+   "epoch": 660,
+   "psnr": 19.400689349272522,
+   "ssim": 0.8330758599532261,
+   "psnr_gtmean": 27.57600207967595
+  },
+  {
+   "checkpoint": "epoch_670.pth",
+   "epoch": 670,
+   "psnr": 18.823065928245825,
+   "ssim": 0.8277699847238792,
+   "psnr_gtmean": 27.46236361536374
+  },
+  {
+   "checkpoint": "epoch_680.pth",
+   "epoch": 680,
+   "psnr": 18.84251830535243,
+   "ssim": 0.827811425487019,
+   "psnr_gtmean": 27.347463569280453
+  },
+  {
+   "checkpoint": "epoch_690.pth",
+   "epoch": 690,
+   "psnr": 19.240925057168187,
+   "ssim": 0.831641672772968,
+   "psnr_gtmean": 27.49888493492491
+  },
+  {
+   "checkpoint": "epoch_700.pth",
+   "epoch": 700,
+   "psnr": 19.19155842202599,
+   "ssim": 0.8297812180284134,
+   "psnr_gtmean": 27.56008263468553
+  },
+  {
+   "checkpoint": "epoch_710.pth",
+   "epoch": 710,
+   "psnr": 19.026200682592233,
+   "ssim": 0.827550843371768,
+   "psnr_gtmean": 27.390978811150607
+  },
+  {
+   "checkpoint": "epoch_720.pth",
+   "epoch": 720,
+   "psnr": 18.949091798967018,
+   "ssim": 0.827795393372006,
+   "psnr_gtmean": 27.438415627428206
+  },
+  {
+   "checkpoint": "epoch_730.pth",
+   "epoch": 730,
+   "psnr": 18.89178326409679,
+   "ssim": 0.8273131135531044,
+   "psnr_gtmean": 27.368009021092472
+  },
+  {
+   "checkpoint": "epoch_740.pth",
+   "epoch": 740,
+   "psnr": 18.73603461728037,
+   "ssim": 0.82527764411641,
+   "psnr_gtmean": 27.44049495805716
+  },
+  {
+   "checkpoint": "epoch_750.pth",
+   "epoch": 750,
+   "psnr": 19.176512652987892,
+   "ssim": 0.828722553698816,
+   "psnr_gtmean": 27.28652486795949
+  },
+  {
+   "checkpoint": "epoch_760.pth",
+   "epoch": 760,
+   "psnr": 19.028807451289946,
+   "ssim": 0.828326198313885,
+   "psnr_gtmean": 27.4252222144065
+  },
+  {
+   "checkpoint": "epoch_770.pth",
+   "epoch": 770,
+   "psnr": 18.878252775679233,
+   "ssim": 0.8275890260329877,
+   "psnr_gtmean": 27.415178644497665
+  },
+  {
+   "checkpoint": "epoch_780.pth",
+   "epoch": 780,
+   "psnr": 19.25951075783317,
+   "ssim": 0.8308902570663688,
+   "psnr_gtmean": 27.582685336146326
+  },
+  {
+   "checkpoint": "epoch_790.pth",
+   "epoch": 790,
+   "psnr": 18.9834284681074,
+   "ssim": 0.8289555953693915,
+   "psnr_gtmean": 27.439620958523527
+  },
+  {
+   "checkpoint": "epoch_800.pth",
+   "epoch": 800,
+   "psnr": 18.866935220741844,
+   "ssim": 0.8274735322244936,
+   "psnr_gtmean": 27.45114537899669
+  },
+  {
+   "checkpoint": "epoch_810.pth",
+   "epoch": 810,
+   "psnr": 18.757145381147062,
+   "ssim": 0.8263037765870136,
+   "psnr_gtmean": 27.427095911017044
+  },
+  {
+   "checkpoint": "epoch_820.pth",
+   "epoch": 820,
+   "psnr": 18.993917273892155,
+   "ssim": 0.8282257557929533,
+   "psnr_gtmean": 27.465708633429003
+  },
+  {
+   "checkpoint": "epoch_830.pth",
+   "epoch": 830,
+   "psnr": 19.035882474169124,
+   "ssim": 0.8278558478132547,
+   "psnr_gtmean": 27.42956690098476
+  },
+  {
+   "checkpoint": "epoch_840.pth",
+   "epoch": 840,
+   "psnr": 19.011754625896593,
+   "ssim": 0.829078956816059,
+   "psnr_gtmean": 27.50343774262103
+  },
+  {
+   "checkpoint": "epoch_850.pth",
+   "epoch": 850,
+   "psnr": 19.11656292290089,
+   "ssim": 0.8295960656689008,
+   "psnr_gtmean": 27.466661698513963
+  },
+  {
+   "checkpoint": "epoch_860.pth",
+   "epoch": 860,
+   "psnr": 19.25050148833073,
+   "ssim": 0.8309115325220456,
+   "psnr_gtmean": 27.514927135453526
+  },
+  {
+   "checkpoint": "epoch_870.pth",
+   "epoch": 870,
+   "psnr": 18.93534503404939,
+   "ssim": 0.8279086082175275,
+   "psnr_gtmean": 27.49024985140768
+  },
+  {
+   "checkpoint": "epoch_880.pth",
+   "epoch": 880,
+   "psnr": 19.06599206510953,
+   "ssim": 0.8289983900631103,
+   "psnr_gtmean": 27.49976703528707
+  },
+  {
+   "checkpoint": "epoch_890.pth",
+   "epoch": 890,
+   "psnr": 19.154880157756327,
+   "ssim": 0.8298500152420131,
+   "psnr_gtmean": 27.50394897275238
+  },
+  {
+   "checkpoint": "epoch_900.pth",
+   "epoch": 900,
+   "psnr": 19.18300364924472,
+   "ssim": 0.8302531654384794,
+   "psnr_gtmean": 27.525038747814165
+  },
+  {
+   "checkpoint": "epoch_910.pth",
+   "epoch": 910,
+   "psnr": 19.07845836795231,
+   "ssim": 0.8297233894085371,
+   "psnr_gtmean": 27.516122010907843
+  },
+  {
+   "checkpoint": "epoch_920.pth",
+   "epoch": 920,
+   "psnr": 19.11464725799811,
+   "ssim": 0.8298864493430577,
+   "psnr_gtmean": 27.53195225647497
+  },
+  {
+   "checkpoint": "epoch_930.pth",
+   "epoch": 930,
+   "psnr": 19.058345073758343,
+   "ssim": 0.8294320480272843,
+   "psnr_gtmean": 27.488593237038117
+  },
+  {
+   "checkpoint": "epoch_940.pth",
+   "epoch": 940,
+   "psnr": 19.065172662963413,
+   "ssim": 0.82961004813084,
+   "psnr_gtmean": 27.49925770217742
+  },
+  {
+   "checkpoint": "epoch_950.pth",
+   "epoch": 950,
+   "psnr": 19.17039586290289,
+   "ssim": 0.8302460006881617,
+   "psnr_gtmean": 27.516007089741137
+  },
+  {
+   "checkpoint": "epoch_960.pth",
+   "epoch": 960,
+   "psnr": 19.095637092138624,
+   "ssim": 0.829541634606114,
+   "psnr_gtmean": 27.498074344110346
+  },
+  {
+   "checkpoint": "epoch_970.pth",
+   "epoch": 970,
+   "psnr": 19.120263443688913,
+   "ssim": 0.8297396200900498,
+   "psnr_gtmean": 27.507829926458676
+  },
+  {
+   "checkpoint": "epoch_980.pth",
+   "epoch": 980,
+   "psnr": 19.10063293733615,
+   "ssim": 0.8297711734492158,
+   "psnr_gtmean": 27.522646567048245
+  },
+  {
+   "checkpoint": "epoch_990.pth",
+   "epoch": 990,
+   "psnr": 19.107483083486503,
+   "ssim": 0.8297993643540365,
+   "psnr_gtmean": 27.517135436395762
+  },
+  {
+   "checkpoint": "epoch_1000.pth",
+   "epoch": 1000,
+   "psnr": 19.11760820992386,
+   "ssim": 0.8299381072484248,
+   "psnr_gtmean": 27.522738794489264
+  }
+ ]
+}
