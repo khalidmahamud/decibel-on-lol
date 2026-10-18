@@ -102,6 +102,21 @@ def hvi_cidnet(code_root, dataset):
     sys.path.insert(0, repo)
     from net.CIDNet import CIDNet
     variants = {}
+    if WEIGHT_OVERRIDES.get('hvi_cidnet'):   # retrained weights (an epoch_*.pth of its train.py): one model, with
+        model = CIDNet().eval()               # the official test-time factor of the dataset and without it
+        model.load_state_dict(_state(WEIGHT_OVERRIDES['hvi_cidnet']))
+
+        def official(x, m=model):
+            if dataset == 'lolv1':
+                m.trans.gated, m.trans.gated2 = True, False
+            else:
+                m.trans.gated, m.trans.gated2, m.trans.alpha = False, True, 0.80
+            return pad8(m, x)
+
+        def raw(x, m=model):
+            m.trans.gated, m.trans.gated2, m.trans.alpha = False, False, 1.0
+            return pad8(m, x)
+        return {'official': official, 'raw': raw}
     if dataset == 'lolv1':
         for tag, hub in [('wperc', 'Fediory/HVI-CIDNet-LOLv1-wperc'), ('woperc', 'Fediory/HVI-CIDNet-LOLv1-woperc')]:
             model = CIDNet.from_pretrained(hub).eval()

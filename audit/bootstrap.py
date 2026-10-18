@@ -135,6 +135,30 @@ def main():
             ours = np.array([[per_image_csv(f, key)[k] for k in files] for f in final])
             rf = per_image_csv(f'{RUNS}/run12c/retrained/retinexformer_retrained_final150k_lolv2_real_per_image.csv', key)
             out[f'lolv2_A_final_minus_retinexformer_final_{key}'] = boot(ours, [[rf[f] for f in files]], groups)
+    # baselines retrained under our protocol in notebooks/kaggle_protocol_retrain.ipynb (one run each), scored by
+    # scripts/score_outputs.py into kaggle_runs/run24protocol/retrained/scores: HVI-CIDNet without its test-set factor
+    # on both test sets, Retinexformer on LOLv1; DDA-LFNet validation-selected against their validation-selected
+    # checkpoints, DDA-LFNet final against their final checkpoints
+    rt = f'{RUNS}/run24protocol/retrained/scores'
+    ours_final = {'lolv1': lambda key: np.array([[per_image_csv(f'{RUNS}/{r}/results_final/lolv1_final_seed{s}_per_image.csv', key)[f]
+                                                   for f in files1] for r, s in seeds_v1['A']]),
+                  'lolv2_real': lambda key: np.array([[per_image_csv(f, key)[k] for k in files] for f in final])}
+    ours_val = {'lolv1': lambda key: runs_csv(seeds_v1['A'], 'lolv1', files1, key)[0],
+                'lolv2_real': lambda key: runs_csv(seeds, 'lolv2_real', files, key)[0]}
+    for ds, tag, fs, g in (('lolv1', 'lolv1', files1, g1), ('lolv2_real', 'lolv2', files, groups)):
+        for method, stems in (('hvi', ('hvi_cidnet_retrained_val_raw', 'hvi_cidnet_retrained_final_raw')),
+                              ('retinexformer', ('retinexformer_retrained', 'retinexformer_retrained_final150k'))):
+            if ds == 'lolv2_real' and method == 'retinexformer':
+                continue                                          # above (run12c)
+            for rule, stem in zip(('val', 'final'), stems):
+                path = f'{rt}/{stem}_{ds}_per_image.csv'
+                if not os.path.isfile(path):
+                    continue
+                for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean'):
+                    them = per_image_csv(path, key)
+                    ours = ours_val[ds](key) if rule == 'val' else ours_final[ds](key)
+                    name = f'{tag}_A_minus_{method}_{rule}_{key}' if rule == 'val' else f'{tag}_A_final_minus_{method}_final_{key}'
+                    out[name] = boot(ours, [[them[f] for f in fs]], g)
 
     # brightness control: native control minus gamma after the fact, and minus gain (GT-mean), per seed and image
     for model in ('A', 'C'):

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
-"""Score saved checkpoints of a retrained baseline (IAT or MobileIE, baselines/retrain/prepare_small.py) on a test
-set, for the selection analysis only: per checkpoint, the mean PSNR, SSIM and GT-mean PSNR, computed as by
+"""Score saved checkpoints of a retrained baseline (IAT or MobileIE, baselines/retrain/prepare_small.py; HVI-CIDNet,
+baselines/retrain/prepare_hvi.py, with --variant raw or official) on a test set, for the selection analysis only: per checkpoint, the mean PSNR, SSIM and GT-mean PSNR, computed as by
 scripts/score_outputs.py (outputs quantised to 8 bits, native resolution, per-image mean).
 
     python baselines/retrain/score_checkpoints.py --method iat --dataset lolv1 --code_root <repos> \
@@ -32,13 +32,14 @@ def number(path):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument('--method', required=True, choices=['iat', 'mobileie'])
+    p.add_argument('--method', required=True, choices=['iat', 'mobileie', 'hvi_cidnet'])
     p.add_argument('--dataset', required=True, choices=['lolv1', 'lolv2_real'])
     p.add_argument('--code_root', required=True)
     p.add_argument('--checkpoints', required=True, help='glob of checkpoint files')
     p.add_argument('--low', required=True)
     p.add_argument('--high', required=True)
     p.add_argument('--output', required=True)
+    p.add_argument('--variant', default='official', help="hvi_cidnet: 'raw' (without its test-set factor) or 'official'")
     args = p.parse_args()
     torch.set_grad_enabled(False)
     gts = {pair_key(f): f for f in list_images(args.high)}
@@ -49,7 +50,7 @@ def main():
     rows = []
     for ck in sorted(glob.glob(args.checkpoints), key=number):
         rb.WEIGHT_OVERRIDES[args.method] = ck
-        fn = getattr(rb, args.method)(args.code_root, args.dataset)['official']
+        fn = getattr(rb, args.method)(args.code_root, args.dataset)[args.variant]
         per = []
         for k in keys:
             out = (fn(xs[k]).clamp(0, 1) * 255).round() / 255          # as saved by run_baselines.save_image
@@ -61,7 +62,7 @@ def main():
         print(f"{rows[-1]['checkpoint']:24s} PSNR {rows[-1]['psnr']:.2f}  SSIM {rows[-1]['ssim']:.3f}  "
               f"GT-mean {rows[-1]['psnr_gtmean']:.2f}", flush=True)
     with open(args.output, 'w') as fh:
-        json.dump({'method': args.method, 'dataset': args.dataset, 'checkpoints': rows}, fh, indent=1)
+        json.dump({'method': args.method, 'variant': args.variant, 'dataset': args.dataset, 'checkpoints': rows}, fh, indent=1)
 
 
 if __name__ == '__main__':

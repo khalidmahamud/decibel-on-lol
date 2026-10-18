@@ -3,7 +3,7 @@
 seed variance corrected; audit/bootstrap.py) for every comparison quoted in the results. Intervals with a bound within
 0.1 dB (0.001 for SSIM and LPIPS) of zero, as printed, are marked as borderline (dagger).
 
-    python audit/intervals_table.py [audit/bootstrap.json] [--part 1|2]   # 1: models and splits, 2: control, Retinexformer
+    python audit/intervals_table.py [audit/bootstrap.json] [--part 1|2]   # 1: models and splits, 2: control, retrained baselines
 """
 import json
 import os
@@ -87,6 +87,30 @@ ROWS = [  # (group, comparison, data, metric, key)
     ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both final', 'v2', 'SSIM', 'lolv2_A_final_minus_retinexformer_final_ssim'),
     ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both final', 'v2', 'LPIPS', 'lolv2_A_final_minus_retinexformer_final_lpips'),
     ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both final', 'v2', 'GT-mean', 'lolv2_A_final_minus_retinexformer_final_psnr_gtmean'),
+    ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both validation-selected', 'v1', 'PSNR', 'lolv1_A_minus_retinexformer_val_psnr'),
+    ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both validation-selected', 'v1', 'SSIM', 'lolv1_A_minus_retinexformer_val_ssim'),
+    ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both validation-selected', 'v1', 'LPIPS', 'lolv1_A_minus_retinexformer_val_lpips'),
+    ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both validation-selected', 'v1', 'GT-mean', 'lolv1_A_minus_retinexformer_val_psnr_gtmean'),
+    ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both final', 'v1', 'PSNR', 'lolv1_A_final_minus_retinexformer_final_psnr'),
+    ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both final', 'v1', 'SSIM', 'lolv1_A_final_minus_retinexformer_final_ssim'),
+    ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both final', 'v1', 'LPIPS', 'lolv1_A_final_minus_retinexformer_final_lpips'),
+    ('Retinexformer', 'DDA-LFNet $-$ Retinexformer, both final', 'v1', 'GT-mean', 'lolv1_A_final_minus_retinexformer_final_psnr_gtmean'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both validation-selected', 'v1', 'PSNR', 'lolv1_A_minus_hvi_val_psnr'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both validation-selected', 'v1', 'SSIM', 'lolv1_A_minus_hvi_val_ssim'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both validation-selected', 'v1', 'LPIPS', 'lolv1_A_minus_hvi_val_lpips'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both validation-selected', 'v1', 'GT-mean', 'lolv1_A_minus_hvi_val_psnr_gtmean'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both final', 'v1', 'PSNR', 'lolv1_A_final_minus_hvi_final_psnr'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both final', 'v1', 'SSIM', 'lolv1_A_final_minus_hvi_final_ssim'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both final', 'v1', 'LPIPS', 'lolv1_A_final_minus_hvi_final_lpips'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both final', 'v1', 'GT-mean', 'lolv1_A_final_minus_hvi_final_psnr_gtmean'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both validation-selected', 'v2', 'PSNR', 'lolv2_A_minus_hvi_val_psnr'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both validation-selected', 'v2', 'SSIM', 'lolv2_A_minus_hvi_val_ssim'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both validation-selected', 'v2', 'LPIPS', 'lolv2_A_minus_hvi_val_lpips'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both validation-selected', 'v2', 'GT-mean', 'lolv2_A_minus_hvi_val_psnr_gtmean'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both final', 'v2', 'PSNR', 'lolv2_A_final_minus_hvi_final_psnr'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both final', 'v2', 'SSIM', 'lolv2_A_final_minus_hvi_final_ssim'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both final', 'v2', 'LPIPS', 'lolv2_A_final_minus_hvi_final_lpips'),
+    ('HVI-CIDNet (raw)', 'DDA-LFNet $-$ HVI-CIDNet, both final', 'v2', 'GT-mean', 'lolv2_A_final_minus_hvi_final_psnr_gtmean'),
 ]
 
 
@@ -94,7 +118,7 @@ def fmt(v, metric):
     return f'{v:+.3f}' if metric in ('SSIM', 'LPIPS') else f'{v:+.2f}'
 
 
-PART2 = ('Control', 'Retinexformer')
+PART2 = ('Control', 'Retinexformer', 'HVI-CIDNet (raw)')
 
 
 def main(path=os.path.join(ROOT, 'audit', 'bootstrap.json'), part=None):
