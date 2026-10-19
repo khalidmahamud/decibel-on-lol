@@ -32,7 +32,8 @@ RETRAINED = [('Retinexformer, retrained (val.-selected)', 'retinexformer_retrain
              ('HVI-CIDNet (raw), retrained (val.-selected)', 'hvi_cidnet_retrained_val_raw', 1.976, 8.18),
              ('HVI-CIDNet (raw), retrained (final, 1000 ep.)', 'hvi_cidnet_retrained_final_raw', 1.976, 8.18)]
 # further runs of a retrained baseline (summary stems with the dataset); a row with several runs gives their mean and
-# standard deviation, as for ours: Retinexformer on LOLv2-Real, run 2 (same seed 100) and run 3 (seed 200)
+# standard deviation over seeds, as for ours: Retinexformer on LOLv2-Real, run 2 (same seed 100 as run 1, so the two are
+# averaged into one seed) and run 3 (seed 200)
 MORE_RUNS = {('retinexformer_retrained', 'lolv2_real'): ['retinexformer_run2_val_lolv2_real', 'retinexformer_run3_val_lolv2_real'],
              ('retinexformer_retrained_final150k', 'lolv2_real'): ['retinexformer_run2_final_lolv2_real',
                                                                    'retinexformer_run3_final_lolv2_real']}
@@ -68,6 +69,8 @@ def main():
             rs = [r for r in rs if r]
             for k in KEYS:
                 v = np.array([r[k] for r in rs])
+                if len(v) == 3:                     # Retinexformer: runs 1 and 2 share a seed, so mean and sd over the two seeds
+                    v = np.array([(v[0] + v[1]) / 2, v[2]])
                 cells.append(fmt(v.mean() if len(v) else None, k) +
                              (f"$\\pm${v.std(ddof=1):.{3 if k in ('ssim', 'lpips') else 2}f}" if len(v) > 1 else ''))
         print(f"{label} & {par:.2f} & {mac:.2f} & " + ' & '.join(cells) + ' \\\\')

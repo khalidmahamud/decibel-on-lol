@@ -902,6 +902,27 @@
    3
   ]
  },
+ "lolv2_A_minus_retinexformer2s_val_psnr": {
+  "mean": -0.8317191212759196,
+  "ci95": [
+   -2.298091198305408,
+   0.47425558259320577
+  ],
+  "ci95_uncorrected": [
+   -2.0028601386653397,
+   0.2090428361405567
+  ],
+  "ci95_scenes_only": [
+   -1.5111693154796781,
+   -0.15690607250219532
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   2
+  ]
+ },
  "lolv2_A_minus_retinexformer3_val_ssim": {
   "mean": 0.00886301001897103,
   "ci95": [
@@ -921,6 +942,27 @@
   "n_seeds": [
    3,
    3
+  ]
+ },
+ "lolv2_A_minus_retinexformer2s_val_ssim": {
+  "mean": 0.007090726843110383,
+  "ci95": [
+   -0.009608924640534868,
+   0.02231823433015624
+  ],
+  "ci95_uncorrected": [
+   -0.006966245985321264,
+   0.01982040465015966
+  ],
+  "ci95_scenes_only": [
+   -0.0027654694341313927,
+   0.015992093381813677
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   2
   ]
  },
  "lolv2_A_minus_retinexformer3_val_lpips": {
@@ -944,6 +986,27 @@
    3
   ]
  },
+ "lolv2_A_minus_retinexformer2s_val_lpips": {
+  "mean": -0.018274698512007793,
+  "ci95": [
+   -0.035724229404320344,
+   1.1513281850552694e-05
+  ],
+  "ci95_uncorrected": [
+   -0.03247031886144452,
+   -0.0028746052847355825
+  ],
+  "ci95_scenes_only": [
+   -0.027761964591065568,
+   -0.008608211121285687
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   2
+  ]
+ },
  "lolv2_A_minus_retinexformer3_val_psnr_gtmean": {
   "mean": 0.022587200672397893,
   "ci95": [
@@ -963,6 +1026,27 @@
   "n_seeds": [
    3,
    3
+  ]
+ },
+ "lolv2_A_minus_retinexformer2s_val_psnr_gtmean": {
+  "mean": -0.022842647084601958,
+  "ci95": [
+   -0.6357089508617323,
+   0.5499645758212014
+  ],
+  "ci95_uncorrected": [
+   -0.5453985625264361,
+   0.47471869634777486
+  ],
+  "ci95_scenes_only": [
+   -0.39853142115569945,
+   0.356060165526516
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   2
   ]
  },
  "lolv2_A_final_minus_retinexformer3_final_psnr": {
@@ -986,6 +1070,27 @@
    3
   ]
  },
+ "lolv2_A_final_minus_retinexformer2s_final_psnr": {
+  "mean": -0.6343715114070286,
+  "ci95": [
+   -2.1166961135328477,
+   0.6788877601166661
+  ],
+  "ci95_uncorrected": [
+   -1.8682319873557611,
+   0.4738938054802414
+  ],
+  "ci95_scenes_only": [
+   -1.4524383903380298,
+   0.2529318180963592
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   2
+  ]
+ },
  "lolv2_A_final_minus_retinexformer3_final_ssim": {
   "mean": -0.008568289329081406,
   "ci95": [
@@ -1005,6 +1110,27 @@
   "n_seeds": [
    3,
    3
+  ]
+ },
+ "lolv2_A_final_minus_retinexformer2s_final_ssim": {
+  "mean": -0.009353534445706739,
+  "ci95": [
+   -0.023452844977145042,
+   0.003165195034333814
+  ],
+  "ci95_uncorrected": [
+   -0.021701536918388307,
+   0.00172809660734734
+  ],
+  "ci95_scenes_only": [
+   -0.01857126218951068,
+   -0.0006340848043409158
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   2
   ]
  },
  "lolv2_A_final_minus_retinexformer3_final_lpips": {
@@ -1028,6 +1154,27 @@
    3
   ]
  },
+ "lolv2_A_final_minus_retinexformer2s_final_lpips": {
+  "mean": -0.0076327324596544115,
+  "ci95": [
+   -0.022238389543806598,
+   0.006975073056243042
+  ],
+  "ci95_uncorrected": [
+   -0.02091213773642727,
+   0.006312821880927065
+  ],
+  "ci95_scenes_only": [
+   -0.01869093922581306,
+   0.00484668129875339
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   2
+  ]
+ },
  "lolv2_A_final_minus_retinexformer3_final_psnr_gtmean": {
   "mean": -0.4771622706287619,
   "ci95": [
@@ -1047,6 +1194,27 @@
   "n_seeds": [
    3,
    3
+  ]
+ },
+ "lolv2_A_final_minus_retinexformer2s_final_psnr_gtmean": {
+  "mean": -0.4956400174933993,
+  "ci95": [
+   -1.1815609599855406,
+   0.11513766490145755
+  ],
+  "ci95_uncorrected": [
+   -1.0922322317159383,
+   0.044223047890339345
+  ],
+  "ci95_scenes_only": [
+   -0.9232219696341741,
+   -0.07503696641193898
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   2
   ]
  },
  "lolv1_A_native_minus_gamma_psnr": {

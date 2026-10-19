@@ -174,6 +174,10 @@ def main():
             ours = ours_val['lolv2_real'](key) if rule == 'val' else ours_final['lolv2_real'](key)
             name = f'lolv2_A_minus_retinexformer3_val_{key}' if rule == 'val' else f'lolv2_A_final_minus_retinexformer3_final_{key}'
             out[name] = boot(ours, [[t[f] for f in files] for t in them], groups)
+            # the same with two seeds: runs 1 and 2 share the official seed 100 and differ only by GPU nondeterminism,
+            # so their per-image mean is one seed, run 3 (seed 200) the other
+            seed100 = [(them[0][f] + them[1][f]) / 2 for f in files]
+            out[name.replace('retinexformer3', 'retinexformer2s')] = boot(ours, [seed100, [them[2][f] for f in files]], groups)
 
     # brightness control: native control minus gamma after the fact, and minus gain (GT-mean), per seed and image
     for model in ('A', 'C'):
