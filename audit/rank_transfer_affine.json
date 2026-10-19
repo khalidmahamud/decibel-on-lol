@@ -79,5 +79,7 @@
   7,
   5
  ],
+ "bootstrap_median": 0.06666666666666667,
+ "bootstrap_fraction_at_or_above_estimate": 0.1466,
  "n_lsrw_pairs": 39
 }

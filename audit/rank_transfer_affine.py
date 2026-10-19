@@ -6,7 +6,9 @@ brightness scale). Here both test sets are scored after a per-image 3x3+bias aff
 "affine" column of the error decomposition, audit/error_decomposition_rgb.py), which removes global brightness and
 colour differences, so that the comparison is of what no global transform of this family corrects. Methods, LSRW
 pairs (the 39 size-matched pairs), statistics and intervals as in audit/rank_transfer.py; DDA-LFNet is the per-image
-mean over its three seeds.
+mean over its three seeds. The output also gives the median of the bootstrap distribution of tau and the share of
+resamples at or above the estimate: with near-tied method means, resampling reorders the ties and pulls tau towards
+zero, so the percentile interval can sit below the estimate.
 
     python audit/rank_transfer_affine.py --scores <eval_state> --data <LLIE_DATASETS> --ours <folder with seed*/{Huawei,Nikon}> \
         --output audit/rank_transfer_affine.json
@@ -23,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'audit'))
 from bootstrap import lolv1_groups  # noqa: E402
 from rank_transfer import SUPERVISED, DUPLICATES, summarise  # noqa: E402
+from scipy.stats import kendalltau  # noqa: E402
 
 OURS = [('run4', 42), ('run7a', 123), ('run7a', 456)]
 CAMS = ('Huawei', 'Nikon')
@@ -70,7 +73,18 @@ def main():
     L.append(np.mean([sum((score(f'{a.ours}/seed{s}/{c}', f'{lsrw}/{c}/high', matched[c], ext[c]) for c in CAMS), [])
                       for _, s in OURS], 0))
     print(f'{"DDA-LFNet":18s} LOLv1 {np.mean(A[-1]):.2f}  LSRW {np.mean(L[-1]):.2f}')
-    o = summarise(np.array(A), np.array(L), names, lolv1_groups([s + '.png' for s in v1]))
+    A, L, g = np.array(A), np.array(L), lolv1_groups([s + '.png' for s in v1])
+    o = summarise(A, L, names, g)
+    # where the estimate lies in the bootstrap distribution (same resampling and seed as summarise)
+    ids = np.unique(g); members = [np.flatnonzero(g == i) for i in ids]; rng = np.random.default_rng(0)
+    t = []
+    for _ in range(10000):
+        ia = np.concatenate([members[i] for i in rng.integers(0, len(ids), len(ids))])
+        il = rng.integers(0, L.shape[1], L.shape[1])
+        t.append(kendalltau(A[:, ia].mean(1), L[:, il].mean(1))[0])
+    t = np.array(t)
+    o.update(bootstrap_median=float(np.median(t)), bootstrap_fraction_at_or_above_estimate=float(np.mean(t >= o['kendall_tau'] - 1e-9)))
+    print(f"bootstrap median {np.median(t):+.2f}; fraction >= estimate {np.mean(t >= o['kendall_tau'] - 1e-9):.3f}")
     o.update(methods=names, n_lsrw_pairs=sum(len(v) for v in matched.values()))
     print(f"affine: tau {o['kendall_tau']:+.2f} [{o['kendall_tau_ci95'][0]:+.2f}, {o['kendall_tau_ci95'][1]:+.2f}]; "
           f"spread ratio {o['spread_ratio']:.2f} [{o['spread_ratio_ci95'][0]:.2f}, {o['spread_ratio_ci95'][1]:.2f}]")
