@@ -2,7 +2,7 @@
 """Which way does test-set selection of the control weights bias the recall estimate? In the training-pair recall
 test (audit/recall_crossdataset.py) the control is each method's LOLv2-Real weights, which for most methods were
 selected on the LOLv2-Real test set, i.e. mostly (86 of 100) on the trained-on pairs. For the two models we retrained
-on LOLv2-Real under our protocol (Retinexformer, run12rf; IAT, run b of run24protocol), compare the gap between the 86
+on LOLv2-Real under our protocol (Retinexformer, run12rf and runs 2 and 3 of run24protocol; IAT, run b of run24protocol), compare the gap between the 86
 and the other 14 test pairs at the checkpoint selected on our validation pairs and at the checkpoint with the best test
 PSNR (analysis only). A wider gap under test-set selection lowers the difference in differences: the estimate is then
 biased towards zero.
@@ -21,6 +21,12 @@ RUNS = {  # model: (validation-selected, test-selected) per-image scores on the 
     'Retinexformer (150k it., test-selected at 25k)': (
         'kaggle_runs/run12rf/retrained/retinexformer_retrained_lolv2_real_per_image.csv',
         'kaggle_runs/run24protocol/selection_control/rf25000_per_image.csv'),
+    'Retinexformer run 2 (same seed, test-selected at 20k)': (
+        'kaggle_runs/run24protocol/rf_lolv2_run2/scores/rfval10000_per_image.csv',
+        'kaggle_runs/run24protocol/rf_lolv2_run2/scores/rf20000_per_image.csv'),
+    'Retinexformer run 3 (seed 200, test-selected at 105k)': (
+        'kaggle_runs/run24protocol/rf_lolv2_run3/scores/rfval18000_per_image.csv',
+        'kaggle_runs/run24protocol/rf_lolv2_run3/scores/rf105000_per_image.csv'),
     'IAT (run b, test-selected at epoch 121)': (
         'kaggle_runs/run24protocol/iat_lolv2/scores/iat_lolv2_run1b_best_Epoch_per_image.csv',
         'kaggle_runs/run24protocol/selection_control/iat121_per_image.csv')}

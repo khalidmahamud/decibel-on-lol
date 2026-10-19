@@ -19,6 +19,46 @@
    "bias_of_recall_estimate": -0.1796213802067399
   }
  },
+ "Retinexformer run 2 (same seed, test-selected at 20k)": {
+  "psnr": {
+   "mean_validation_selected": 19.92183347862735,
+   "mean_test_selected": 21.870045276058335,
+   "gap_seen_minus_unseen_validation_selected": -0.46386139428937767,
+   "gap_seen_minus_unseen_test_selected": 1.069244047548917,
+   "selection_gain_seen": 2.1628465592883406,
+   "selection_gain_unseen": 0.6297411174500489,
+   "bias_of_recall_estimate": -1.5331054418382948
+  },
+  "psnr_gtmean": {
+   "mean_validation_selected": 27.06105737946663,
+   "mean_test_selected": 27.34653302336681,
+   "gap_seen_minus_unseen_validation_selected": 0.25097470327168026,
+   "gap_seen_minus_unseen_test_selected": 0.41657667129821974,
+   "selection_gain_seen": 0.3086599194238987,
+   "selection_gain_unseen": 0.14305795139735014,
+   "bias_of_recall_estimate": -0.16560196802653948
+  }
+ },
+ "Retinexformer run 3 (seed 200, test-selected at 105k)": {
+  "psnr": {
+   "mean_validation_selected": 20.991331725380533,
+   "mean_test_selected": 21.992851732482965,
+   "gap_seen_minus_unseen_validation_selected": 1.1787654333406437,
+   "gap_seen_minus_unseen_test_selected": 0.6611766142158082,
+   "selection_gain_seen": 0.9290575724249599,
+   "selection_gain_unseen": 1.4466463915497942,
+   "bias_of_recall_estimate": 0.5175888191248355
+  },
+  "psnr_gtmean": {
+   "mean_validation_selected": 27.584565041472196,
+   "mean_test_selected": 28.484837021368666,
+   "gap_seen_minus_unseen_validation_selected": 0.9611054319824142,
+   "gap_seen_minus_unseen_test_selected": 0.4613426747418323,
+   "selection_gain_seen": 0.8303051938827904,
+   "selection_gain_unseen": 1.330067951123366,
+   "bias_of_recall_estimate": 0.49976275724058183
+  }
+ },
  "IAT (run b, test-selected at epoch 121)": {
   "psnr": {
    "mean_validation_selected": 18.916216229955797,

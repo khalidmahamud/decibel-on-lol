@@ -192,6 +192,14 @@ def main():
             o['ci95_without_ddalfnet'] = boot(pooled_stat(unseen, others), groups)
             print(f"pooled over the {int(others.sum())} other methods, {key}: {o['recall_effect_without_ddalfnet']:+.2f} "
                   f"[{o['ci95_without_ddalfnet'][0]:+.2f}, {o['ci95_without_ddalfnet'][1]:+.2f}]")
+        # without MobileIE, whose LOLv2-Real training configuration is not published (its control weights may have
+        # seen LOLv1 pairs) and whose LOLv2-Real output nearly matches the darker test references
+        keep = np.array([m != 'MobileIE' for _, _, m in pairs])
+        if not keep.all():
+            o['recall_effect_without_mobileie'] = float(np.nanmean(D[keep][:, unseen]) - np.nanmean(D[keep][:, seen]))
+            o['ci95_without_mobileie'] = boot(pooled_stat(unseen, keep), groups)
+            print(f"pooled without MobileIE ({int(keep.sum())} methods), {key}: {o['recall_effect_without_mobileie']:+.2f} "
+                  f"[{o['ci95_without_mobileie'][0]:+.2f}, {o['ci95_without_mobileie'][1]:+.2f}]")
         for tag, u in (('', unseen), ('_without_lolv1_test', unseen & ~lolv1_test),
                        ('_recapture_only', cat == 'recapture'), ('_novel_only', cat == 'novel')):
             o['recall_effect' + tag] = float(np.nanmean(D[:, u]) - np.nanmean(D[:, seen]))
