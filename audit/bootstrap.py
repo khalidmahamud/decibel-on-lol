@@ -159,6 +159,21 @@ def main():
                     ours = ours_val[ds](key) if rule == 'val' else ours_final[ds](key)
                     name = f'{tag}_A_minus_{method}_{rule}_{key}' if rule == 'val' else f'{tag}_A_final_minus_{method}_final_{key}'
                     out[name] = boot(ours, [[them[f] for f in fs]], g)
+    # LOLv2-Real: Retinexformer as three runs (run 1 above; run 2 with the same seed 100, run 3 with seed 200), so that
+    # the interval also covers its run-to-run variation (validation-selected and final checkpoints, scored with LPIPS
+    # as retinexformer_run{2,3}_{val,final}_lolv2_real)
+    rf_runs = {'val': [f'{RUNS}/run12c/retrained/retinexformer_retrained_lolv2_real_per_image.csv'] +
+                      [f'{rt}/retinexformer_run{i}_val_lolv2_real_per_image.csv' for i in (2, 3)],
+               'final': [f'{RUNS}/run12c/retrained/retinexformer_retrained_final150k_lolv2_real_per_image.csv'] +
+                        [f'{rt}/retinexformer_run{i}_final_lolv2_real_per_image.csv' for i in (2, 3)]}
+    for rule, paths in rf_runs.items():
+        if not all(os.path.isfile(f) for f in paths):
+            continue
+        for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean'):
+            them = [per_image_csv(f, key) for f in paths]
+            ours = ours_val['lolv2_real'](key) if rule == 'val' else ours_final['lolv2_real'](key)
+            name = f'lolv2_A_minus_retinexformer3_val_{key}' if rule == 'val' else f'lolv2_A_final_minus_retinexformer3_final_{key}'
+            out[name] = boot(ours, [[t[f] for f in files] for t in them], groups)
 
     # brightness control: native control minus gamma after the fact, and minus gain (GT-mean), per seed and image
     for model in ('A', 'C'):

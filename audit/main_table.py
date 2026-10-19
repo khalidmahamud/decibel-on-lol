@@ -31,6 +31,11 @@ RETRAINED = [('Retinexformer, retrained (val.-selected)', 'retinexformer_retrain
              ('Retinexformer, retrained (final, 150k it.)', 'retinexformer_retrained_final150k', 1.606, 16.66),
              ('HVI-CIDNet (raw), retrained (val.-selected)', 'hvi_cidnet_retrained_val_raw', 1.976, 8.18),
              ('HVI-CIDNet (raw), retrained (final, 1000 ep.)', 'hvi_cidnet_retrained_final_raw', 1.976, 8.18)]
+# further runs of a retrained baseline (summary stems with the dataset); a row with several runs gives their mean and
+# standard deviation, as for ours: Retinexformer on LOLv2-Real, run 2 (same seed 100) and run 3 (seed 200)
+MORE_RUNS = {('retinexformer_retrained', 'lolv2_real'): ['retinexformer_run2_val_lolv2_real', 'retinexformer_run3_val_lolv2_real'],
+             ('retinexformer_retrained_final150k', 'lolv2_real'): ['retinexformer_run2_final_lolv2_real',
+                                                                   'retinexformer_run3_final_lolv2_real']}
 
 
 def find(dirs, stem):
@@ -59,8 +64,12 @@ def main():
     for label, stem, par, mac in RETRAINED if args.retrained else []:
         cells = []
         for ds in ('lolv1', 'lolv2_real'):
-            r = find(args.retrained, f'{stem}_{ds}')
-            cells += [fmt(r[k] if r else None, k) for k in KEYS]
+            rs = [find(args.retrained, x) for x in [f'{stem}_{ds}'] + MORE_RUNS.get((stem, ds), [])]
+            rs = [r for r in rs if r]
+            for k in KEYS:
+                v = np.array([r[k] for r in rs])
+                cells.append(fmt(v.mean() if len(v) else None, k) +
+                             (f"$\\pm${v.std(ddof=1):.{3 if k in ('ssim', 'lpips') else 2}f}" if len(v) > 1 else ''))
         print(f"{label} & {par:.2f} & {mac:.2f} & " + ' & '.join(cells) + ' \\\\')
     for label, spec in OURS:
         cells = []
@@ -69,7 +78,7 @@ def main():
             rows = [json.load(open(os.path.join(args.runs, r, 'results', f'{cfg}_seed{s}_summary.json'))) for s, r in runs.items()]
             for k in KEYS:
                 v = np.array([x[k] for x in rows])
-                cells.append(f"{fmt(v.mean(), k)}$\\pm${v.std():.{3 if k in ('ssim', 'lpips') else 2}f}")
+                cells.append(f"{fmt(v.mean(), k)}$\\pm${v.std(ddof=1):.{3 if k in ('ssim', 'lpips') else 2}f}")
         print(f"{label} & 1.08 & 7.26 & " + ' & '.join(cells) + ' \\\\')
 
 
