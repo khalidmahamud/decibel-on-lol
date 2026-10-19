@@ -1,10 +1,61 @@
 # How often are LOLv1-trained weights evaluated on the LOLv2-Real test set?
 
 Survey for practice (v) of the paper (never evaluate across LOLv1 and LOLv2-Real without removing the shared pairs;
-86 of the 100 LOLv2-Real test inputs are LOLv1 training inputs). Sample: 34 low-light enhancement papers on arXiv
-(2020-2026), the widely cited and recent methods we found by title search; this is a convenience sample, not a
-systematic review. For each, the text of the arXiv version was searched for how LOL data were used for training and
-testing (survey done 2026-10-19; quotes are from the arXiv PDFs).
+86 of the 100 LOLv2-Real test inputs are LOLv1 training inputs). Two parts: a systematic survey of four venues, and an
+earlier spot check of arXiv papers. Each paper is judged by what its text states (survey done 2026-10-19).
+
+## 1. Systematic survey: CVPR, ICCV, ECCV and NeurIPS, 2023-2025
+
+Scope: every paper in the CVPR 2023-2025, ICCV 2023 and 2025, ECCV 2024 and NeurIPS 2023-2025 proceedings (CVF open
+access, ecva.net, papers.nips.cc) whose title matches low-light, low light, underexposed, dark, night, illumination,
+exposure, Retinex, LLIE or light enhancement: 177 papers. Their venue PDFs were searched for LOLv2-Real (also written
+LOL-v2, LOL-real, Real_captured, VE-LOL); 28 report results on the LOLv2-Real test set (all or part of it). For
+these, the training data behind each LOLv2-Real result was read from the text. Machine-readable list:
+`audit/prevalence_survey_venues.json`.
+
+| Venue | Method | Category | Evidence (venue PDF) |
+|---|---|---|---|
+| ICCV2025 | CWNet | cross (own) | p. 6: "For LOLv2-Real evaluation, we use the model trained on LOLv1 to demonstrate cross-dataset generalization" (Table 1, p. 6) |
+| ICCV2025 | PASD | cross (own, unsupervised) | p. 5: "Our model is trained on the LOL-v1 dataset"; LOL-v2-real results (Table 1, p. 6); its table also lists 28.86 dB for DiffLL on LOL-v2-real |
+| CVPR2024 | QuadPrior | cross (baselines) | p. 6: "For LOL, we adopt the official test sets of LOL v1 and LOL v2, resulting in 115 low-/normal-light image pairs"; supervised baselines "trained on LOL" (Table 1, p. 6) |
+| ICCV2025 | SCUF ("From Enhancement to Understanding") | unclear | p. 7: "supervised methods are trained on LOL"; evaluation on LOLv2-real and LSRW; which LOL is not stated |
+| CVPR2023 | DAConv | separate | LOLv1 485/15 and LOL-v2-Real 689/100 train/test splits (Table 2) |
+| CVPR2023 | SMG | separate | LOL-real and LOL-synthetic used as separate datasets |
+| CVPR2023 | SKF | separate | LOL (485/15) and LOL-v2 real (689/100) with their own splits |
+| CVPR2024 | Specularity Factorization | separate | "standard train/test splits" |
+| CVPR2025 | URWKV | separate | LOLv2 only |
+| CVPR2025 | ReDDiT | separate | per-dataset training |
+| CVPR2025 | HVI-CIDNet | separate | separate LOLv1 and LOLv2-Real training |
+| CVPR2025 | DarkIR | separate | trains on LOLv2 (with LOLBlur, LSRW), not LOLv1 |
+| ECCV2024 | LDRM (frequency disentanglement) | separate | LOL-v2 real subset, 689 training samples |
+| ECCV2024 | GLARE | separate | 485/689 training, 15/100 test |
+| ICCV2023 | IAGC | separate | LOL-v1 485/15, LOL-v2real 689/100 |
+| ICCV2023 | RQ-LLIE | separate | separate splits |
+| ICCV2023 | Retinexformer | separate | separate splits 485:15, 689:100 |
+| ICCV2023 | NeRCo | separate | trained on LSRW; LOL evaluation on 15 LOLv1 and 35 LOLv2 test images |
+| ICCV2025 | LFPV | separate | LOL-real and SID; no cross-version training stated |
+| ICCV2025 | GM-MoE | separate | separate splits |
+| ICCV2025 | GT-Mean Loss | separate | separate splits |
+| ICCV2025 | Event-based illumination estimation | separate | splits 485:15, 689:100, 900:100 |
+| ICCV2025 | BSCNet | separate | each sub-dataset with its own split |
+| NeurIPS2023 | GSAD | separate | "trained and tested our models on LOLv1 and LOLv2 datasets separately" |
+| NeurIPS2024 | MambaLLIE | separate | LOL-V2-real 689/100 |
+| NeurIPS2024 | ECMamba | separate | "official training and testing data" |
+| NeurIPS2024 | P-IEANet | separate | baselines retrained per dataset |
+| NeurIPS2025 | Spike-RetinexFormer | separate | follows Retinexformer protocol |
+
+**Count.** Of the 28 venue papers with LOLv2-Real test results, 3 (11 %) evaluate LOLv1-trained weights on that
+test set without removing the shared pairs: CWNet (ICCV 2025) and PASD (ICCV 2025, unsupervised, trained on LOLv1
+inputs) for their own model, QuadPrior (CVPR 2024) for its supervised baselines; 1 is unclear (SCUF, ICCV 2025, whose
+supervised baselines are "trained on LOL") and 24 train and test on each dataset separately. Three further papers
+train on LOL and test on VE-LOL, whose overlap with LOLv1 we did not verify: Retinex without priors (CVPR 2023): "train our model on the LOL training set and then evaluate it on the VE-LOL test set"; Diff-Retinex (ICCV 2023): LOL and VE-LOL-L; LMT-GP (ECCV 2024): "we train on the LOL dataset and test on the LOL, VE-LOL, ...".
+Cross-version numbers also propagate: PASD's comparison table lists 28.86 dB for DiffLL on LOLv2-real, a result DiffLL
+reports for a model whose training it describes on LOLv1 (section 2).
+
+## 2. Earlier spot check: 34 arXiv papers
+
+A convenience sample of widely cited and recent methods found by title search on arXiv (2020-2026), searched in the
+arXiv PDFs.
 
 Columns: **v2-test** = reports results on the LOLv2-Real test set (all or part of it); **cross** = evaluates weights
 trained on LOLv1 (its own or baselines') on the LOLv2-Real test set without removing the shared pairs.
@@ -46,7 +97,7 @@ trained on LOLv1 (its own or baselines') on the LOLv2-Real test set without remo
 | 2407.08939 | LightenDiffusion | no | -- | -- | LOL and LSRW |
 | 2409.18899 | DPLUT | no | -- | -- | LOL and SICE |
 
-**Count.** Of the 34 papers in the sample, 25 report results on (all or part of) the LOLv2-Real test set. Of these 25, 5 (20 %) evaluate
+**Count (spot check).** Of the 34 papers in the sample, 25 report results on (all or part of) the LOLv2-Real test set. Of these 25, 5 (20 %) evaluate
 LOLv1-trained weights on it without removing the shared pairs: 4 for their own model (DiffLL, CFWD, Wave-Mamba,
 LDENet) and 1 for its supervised baselines (QuadPrior); 1 (PyDiff) removes the overlap first, 2 are unclear and 17 do not
 evaluate across the two datasets. Earlier, FLW-Net (Zhang et al. 2023, cited in the paper) also reports

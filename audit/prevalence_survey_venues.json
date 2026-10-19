@@ -1,0 +1,236 @@
+{
+ "scope": "CVPR 2023-2025, ICCV 2023 and 2025, ECCV 2024, NeurIPS 2023-2025: all papers whose title matches low-light/illumination/exposure/dark/night/Retinex keywords (177), checked in the venue PDF for results on the LOLv2-Real test set",
+ "n_candidates": 177,
+ "n_with_lolv2_real": 28,
+ "papers": [
+  {
+   "venue": "CVPR2023",
+   "title": "Decoupling-and-Aggregating for Image Exposure Correction",
+   "url": "https://openaccess.thecvf.com/content/CVPR2023/papers/Wang_Decoupling-and-Aggregating_for_Image_Exposure_Correction_CVPR_2023_paper.pdf",
+   "name": "DAConv",
+   "category": "separate",
+   "evidence": "LOLv1 485/15 and LOL-v2-Real 689/100 train/test splits (Table 2)"
+  },
+  {
+   "venue": "CVPR2023",
+   "title": "Low-Light Image Enhancement via Structure Modeling and Guidance",
+   "url": "https://openaccess.thecvf.com/content/CVPR2023/papers/Xu_Low-Light_Image_Enhancement_via_Structure_Modeling_and_Guidance_CVPR_2023_paper.pdf",
+   "name": "SMG",
+   "category": "separate",
+   "evidence": "LOL-real and LOL-synthetic used as separate datasets"
+  },
+  {
+   "venue": "CVPR2023",
+   "title": "Learning Semantic-Aware Knowledge Guidance for Low-Light Image Enhancement",
+   "url": "https://openaccess.thecvf.com/content/CVPR2023/papers/Wu_Learning_Semantic-Aware_Knowledge_Guidance_for_Low-Light_Image_Enhancement_CVPR_2023_paper.pdf",
+   "name": "SKF",
+   "category": "separate",
+   "evidence": "LOL (485/15) and LOL-v2 real (689/100) with their own splits"
+  },
+  {
+   "venue": "CVPR2024",
+   "title": "Zero-Reference Low-Light Enhancement via Physical Quadruple Priors",
+   "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Wang_Zero-Reference_Low-Light_Enhancement_via_Physical_Quadruple_Priors_CVPR_2024_paper.pdf",
+   "name": "QuadPrior",
+   "category": "cross (baselines)",
+   "evidence": "p. 6: \"For LOL, we adopt the official test sets of LOL v1 and LOL v2, resulting in 115 low-/normal-light image pairs\"; supervised baselines \"trained on LOL\" (Table 1, p. 6)"
+  },
+  {
+   "venue": "CVPR2024",
+   "title": "Specularity Factorization for Low-Light Enhancement",
+   "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Saini_Specularity_Factorization_for_Low-Light_Enhancement_CVPR_2024_paper.pdf",
+   "name": "Specularity Factorization",
+   "category": "separate",
+   "evidence": "\"standard train/test splits\""
+  },
+  {
+   "venue": "CVPR2025",
+   "title": "URWKV: Unified RWKV Model with Multi-state Perspective for Low-light Image Restoration",
+   "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Xu_URWKV_Unified_RWKV_Model_with_Multi-state_Perspective_for_Low-light_Image_CVPR_2025_paper.pdf",
+   "name": "URWKV",
+   "category": "separate",
+   "evidence": "LOLv2 only"
+  },
+  {
+   "venue": "CVPR2025",
+   "title": "Efficient Diffusion as Low Light Enhancer",
+   "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Lan_Efficient_Diffusion_as_Low_Light_Enhancer_CVPR_2025_paper.pdf",
+   "name": "ReDDiT",
+   "category": "separate",
+   "evidence": "per-dataset training"
+  },
+  {
+   "venue": "CVPR2025",
+   "title": "HVI: A New Color Space for Low-light Image Enhancement",
+   "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Yan_HVI_A_New_Color_Space_for_Low-light_Image_Enhancement_CVPR_2025_paper.pdf",
+   "name": "HVI-CIDNet",
+   "category": "separate",
+   "evidence": "separate LOLv1 and LOLv2-Real training"
+  },
+  {
+   "venue": "CVPR2025",
+   "title": "DarkIR: Robust Low-Light Image Restoration",
+   "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Feijoo_DarkIR_Robust_Low-Light_Image_Restoration_CVPR_2025_paper.pdf",
+   "name": "DarkIR",
+   "category": "separate",
+   "evidence": "trains on LOLv2 (with LOLBlur, LSRW), not LOLv1"
+  },
+  {
+   "venue": "ICCV2023",
+   "title": "Low-Light Image Enhancement with Illumination-Aware Gamma Correction and Complete Image Modelling Network",
+   "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_Low-Light_Image_Enhancement_with_Illumination-Aware_Gamma_Correction_and_Complete_Image_ICCV_2023_paper.pdf",
+   "name": "IAGC",
+   "category": "separate",
+   "evidence": "LOL-v1 485/15, LOL-v2real 689/100"
+  },
+  {
+   "venue": "ICCV2023",
+   "title": "Low-Light Image Enhancement with Multi-Stage Residue Quantization and Brightness-Aware Attention",
+   "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Liu_Low-Light_Image_Enhancement_with_Multi-Stage_Residue_Quantization_and_Brightness-Aware_Attention_ICCV_2023_paper.pdf",
+   "name": "RQ-LLIE",
+   "category": "separate",
+   "evidence": "separate splits"
+  },
+  {
+   "venue": "ICCV2023",
+   "title": "Retinexformer: One-stage Retinex-based Transformer for Low-light Image Enhancement",
+   "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Cai_Retinexformer_One-stage_Retinex-based_Transformer_for_Low-light_Image_Enhancement_ICCV_2023_paper.pdf",
+   "name": "Retinexformer",
+   "category": "separate",
+   "evidence": "separate splits 485:15, 689:100"
+  },
+  {
+   "venue": "ICCV2023",
+   "title": "Implicit Neural Representation for Cooperative Low-light Image Enhancement",
+   "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Yang_Implicit_Neural_Representation_for_Cooperative_Low-light_Image_Enhancement_ICCV_2023_paper.pdf",
+   "name": "NeRCo",
+   "category": "separate",
+   "evidence": "trained on LSRW; LOL evaluation on 15 LOLv1 and 35 LOLv2 test images"
+  },
+  {
+   "venue": "ICCV2025",
+   "title": "CWNet: Causal Wavelet Network for Low-Light Image Enhancement",
+   "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Zhang_CWNet_Causal_Wavelet_Network_for_Low-Light_Image_Enhancement_ICCV_2025_paper.pdf",
+   "name": "CWNet",
+   "category": "cross (own)",
+   "evidence": "p. 6: \"For LOLv2-Real evaluation, we use the model trained on LOLv1 to demonstrate cross-dataset generalization\" (Table 1, p. 6)"
+  },
+  {
+   "venue": "ICCV2025",
+   "title": "Learnable Feature Patches and Vectors for Boosting Low-light Image Enhancement without External Knowledge",
+   "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Xu_Learnable_Feature_Patches_and_Vectors_for_Boosting_Low-light_Image_Enhancement_ICCV_2025_paper.pdf",
+   "name": "LFPV",
+   "category": "separate",
+   "evidence": "LOL-real and SID; no cross-version training stated"
+  },
+  {
+   "venue": "ICCV2025",
+   "title": "GM-MoE: Low-Light Enhancement with Gated-Mechanism Mixture-of-Experts",
+   "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Liao_GM-MoE_Low-Light_Enhancement_with_Gated-Mechanism_Mixture-of-Experts_ICCV_2025_paper.pdf",
+   "name": "GM-MoE",
+   "category": "separate",
+   "evidence": "separate splits"
+  },
+  {
+   "venue": "ICCV2025",
+   "title": "GT-Mean Loss: A Simple Yet Effective Solution for Brightness Mismatch in Low-Light Image Enhancement",
+   "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Liao_GT-Mean_Loss_A_Simple_Yet_Effective_Solution_for_Brightness_Mismatch_ICCV_2025_paper.pdf",
+   "name": "GT-Mean Loss",
+   "category": "separate",
+   "evidence": "separate splits"
+  },
+  {
+   "venue": "ICCV2025",
+   "title": "Low-Light Image Enhancement Using Event-Based Illumination Estimation",
+   "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Sun_Low-Light_Image_Enhancement_Using_Event-Based_Illumination_Estimation_ICCV_2025_paper.pdf",
+   "name": "Event-based illumination estimation",
+   "category": "separate",
+   "evidence": "splits 485:15, 689:100, 900:100"
+  },
+  {
+   "venue": "ICCV2025",
+   "title": "Task-Decoupled Bezier Surface Constraint for Uneven Low-Light Image Enhancement",
+   "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Zhou_Task-Decoupled_Bezier_Surface_Constraint_for_Uneven_Low-Light_Image_Enhancement_ICCV_2025_paper.pdf",
+   "name": "BSCNet",
+   "category": "separate",
+   "evidence": "each sub-dataset with its own split"
+  },
+  {
+   "venue": "ICCV2025",
+   "title": "PASD: A Pixel-Adaptive Swarm Dynamics Approach for Unsupervised Low-Light Image Enhancement",
+   "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Jin_PASD_A_Pixel-Adaptive_Swarm_Dynamics_Approach_for_Unsupervised_Low-Light_Image_ICCV_2025_paper.pdf",
+   "name": "PASD",
+   "category": "cross (own, unsupervised)",
+   "evidence": "p. 5: \"Our model is trained on the LOL-v1 dataset\"; LOL-v2-real results (Table 1, p. 6); its table also lists 28.86 dB for DiffLL on LOL-v2-real"
+  },
+  {
+   "venue": "ICCV2025",
+   "title": "From Enhancement to Understanding: Build a Generalized Bridge for Low-light Vision via Semantically Consistent Unsupervised Fine-tuning",
+   "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Wang_From_Enhancement_to_Understanding_Build_a_Generalized_Bridge_for_Low-light_ICCV_2025_paper.pdf",
+   "name": "SCUF (\"From Enhancement to Understanding\")",
+   "category": "unclear",
+   "evidence": "p. 7: \"supervised methods are trained on LOL\"; evaluation on LOLv2-real and LSRW; which LOL is not stated"
+  },
+  {
+   "venue": "ECCV2024",
+   "title": "Unveiling Advanced Frequency Disentanglement Paradigm for Low-Light Image Enhancement",
+   "url": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/01108.pdf",
+   "name": "LDRM (frequency disentanglement)",
+   "category": "separate",
+   "evidence": "LOL-v2 real subset, 689 training samples"
+  },
+  {
+   "venue": "ECCV2024",
+   "title": "GLARE: Low Light Image Enhancement via Generative Latent Feature based Codebook Retrieval",
+   "url": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06415.pdf",
+   "name": "GLARE",
+   "category": "separate",
+   "evidence": "485/689 training, 15/100 test"
+  },
+  {
+   "venue": "NeurIPS2023",
+   "title": "Global Structure-Aware Diffusion Process for Low-light Image Enhancement",
+   "url": "https://papers.nips.cc/paper_files/paper/2023/file/fc034d186280f55370b6aca7a3285a65-Paper-Conference.pdf",
+   "name": "GSAD",
+   "category": "separate",
+   "evidence": "\"trained and tested our models on LOLv1 and LOLv2 datasets separately\""
+  },
+  {
+   "venue": "NeurIPS2024",
+   "title": "MambaLLIE: Implicit Retinex-Aware Low Light Enhancement with Global-then-Local State Space",
+   "url": "https://papers.nips.cc/paper_files/paper/2024/file/30699996ff411d48903c9752b782a5c1-Paper-Conference.pdf",
+   "name": "MambaLLIE",
+   "category": "separate",
+   "evidence": "LOL-V2-real 689/100"
+  },
+  {
+   "venue": "NeurIPS2024",
+   "title": "ECMamba: Consolidating Selective State Space Model with Retinex Guidance for Efficient Multiple Exposure Correction",
+   "url": "https://papers.nips.cc/paper_files/paper/2024/file/5fd68e1c262099f846733435d620d574-Paper-Conference.pdf",
+   "name": "ECMamba",
+   "category": "separate",
+   "evidence": "\"official training and testing data\""
+  },
+  {
+   "venue": "NeurIPS2024",
+   "title": "Rethinking No-reference Image Exposure Assessment from Holism to Pixel:  Models, Datasets and Benchmarks",
+   "url": "https://papers.nips.cc/paper_files/paper/2024/file/eda3ee49bf6e868c35dc741948517891-Paper-Conference.pdf",
+   "name": "P-IEANet",
+   "category": "separate",
+   "evidence": "baselines retrained per dataset"
+  },
+  {
+   "venue": "NeurIPS2025",
+   "title": "Spike-RetinexFormer: Rethinking Low-light Image Enhancement with Spiking Neural Networks",
+   "url": "https://papers.nips.cc/paper_files/paper/2025/file/10ba36411c4651fca95a1822fc83863d-Paper-Conference.pdf",
+   "name": "Spike-RetinexFormer",
+   "category": "separate",
+   "evidence": "follows Retinexformer protocol"
+  }
+ ],
+ "ve_lol_cross_dataset_overlap_unverified": [
+  "Retinex without priors (CVPR 2023): \"train our model on the LOL training set and then evaluate it on the VE-LOL test set\"",
+  "Diff-Retinex (ICCV 2023): LOL and VE-LOL-L",
+  "LMT-GP (ECCV 2024): \"we train on the LOL dataset and test on the LOL, VE-LOL, ...\""
+ ]
+}
