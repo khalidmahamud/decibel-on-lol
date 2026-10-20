@@ -1,0 +1,198 @@
+{
+ "n": {
+  "syn train low": 900,
+  "syn train high": 900,
+  "syn test low": 100,
+  "syn test high": 100,
+  "v1 low": 500,
+  "v1 high": 500,
+  "real low": 789,
+  "real high": 789
+ },
+ "pixel_identical": {
+  "syn test low | syn train low": 0,
+  "syn test high | syn train high": 0,
+  "syn test low | syn test high, syn train high": 0,
+  "syn train low | v1 low, real low": 0,
+  "syn test low | v1 low, real low": 0,
+  "syn train high | v1 high, real high": 0,
+  "syn test high | v1 high, real high": 0,
+  "syn train low | itself (duplicates)": 0,
+  "syn train high | itself (duplicates)": 6,
+  "syn test low | itself (duplicates)": 0,
+  "syn test high | itself (duplicates)": 0
+ },
+ "thumbnail": {
+  "syn test low | syn train low": {
+   "gray64_identical": 0,
+   "gray64_min": 10.02734375,
+   "scene_recapture": 1,
+   "scene_min": 0.008972292765974998,
+   "scene_threshold": 0.01
+  },
+  "syn test high | syn train high": {
+   "gray64_identical": 0,
+   "gray64_min": 18.0927734375,
+   "scene_recapture": 11,
+   "scene_min": 0.004582586698234081,
+   "scene_threshold": 0.01
+  }
+ },
+ "features": {
+  "syn test high | syn train high": {
+   "at_or_above_0.95": 0,
+   "max": 0.9338462352752686,
+   "top": [
+    [
+     "r077507cat.png",
+     "LOL-v2/Synthetic/Train/Normal/r0b591bc3t.png",
+     0.9338462352752686
+    ],
+    [
+     "r1372056ct.png",
+     "LOL-v2/Synthetic/Train/Normal/r09488b39t.png",
+     0.9232562780380249
+    ],
+    [
+     "r072421a1t.png",
+     "LOL-v2/Synthetic/Train/Normal/r19be5c05t.png",
+     0.9211612343788147
+    ],
+    [
+     "r113402d4t.png",
+     "LOL-v2/Synthetic/Train/Normal/r0b42926ct.png",
+     0.9169397354125977
+    ],
+    [
+     "r08996953t.png",
+     "LOL-v2/Synthetic/Train/Normal/r1c09b002t.png",
+     0.9074108004570007
+    ]
+   ]
+  },
+  "syn train high | v1 high": {
+   "at_or_above_0.95": 0,
+   "max": 0.8227820992469788,
+   "top": [
+    [
+     "r05ac4560t.png",
+     "LOLdataset/our485/high/242.png",
+     0.8227820992469788
+    ],
+    [
+     "r1a07dd25t.png",
+     "LOLdataset/our485/high/565.png",
+     0.8205454349517822
+    ],
+    [
+     "r0f8a1531t.png",
+     "LOLdataset/our485/high/600.png",
+     0.8198992013931274
+    ],
+    [
+     "r05d59d7ct.png",
+     "LOLdataset/our485/high/724.png",
+     0.8151721358299255
+    ],
+    [
+     "r0a9384b1t.png",
+     "LOLdataset/our485/high/718.png",
+     0.8147822618484497
+    ]
+   ]
+  },
+  "syn test high | v1 high": {
+   "at_or_above_0.95": 0,
+   "max": 0.819636344909668,
+   "top": [
+    [
+     "r17217693t.png",
+     "LOLdataset/our485/high/565.png",
+     0.819636344909668
+    ],
+    [
+     "r1419078bt.png",
+     "LOLdataset/our485/high/565.png",
+     0.8184835910797119
+    ],
+    [
+     "r02354285t.png",
+     "LOLdataset/our485/high/564.png",
+     0.8122018575668335
+    ],
+    [
+     "r01474187t.png",
+     "LOLdataset/our485/high/724.png",
+     0.8117767572402954
+    ],
+    [
+     "r141669e5t.png",
+     "LOLdataset/our485/high/698.png",
+     0.7802596092224121
+    ]
+   ]
+  },
+  "syn train high | real high": {
+   "at_or_above_0.95": 0,
+   "max": 0.8227820992469788,
+   "top": [
+    [
+     "r05ac4560t.png",
+     "LOL-v2/Real_captured/Train/Normal/normal00242.png",
+     0.8227820992469788
+    ],
+    [
+     "r1a07dd25t.png",
+     "LOL-v2/Real_captured/Train/Normal/normal00565.png",
+     0.8205454349517822
+    ],
+    [
+     "r0f8a1531t.png",
+     "LOL-v2/Real_captured/Train/Normal/normal00600.png",
+     0.8198992013931274
+    ],
+    [
+     "r05d59d7ct.png",
+     "LOL-v2/Real_captured/Test/Normal/normal00724.png",
+     0.8151721358299255
+    ],
+    [
+     "r0a9384b1t.png",
+     "LOL-v2/Real_captured/Test/Normal/normal00718.png",
+     0.8147822618484497
+    ]
+   ]
+  },
+  "syn test high | real high": {
+   "at_or_above_0.95": 0,
+   "max": 0.819636344909668,
+   "top": [
+    [
+     "r17217693t.png",
+     "LOL-v2/Real_captured/Train/Normal/normal00565.png",
+     0.819636344909668
+    ],
+    [
+     "r1419078bt.png",
+     "LOL-v2/Real_captured/Train/Normal/normal00565.png",
+     0.8184835910797119
+    ],
+    [
+     "r02354285t.png",
+     "LOL-v2/Real_captured/Train/Normal/normal00564.png",
+     0.8122018575668335
+    ],
+    [
+     "r01474187t.png",
+     "LOL-v2/Real_captured/Test/Normal/normal00724.png",
+     0.8117767572402954
+    ],
+    [
+     "r141669e5t.png",
+     "LOL-v2/Real_captured/Test/Normal/normal00698.png",
+     0.7802596092224121
+    ]
+   ]
+  }
+ }
+}
