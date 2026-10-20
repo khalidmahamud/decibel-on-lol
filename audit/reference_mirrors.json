@@ -1,0 +1,102 @@
+{
+ "ishicode/low-light-dataset": {
+  "source": "https://huggingface.co/datasets/ishicode/low-light-dataset/resolve/main/test/high",
+  "counts": {
+   "LOLv1": 15,
+   "LOLv2-Real": 0,
+   "other": 0
+  },
+  "per_image": {
+   "1.png": "LOLv1",
+   "111.png": "LOLv1",
+   "146.png": "LOLv1",
+   "179.png": "LOLv1",
+   "22.png": "LOLv1",
+   "23.png": "LOLv1",
+   "493.png": "LOLv1",
+   "547.png": "LOLv1",
+   "55.png": "LOLv1",
+   "665.png": "LOLv1",
+   "669.png": "LOLv1",
+   "748.png": "LOLv1",
+   "778.png": "LOLv1",
+   "780.png": "LOLv1",
+   "79.png": "LOLv1"
+  }
+ },
+ "bainianzzz/lolv1": {
+  "source": "https://huggingface.co/datasets/bainianzzz/lolv1/resolve/main/val/target",
+  "counts": {
+   "LOLv1": 15,
+   "LOLv2-Real": 0,
+   "other": 0
+  },
+  "per_image": {
+   "1.png": "LOLv1",
+   "111.png": "LOLv1",
+   "146.png": "LOLv1",
+   "179.png": "LOLv1",
+   "22.png": "LOLv1",
+   "23.png": "LOLv1",
+   "493.png": "LOLv1",
+   "547.png": "LOLv1",
+   "55.png": "LOLv1",
+   "665.png": "LOLv1",
+   "669.png": "LOLv1",
+   "748.png": "LOLv1",
+   "778.png": "LOLv1",
+   "780.png": "LOLv1",
+   "79.png": "LOLv1"
+  }
+ },
+ "okita-souji/LOLv1": {
+  "source": "https://huggingface.co/datasets/okita-souji/LOLv1/resolve/main/test.zip",
+  "counts": {
+   "LOLv1": 15,
+   "LOLv2-Real": 0,
+   "other": 0
+  },
+  "per_image": {
+   "1.png": "LOLv1",
+   "111.png": "LOLv1",
+   "146.png": "LOLv1",
+   "179.png": "LOLv1",
+   "22.png": "LOLv1",
+   "23.png": "LOLv1",
+   "493.png": "LOLv1",
+   "547.png": "LOLv1",
+   "55.png": "LOLv1",
+   "665.png": "LOLv1",
+   "669.png": "LOLv1",
+   "748.png": "LOLv1",
+   "778.png": "LOLv1",
+   "780.png": "LOLv1",
+   "79.png": "LOLv1"
+  }
+ },
+ "geekyrakshit/LoL-Dataset": {
+  "source": "https://huggingface.co/datasets/geekyrakshit/LoL-Dataset/resolve/main/lol_dataset.zip",
+  "counts": {
+   "LOLv1": 15,
+   "LOLv2-Real": 0,
+   "other": 0
+  },
+  "per_image": {
+   "1.png": "LOLv1",
+   "111.png": "LOLv1",
+   "146.png": "LOLv1",
+   "179.png": "LOLv1",
+   "22.png": "LOLv1",
+   "23.png": "LOLv1",
+   "493.png": "LOLv1",
+   "547.png": "LOLv1",
+   "55.png": "LOLv1",
+   "665.png": "LOLv1",
+   "669.png": "LOLv1",
+   "748.png": "LOLv1",
+   "778.png": "LOLv1",
+   "780.png": "LOLv1",
+   "79.png": "LOLv1"
+  }
+ }
+}
