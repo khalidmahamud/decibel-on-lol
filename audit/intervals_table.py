@@ -3,7 +3,7 @@
 seed variance corrected; audit/bootstrap.py) for every comparison quoted in the results. Intervals with a bound within
 0.1 dB (0.001 for SSIM and LPIPS) of zero, as printed, are marked as borderline (dagger).
 
-    python audit/intervals_table.py [audit/bootstrap.json] [--part 1|2]   # 1: models and splits, 2: control, retrained baselines
+    python audit/intervals_table.py [audit/bootstrap.json] [--part 1|2]   # 1: the audit (splits, retrained baselines), 2: the probe (supplement)
 """
 import json
 import os
@@ -51,8 +51,8 @@ ROWS = [  # (group, comparison, data, metric, key)
     ('Splits', 'scene-disjoint $-$ standard validation, final epoch', 'v2', 'PSNR', 'lolv2_sdval_minus_standard_final_psnr'),
     ('Splits', 'without $-$ with test-scene re-captures, final epoch', 'v1', 'PSNR', 'lolv1_sdtrain_minus_sdval_final_psnr'),
     ('Splits', 'without $-$ with test-scene re-captures, final epoch', 'v1', 'GT-mean', 'lolv1_sdtrain_minus_sdval_final_psnr_gtmean'),
-    ('Splits', '\\quad on the 13 re-captured test images', 'v1', 'PSNR', 'lolv1_sdtrain_minus_sdval_final_psnr_recaptured'),
-    ('Splits', '\\quad on the 2 other test images', 'v1', 'PSNR', 'lolv1_sdtrain_minus_sdval_final_psnr_novel'),
+    ('Splits', '\\quad on the 12 test images whose re-captures were all removed', 'v1', 'PSNR', 'lolv1_sdtrain_minus_sdval_final_psnr_allremoved'),
+    ('Splits', '\\quad on the other 3 (79, 493, 179)', 'v1', 'PSNR', 'lolv1_sdtrain_minus_sdval_final_psnr_notremoved'),
     ('Control', 'in model $-$ after the fact, DDA-LFNet', 'v1', 'PSNR', 'lolv1_A_oracle_full_minus_post_hist64_chroma_psnr'),
     ('Control', 'in model $-$ after the fact, DDA-LFNet', 'v2', 'PSNR', 'lolv2_A_oracle_full_minus_post_hist64_chroma_psnr'),
     ('Control', 'in model $-$ after the fact, DDA-LFNet-C', 'v1', 'PSNR', 'lolv1_C_oracle_full_minus_post_hist64_chroma_psnr'),
@@ -118,7 +118,7 @@ def fmt(v, metric):
     return f'{v:+.3f}' if metric in ('SSIM', 'LPIPS') else f'{v:+.2f}'
 
 
-PART2 = ('Control', 'Retinexformer', 'HVI-CIDNet (raw)')
+PART2 = ('Global stage', 'Components', 'Training', 'Control')  # the probe's own comparisons, in the supplement
 
 
 def main(path=os.path.join(ROOT, 'audit', 'bootstrap.json'), part=None):

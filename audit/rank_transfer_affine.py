@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'audit'))
 from bootstrap import lolv1_groups  # noqa: E402
 from rank_transfer import SUPERVISED, DUPLICATES, summarise  # noqa: E402
-from scipy.stats import kendalltau  # noqa: E402
+from scipy.stats import kendalltau, norm  # noqa: E402
 
 OURS = [('run4', 42), ('run7a', 123), ('run7a', 456)]
 CAMS = ('Huawei', 'Nikon')
@@ -85,6 +85,13 @@ def main():
     t = np.array(t)
     o.update(bootstrap_median=float(np.median(t)), bootstrap_fraction_at_or_above_estimate=float(np.mean(t >= o['kendall_tau'] - 1e-9)))
     print(f"bootstrap median {np.median(t):+.2f}; fraction >= estimate {np.mean(t >= o['kendall_tau'] - 1e-9):.3f}")
+    # bias-corrected (BC) percentile interval; tau is discrete, so resamples equal to the estimate count half
+    est = o['kendall_tau']
+    below = np.mean(t < est - 1e-9) + 0.5 * np.mean(np.abs(t - est) <= 1e-9)
+    z0 = norm.ppf(below)
+    q = norm.cdf(2 * z0 + norm.ppf([0.025, 0.975]))
+    o.update(bc_z0=float(z0), bc_percentiles=[float(x) for x in q], kendall_tau_ci95_bc=[float(x) for x in np.quantile(t, q)])
+    print(f"bias-corrected: z0 {z0:+.2f}, percentiles {q[0]:.3f}-{q[1]:.4f}, interval [{np.quantile(t, q[0]):+.2f}, {np.quantile(t, q[1]):+.2f}]")
     o.update(methods=names, n_lsrw_pairs=sum(len(v) for v in matched.values()))
     print(f"affine: tau {o['kendall_tau']:+.2f} [{o['kendall_tau_ci95'][0]:+.2f}, {o['kendall_tau_ci95'][1]:+.2f}]; "
           f"spread ratio {o['spread_ratio']:.2f} [{o['spread_ratio_ci95'][0]:.2f}, {o['spread_ratio_ci95'][1]:.2f}]")

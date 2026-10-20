@@ -81,5 +81,14 @@
  ],
  "bootstrap_median": 0.06666666666666667,
  "bootstrap_fraction_at_or_above_estimate": 0.1466,
+ "bc_z0": 1.2789916395476708,
+ "bc_percentiles": [
+  0.7250864705497713,
+  0.9999968778984791
+ ],
+ "kendall_tau_ci95_bc": [
+  0.15555555555555553,
+  0.3333333333333333
+ ],
  "n_lsrw_pairs": 39
 }
