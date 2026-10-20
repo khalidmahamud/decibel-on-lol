@@ -102,3 +102,50 @@ LOLv1-trained weights on it without removing the shared pairs: 4 for their own m
 LDENet) and 1 for its supervised baselines (QuadPrior); 1 (PyDiff) removes the overlap first, 2 are unclear and 17 do not
 evaluate across the two datasets. Earlier, FLW-Net (Zhang et al. 2023, cited in the paper) also reports
 LOLv1-trained results on the LOLv2 test set while noting that LOLv2 contains most of LOLv1.
+
+
+## 3. Checkpoint selection in the 28 papers of the systematic survey
+
+Survey for practice (i) (no checkpoint selection on the test set), done 2026-10-20. For each of the 28 papers of
+section 1, the official repository (linked in the paper or on its project page, or found by name and checked against
+the paper) was cloned at the commit given and its LOLv2-Real training configuration read: the data it validates on
+and the checkpoint it keeps. As for the nine baselines (Table 6 of the paper), this describes the released
+configuration, not necessarily how a published checkpoint was chosen. Machine-readable list:
+`audit/prevalence_selection.json`.
+
+| Venue | Method | Repository | Commit | Category | Kept checkpoint | Evidence (file:lines) |
+|---|---|---|---|---|---|---|
+| CVPR2023 | SMG | xiaogang00/SMG-LLIE | 5dba3df | validates on the test set | lowest validation loss | datasets/LOL_real.py:44-45 (Real_captured/Test when train=0); training/coach_LOL_real.py:517-521 (validation dataset train=0), 288-290 (best_model.pt at lowest validation loss) |
+| CVPR2023 | SKF | langmanbusi/Semantic-Aware-Low-Light-Image-Enhancement | 3d67fa1 | validates on the test set | best validation PSNR | SNR_SKF/options/train/LOLv2_SKF.yml:42-43 (val: Real_captured/Test); SNR_SKF/train.py:387-391 (save best_psnr) |
+| CVPR2025 | URWKV | FZU-N/URWKV | e51ddfa | validates on the test set | best validation PSNR | configs/LOL_v2_real.yaml:25 (VAL_DIR Real_captured/Test); tools/train.py:263-269 (model_bestPSNR.pth); test.sh:39 (tests model_bestPSNR) |
+| CVPR2025 | ReDDiT | lgz-0713/ReDDiT | ba04649 | validates on the test set | best validation PSNR | data/LoL_dataset.py:94-99 (val split reads Real_captured/Test); train.py:334-340 (save at best PSNR) |
+| ICCV2025 | GT-Mean Loss | jingxiLiao/GT-mean-loss | 1a09e2e | validates on the test set | best validation PSNR | Options/RetinexFormer_LOL_v2_real_GTmeanLoss.yml:46-47 (val: Real_captured/Test); basicsr/train.py:341-345 (save_best) |
+| ECCV2024 | LDRM (ADF-LLIE) | redrock303/ADF-LLIE | 25e8439 | validates on the test set | best validation PSNR | LoLv2/stage1/config.py:8 (img_val_path Real_captured/Test); LoLv2/stage1/train.py:112, 216-218 (save parameter_best at best PSNR) |
+| NeurIPS2024 | MambaLLIE | wengjiangwei/MambaLLIE | 9c77bb5 | validates on the test set | not stated (checkpoints every 1k iterations, validated every 1k) | options/train/LOLv2_real.yml:36-37 (val: Real_captured/Test), 87, 99; basicsr/train.py:194-196 |
+| CVPR2025 | HVI-CIDNet | Fediory/HVI-CIDNet | eb43d7d | validates on the test set | best test PSNR with output x0.8 | baseline of the audit, Table 6 |
+| ICCV2023 | Retinexformer | caiyuanhao1998/Retinexformer | 1e9a0ef | validates on the test set | best validation PSNR | baseline of the audit, Table 6 |
+| NeurIPS2023 | GSAD | jinnh/GSAD | da56971 | validates on the test set | validation PSNR after GT-mean; not stated | baseline of the audit, Table 6 |
+| ICCV2025 | CWNet | bywlzts/CWNet-Causal-Wavelet-Network | 5ec4d2d | unclear | saved at each new best validation PSNR or SSIM | options/train/LOL-v2-Real.yml:36-37 (validation paths left blank); train.py:315-334; README.md:17 (the paper's LOLv2-Real results came from LOLv1 training) |
+| ICCV2023 | RQ-LLIE | LiuYunlong99/RQ-LLIE | d93e1ba | unclear | checkpoints every 100 iterations, best validation PSNR logged | options/train/LOLv2-Real/stage3.yml:37-38 (val: local folders LOL/stage1/Our_*_test), 81; train.py:283-289, 354 |
+| ECCV2024 | GLARE | LowLevelAI/GLARE | e15884d | no validation | final checkpoint | baseline of the audit, Table 6 |
+| CVPR2024 | Specularity Factorization (RSFNet) | sophont01/RSFNet | 1d85b29 | no validation | a checkpoint saved every epoch; which one is released is not stated | main_RRNet.py:34 (f_valFromTrain defaults to False); libs/FULL/datasets/datasets.py:22-23; libs/FULL/src/v8/trainer.py:108-111 |
+| ICCV2023 | NeRCo | Ysz2022/NeRCo | 6b0e111 | no validation | latest checkpoint (unpaired training) | train.py:59-67 |
+| CVPR2024 | QuadPrior | daooshee/QuadPrior | cbdf02f | not trained on LOL | -- | README.md:52 (trained solely on COCO) |
+| ICCV2025 | SCUF (GEFU) | wangsen99/GEFU | 5d28e53 | not trained on LOL | -- | README.md:32 (unpaired EnlightenGAN images; tested on LSRW and LOLv2-Real) |
+| NeurIPS2024 | P-IEANet | mRobotit/Pixel-level-No-reference-Image-Exposure-Assessment | cdcb4bb | not trained on LOL | -- | P-IEANet/train_wavelet.py (an exposure-assessment network trained on its own dataset) |
+| CVPR2025 | DarkIR | cidautai/DarkIR | 0910291 | no training code | -- | testing and inference scripts only |
+| NeurIPS2024 | ECMamba | LowlevelAI/ECMamba | 1b6dbcd | no training code | -- | test_lol.py, test_sice.py only |
+| ICCV2025 | Event-based illumination estimation (RetinEV) | AHupuJR/RetinEV | 10fdcc6 | no training code | -- | README only |
+| ICCV2025 | GM-MoE | Sameenok/gm-moe-lowlight-enhancement | -- | no code found | -- | repository linked in the paper not found (2026-10-20) |
+| CVPR2023 | DAConv | -- | -- | no code found | -- | no code link in the paper; none found by name |
+| ICCV2023 | IAGC | -- | -- | no code found | -- | no code link in the paper; none found by name |
+| ICCV2025 | LFPV | -- | -- | no code found | -- | no code link in the paper; the one repository found by name is not the authors' code |
+| ICCV2025 | BSCNet | -- | -- | no code found | -- | no code link in the paper; none found by name |
+| ICCV2025 | PASD | -- | -- | no code found | -- | no code link in the paper; none found by name |
+| NeurIPS2025 | Spike-RetinexFormer | -- | -- | no code found | -- | no code link in the paper; none found by name |
+
+**Count.** 15 of the 28 papers release code that trains on LOL; 13 of these are supervised, and in 10 of the 13 the
+LOLv2-Real training configuration validates on the LOLv2-Real test set (8 keep the best-scoring checkpoint, GSAD's
+and MambaLLIE's configurations do not say which is kept); for 2 (CWNet, RQ-LLIE) the validation data cannot be
+identified, and GLARE does not validate. Of the other 13 papers, 3 are not trained on LOL (zero-reference or unpaired
+training on other data, or an exposure-assessment network), 3 release no training code and for 7 we found no code.
