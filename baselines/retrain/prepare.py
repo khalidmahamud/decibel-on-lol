@@ -10,7 +10,9 @@ workers, checkpoint frequency and, for quick tests only, the number of iteration
     python baselines/retrain/prepare.py --lolv2 <.../Real_captured> --repos <dir with the three repos> --out <work dir> [--gpus 2] [--quick]
 
 With --lolv1 <.../LOLdataset> instead, only Retinexformer is prepared, on LOLv1 (its official RetinexFormer_LOL_v1.yml;
-our split of our485: 461 training / 24 validation pairs, split_seed 0, as for DDA-LFNet).
+our split of our485: 461 training / 24 validation pairs, split_seed 0, as for DDA-LFNet). With --split
+audit/recall_split_lolv1.json and --arm, the recall split instead: its 20 validation pairs, and training with
+(--arm with, 465 pairs) or without (--arm without, 379 pairs) the 86 LOLv1 training pairs that are LOLv2-Real test pairs.
 
 Also writes retinexformer_dda.yml: the Retinexformer configuration with DDA-LFNet's global stage as a front-end
 (network RetinexFormerDDA, model ImageCleanDDAModel adding the distribution loss; files in baselines/plugin/), stopped
@@ -18,6 +20,7 @@ after --dda_iters iterations (the learning-rate schedule is unchanged, so the fi
 setting to the plain Retinexformer run).
 """
 import argparse
+import json
 import os
 import sys
 
@@ -60,8 +63,18 @@ def basicsr_config(src, out_path, data, gpus, quick, workers):
 
 
 def prepare_lolv1(args):
-    train, val = split_train_val(find_pairs(args.lolv1, 'our485/low', 'our485/high'), 0.05, 0)
-    print(f'LOLv1 split: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
+    pairs = find_pairs(args.lolv1, 'our485/low', 'our485/high')
+    if args.split:
+        rs = json.load(open(args.split))
+        name = lambda pr: os.path.basename(pr[0])
+        val = [pr for pr in pairs if name(pr) in set(rs['validation'])]
+        keep = set(rs['train_without_v2test']) if args.arm == 'without' else {name(pr) for pr in pairs} - set(rs['validation'])
+        train = [pr for pr in pairs if name(pr) in keep]
+        assert len(val) == len(rs['validation']) and len(train) == len(keep), 'split mismatch'
+        print(f'LOLv1 recall split, arm {args.arm}: {len(train)} training / {len(val)} validation pairs')
+    else:
+        train, val = split_train_val(pairs, 0.05, 0)
+        print(f'LOLv1 split: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
     same = os.path.join(args.out, 'data_samename')     # basicsr layout of LOLv2 (Low/Normal), identical names
     for part, pairs in (('Train', train), ('Val', val)):
         for lo, hi in pairs:
@@ -82,7 +95,11 @@ def main():
     p.add_argument('--workers', type=int, default=2)
     p.add_argument('--quick', action='store_true')
     p.add_argument('--dda_iters', type=int, default=30000, help='iterations of the Retinexformer + DDA front-end run')
+    p.add_argument('--split', help='with --lolv1: recall split (audit/recall_split_lolv1.json)')
+    p.add_argument('--arm', choices=['with', 'without'], help='with --split: training with or without the 86 pairs')
     args = p.parse_args()
+    if bool(args.split) != bool(args.arm) or (args.split and not args.lolv1):
+        p.error('--split and --arm go together, with --lolv1')
     if args.lolv1:
         return prepare_lolv1(args)
     train, val = split_train_val(find_pairs(args.lolv2, 'Train/Low', 'Train/Normal'), 0.05, 0)
