@@ -11,6 +11,10 @@ Score the checkpoints first (CPU; writes <runs>/outputs and <runs>/scores):
 
     python audit/recall_retrain_iat.py --score --data <LLIE_DATASETS> --code_root <dir with the IAT repo> --runs kaggle_runs/run23iat
     python audit/recall_retrain_iat.py --data <LLIE_DATASETS> --runs kaggle_runs/run23iat --output audit/recall_retrain_iat.json
+
+With --method retinexformer, the same test for Retinexformer (notebook kaggle_protocol_retrain.ipynb, RECALL_ARM; official
+LOLv1 schedule, selection on the same validation pairs, one run per seed and arm): <runs>/recall_retinexformer/<seed>/
+<arm>/ holds best_Epoch.pth (its best validation PSNR, best_psnr_*.pth) and epoch150000.pth (final), as links.
 """
 import argparse
 import csv
@@ -41,18 +45,21 @@ def score(args):
     if not os.path.lexists(link):
         os.symlink(os.path.join(args.data, 'LOL-v2', 'Real_captured'), link)
     gt = os.path.join(args.data, 'LOL-v2', 'Real_captured', 'Test', 'Normal')
-    for run_dir in sorted(glob.glob(os.path.join(args.runs, 'recall_iat', 'run*'))):
+    for run_dir in sorted(glob.glob(os.path.join(args.runs, f'recall_{args.method}', '*'))):
         run = os.path.basename(run_dir)
         for arm in ('with', 'without'):
+            if not glob.glob(os.path.join(run_dir, arm, 'epoch*.pth')):
+                print(run, arm, 'not available yet: skipped')
+                continue
             for ckpt, path in checkpoints(os.path.join(run_dir, arm)).items():
-                name = f'iat_{arm}_{ckpt}_{run}'
+                name = f'{args.method}_{arm}_{ckpt}_{run}'
                 out = os.path.join(args.runs, 'outputs', name)
                 if not os.path.isfile(os.path.join(args.runs, 'scores', f'{name}_per_image.csv')):
                     subprocess.run([sys.executable, os.path.join(ROOT, 'baselines', 'run_baselines.py'), '--code_root',
-                                    args.code_root, '--data_root', data_root, '--output', out, '--methods', 'iat',
-                                    '--datasets', 'lolv2_real_v1w', '--weights', f'iat={path}'], check=True)
+                                    args.code_root, '--data_root', data_root, '--output', out, '--methods', args.method,
+                                    '--datasets', 'lolv2_real_v1w', '--weights', f'{args.method}={path}'], check=True)
                     subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'score_outputs.py'), '--pred',
-                                    os.path.join(out, 'iat', 'lolv2_real_v1w'), '--gt', gt, '--name', name, '--output',
+                                    os.path.join(out, args.method, 'lolv2_real_v1w'), '--gt', gt, '--name', name, '--output',
                                     os.path.join(args.runs, 'scores')], check=True)
                 print(name, os.path.basename(path))
 
@@ -66,7 +73,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--data', required=True)
     p.add_argument('--runs', required=True, help='downloaded output of kaggle_recall_iat.ipynb (one or more sessions)')
-    p.add_argument('--code_root', help='folder containing Illumination-Adaptive-Transformer (with --score)')
+    p.add_argument('--code_root', help='folder containing the method\'s repository (with --score)')
+    p.add_argument('--method', default='iat', choices=['iat', 'retinexformer'])
     p.add_argument('--score', action='store_true')
     p.add_argument('--output')
     p.add_argument('--n', type=int, default=10000)
@@ -89,14 +97,14 @@ def main():
     members = [np.flatnonzero(groups == g) for g in np.unique(groups)]
     luma = lambda path: float((np.asarray(Image.open(path).convert('RGB'), np.float64) / 255 @ [0.299, 0.587, 0.114]).mean())
     ref = np.log([luma(os.path.join(v2, 'Normal', h)) for h in highs])
-    runs = sorted(os.path.basename(d) for d in glob.glob(os.path.join(args.runs, 'recall_iat', 'run*')))
+    runs = sorted(os.path.basename(d) for d in glob.glob(os.path.join(args.runs, f'recall_{args.method}', '*')))
     out = {'runs': runs, 'n_seen': int(seen.sum()), 'checkpoints': {}}
     rng = np.random.default_rng(0)
     for ckpt in ('selected', 'final'):
-        names = {arm: [f'iat_{arm}_{ckpt}_{r}' for r in runs] for arm in ('with', 'without')}
+        names = {arm: [f'{args.method}_{arm}_{ckpt}_{r}' for r in runs] for arm in ('with', 'without')}
         load = lambda arm, key: np.array([[read(os.path.join(args.runs, 'scores', f'{n}_per_image.csv'), key)[k]
                                            for k in keys] for n in names[arm]])
-        expo = lambda arm: np.array([[np.log(luma(os.path.join(args.runs, 'outputs', n, 'iat', 'lolv2_real_v1w', f)))
+        expo = lambda arm: np.array([[np.log(luma(os.path.join(args.runs, 'outputs', n, args.method, 'lolv2_real_v1w', f)))
                                       for f in files] for n in names[arm]]) - ref
         Ew, Eo = expo('with'), expo('without')
         res = out['checkpoints'][ckpt] = {}

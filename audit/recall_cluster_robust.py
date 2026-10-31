@@ -17,7 +17,8 @@ the 43 scenes as clusters, and checked three ways:
 
 y per image: released weights, (LOLv1 weights - LOLv2-Real weights) of each method, stacked over methods (pooled; the
 4 pairs DDA-LFNet held out for validation are left out of its rows); retraining, (mean over seeds with the 86 pairs -
-mean without them; also the size-matched arm of part G4 in place of the arm with them). Seeds are averaged, so these checks cover the sampling of scenes only.
+mean without them; also the size-matched arm of part G4 in place of the arm with them; for Retinexformer at the selected
+and the final checkpoint). Seeds are averaged, so these checks cover the sampling of scenes only.
 
     python audit/recall_cluster_robust.py --data <LLIE_DATASETS> --scores <eval_state> --output audit/recall_cluster_robust.json
 """
@@ -197,6 +198,14 @@ def main():
         W = np.mean([[read(os.path.join(iat, f'iat_with_selected_{r}_per_image.csv'), key)[k] for k in keys] for r in ('run1', 'run2')], 0)
         O = np.mean([[read(os.path.join(iat, f'iat_without_selected_{r}_per_image.csv'), key)[k] for k in keys] for r in ('run1', 'run2')], 0)
         res['retrain_iat'] = check(W - O, seen, groups, unseen_scenes, args.B, 0, f'{key} retraining IAT (2 runs)')
+        # Retinexformer, official LOLv1 schedule (audit/recall_retrain_iat.py --method retinexformer), seeds 100 and 200
+        rf = os.path.join(ROOT, 'kaggle_runs', 'run26rfrecall', 'scores')
+        if os.path.isdir(rf):
+            for ckpt in ('selected', 'final'):
+                W, O = (np.mean([[read(os.path.join(rf, f'retinexformer_{arm}_{ckpt}_{r}_per_image.csv'), key)[k] for k in keys]
+                                 for r in ('s100', 's200')], 0) for arm in ('with', 'without'))
+                res[f'retrain_retinexformer_{ckpt}'] = check(W - O, seen, groups, unseen_scenes, args.B, 0,
+                                                             f'{key} retraining Retinexformer, {ckpt} (2 seeds)')
     with open(args.output, 'w') as fh:
         json.dump(out, fh, indent=1)
 
