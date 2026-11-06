@@ -24,6 +24,7 @@ and the final checkpoint). Seeds are averaged, so these checks cover the samplin
 """
 import argparse
 import csv
+import glob
 import json
 import os
 import sys
@@ -198,14 +199,15 @@ def main():
         W = np.mean([[read(os.path.join(iat, f'iat_with_selected_{r}_per_image.csv'), key)[k] for k in keys] for r in ('run1', 'run2')], 0)
         O = np.mean([[read(os.path.join(iat, f'iat_without_selected_{r}_per_image.csv'), key)[k] for k in keys] for r in ('run1', 'run2')], 0)
         res['retrain_iat'] = check(W - O, seen, groups, unseen_scenes, args.B, 0, f'{key} retraining IAT (2 runs)')
-        # Retinexformer, official LOLv1 schedule (audit/recall_retrain_iat.py --method retinexformer), seeds 100 and 200
-        rf = os.path.join(ROOT, 'kaggle_runs', 'run26rfrecall', 'scores')
-        if os.path.isdir(rf):
+        # Retinexformer, official LOLv1 schedule (audit/recall_retrain_iat.py --method retinexformer), one run per seed
+        rf = os.path.join(ROOT, 'kaggle_runs', 'run26rfrecall')
+        seeds = sorted(os.path.basename(d) for d in glob.glob(os.path.join(rf, 'recall_retinexformer', 's*')))
+        if seeds:
             for ckpt in ('selected', 'final'):
-                W, O = (np.mean([[read(os.path.join(rf, f'retinexformer_{arm}_{ckpt}_{r}_per_image.csv'), key)[k] for k in keys]
-                                 for r in ('s100', 's200')], 0) for arm in ('with', 'without'))
+                W, O = (np.mean([[read(os.path.join(rf, 'scores', f'retinexformer_{arm}_{ckpt}_{r}_per_image.csv'), key)[k]
+                                  for k in keys] for r in seeds], 0) for arm in ('with', 'without'))
                 res[f'retrain_retinexformer_{ckpt}'] = check(W - O, seen, groups, unseen_scenes, args.B, 0,
-                                                             f'{key} retraining Retinexformer, {ckpt} (2 seeds)')
+                                                             f'{key} retraining Retinexformer, {ckpt} ({len(seeds)} seeds)')
     with open(args.output, 'w') as fh:
         json.dump(out, fh, indent=1)
 
