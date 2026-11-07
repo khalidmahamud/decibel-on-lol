@@ -3,7 +3,7 @@
 scripts/score_outputs.py, ours from the 3-seed evaluation summaries.
 
     python audit/main_table.py --scores <dir with *_summary.json> [<dir> ...] --runs kaggle_runs \\
-        --retrained kaggle_runs/run12c/retrained kaggle_runs/run24protocol/retrained/scores
+        --retrained kaggle_runs/run12c/retrained kaggle_runs/run24protocol/retrained/scores kaggle_runs/run26hvi2/scores
 """
 import argparse
 import glob
@@ -36,7 +36,9 @@ RETRAINED = [('Retinexformer, retrained (val.-selected)', 'retinexformer_retrain
 # averaged into one seed) and run 3 (seed 200)
 MORE_RUNS = {('retinexformer_retrained', 'lolv2_real'): ['retinexformer_run2_val_lolv2_real', 'retinexformer_run3_val_lolv2_real'],
              ('retinexformer_retrained_final150k', 'lolv2_real'): ['retinexformer_run2_final_lolv2_real',
-                                                                   'retinexformer_run3_final_lolv2_real']}
+                                                                   'retinexformer_run3_final_lolv2_real'],
+             **{(f'hvi_cidnet_retrained_{r}_raw', ds): [f'hvi_cidnet_retrained_run2_{r}_raw_{ds}']   # second run, run26hvi2/scores
+                for r in ('val', 'final') for ds in ('lolv1', 'lolv2_real')}}
 
 
 def find(dirs, stem):

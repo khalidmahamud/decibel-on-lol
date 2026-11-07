@@ -159,6 +159,13 @@ def main():
                     ours = ours_val[ds](key) if rule == 'val' else ours_final[ds](key)
                     name = f'{tag}_A_minus_{method}_{rule}_{key}' if rule == 'val' else f'{tag}_A_final_minus_{method}_final_{key}'
                     out[name] = boot(ours, [[them[f] for f in fs]], g)
+                    # HVI-CIDNet's second run (kaggle_runs/run26hvi2/scores): the plain key then covers both runs,
+                    # resampled like seeds, and the key with the suffix _run1 keeps the first run alone
+                    second = f'{RUNS}/run26hvi2/scores/{stem.replace("retrained_", "retrained_run2_")}_{ds}_per_image.csv'
+                    if method == 'hvi' and os.path.isfile(second):
+                        out[f'{name}_run1'] = out[name]
+                        more = per_image_csv(second, key)
+                        out[name] = boot(ours, [[them[f] for f in fs], [more[f] for f in fs]], g)
     # LOLv2-Real: Retinexformer as three runs (run 1 above; run 2 with the same seed 100, run 3 with seed 200), so that
     # the interval also covers its run-to-run variation (validation-selected and final checkpoints, scored with LPIPS
     # as retinexformer_run{2,3}_{val,final}_lolv2_real)
