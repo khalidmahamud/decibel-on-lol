@@ -1,0 +1,1318 @@
+{
+ "lolv1_standard_selected_psnr_per_seed": [
+  21.897,
+  22.678,
+  22.956
+ ],
+ "lolv1_sdval_selected_psnr_per_seed": [
+  21.964,
+  20.293,
+  19.043
+ ],
+ "lolv1_sdtrain_selected_psnr_per_seed": [
+  21.411,
+  20.58,
+  20.834
+ ],
+ "lolv1_released_selected_psnr_per_seed": [
+  21.53,
+  19.663,
+  20.085
+ ],
+ "lolv1_released_minus_standard_selected_psnr": {
+  "mean": -2.084198597850639,
+  "ci95": [
+   -4.049998799148152,
+   -0.187395031426203
+  ],
+  "ci95_uncorrected": [
+   -3.8652966569668687,
+   -0.3970150708976312
+  ],
+  "ci95_scenes_only": [
+   -3.45479861977903,
+   -0.9608875622290669
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_selected_psnr_recaptured": {
+  "mean": -2.18560558452387,
+  "ci95": [
+   -4.120580021762697,
+   -0.32882966152049226
+  ],
+  "ci95_uncorrected": [
+   -3.984922819468943,
+   -0.5131763282909186
+  ],
+  "ci95_scenes_only": [
+   -3.6143620429807393,
+   -0.9852767137823997
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_selected_psnr_novel": {
+  "mean": -0.664500784425405,
+  "ci95": [
+   -3.6797585676429403,
+   2.3507569987921357
+  ],
+  "ci95_uncorrected": [
+   -3.126448455038238,
+   1.7974468861874282
+  ],
+  "ci95_scenes_only": [
+   -0.664500784425405,
+   -0.664500784425405
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_selected_psnr_79_493": {
+  "mean": -3.226815269837396,
+  "ci95": [
+   -10.005823665465034,
+   3.3393120783422585
+  ],
+  "ci95_uncorrected": [
+   -9.660378908337767,
+   3.0329317212773876
+  ],
+  "ci95_scenes_only": [
+   -8.123326004801768,
+   1.669695465126976
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_selected_psnr": {
+  "mean": -0.007014655192052407,
+  "ci95": [
+   -2.3762469114436238,
+   2.356702713892266
+  ],
+  "ci95_uncorrected": [
+   -2.0233094106703002,
+   1.9904502604719612
+  ],
+  "ci95_scenes_only": [
+   -1.037068838771723,
+   0.8833446867185565
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_selected_psnr_recaptured": {
+  "mean": 0.03864914355619436,
+  "ci95": [
+   -2.4495613511018752,
+   2.439675002753939
+  ],
+  "ci95_uncorrected": [
+   -2.0924567067162685,
+   2.086296836007174
+  ],
+  "ci95_scenes_only": [
+   -1.046469718073008,
+   0.9704778913317749
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_selected_psnr_novel": {
+  "mean": -0.6463078376675071,
+  "ci95": [
+   -4.24544418641665,
+   2.854504377460284
+  ],
+  "ci95_uncorrected": [
+   -3.5849903607138796,
+   2.2120933664543525
+  ],
+  "ci95_scenes_only": [
+   -0.6463078376675071,
+   -0.6463078376675071
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_selected_psnr_79_493": {
+  "mean": -1.186719851317104,
+  "ci95": [
+   -5.240836920200069,
+   2.3413958336802736
+  ],
+  "ci95_uncorrected": [
+   -4.6104117884998015,
+   1.8074937543597613
+  ],
+  "ci95_scenes_only": [
+   -1.8053416314067334,
+   -0.5680980712274746
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_selected_psnr": {
+  "mean": -0.5155634334391561,
+  "ci95": [
+   -2.178976493816569,
+   1.181990425847239
+  ],
+  "ci95_uncorrected": [
+   -1.9855454923333653,
+   0.9611647727571672
+  ],
+  "ci95_scenes_only": [
+   -1.4958732536561996,
+   0.29410063583297363
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_selected_psnr_recaptured": {
+  "mean": -0.5687425684434481,
+  "ci95": [
+   -2.2358404730349863,
+   1.1400852722803376
+  ],
+  "ci95_uncorrected": [
+   -2.0446124857894317,
+   0.9183790593902598
+  ],
+  "ci95_scenes_only": [
+   -1.6093386728035175,
+   0.2965395121678615
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_selected_psnr_novel": {
+  "mean": 0.22894445662093155,
+  "ci95": [
+   -2.3895725638355767,
+   3.1519491151143395
+  ],
+  "ci95_uncorrected": [
+   -1.9090657376828641,
+   2.615567766316614
+  ],
+  "ci95_scenes_only": [
+   0.22894445662093155,
+   0.22894445662093155
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_selected_psnr_79_493": {
+  "mean": 0.7830071838511552,
+  "ci95": [
+   -1.9403565546960593,
+   3.5598909637470193
+  ],
+  "ci95_uncorrected": [
+   -1.5053490409400148,
+   3.1616972694599244
+  ],
+  "ci95_scenes_only": [
+   0.15899938004205083,
+   1.4070149876602596
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_standard_selected_psnr_gtmean_per_seed": [
+  25.516,
+  26.175,
+  26.235
+ ],
+ "lolv1_sdval_selected_psnr_gtmean_per_seed": [
+  25.88,
+  24.514,
+  23.058
+ ],
+ "lolv1_sdtrain_selected_psnr_gtmean_per_seed": [
+  25.454,
+  24.575,
+  24.777
+ ],
+ "lolv1_released_selected_psnr_gtmean_per_seed": [
+  25.288,
+  23.796,
+  24.87
+ ],
+ "lolv1_released_minus_standard_selected_psnr_gtmean": {
+  "mean": -1.3240863971779804,
+  "ci95": [
+   -2.4962410757795057,
+   -0.26629132365011976
+  ],
+  "ci95_uncorrected": [
+   -2.325526726716931,
+   -0.4176836675832845
+  ],
+  "ci95_scenes_only": [
+   -1.86305905675229,
+   -0.9055966200459202
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_selected_psnr_gtmean_recaptured": {
+  "mean": -1.3541058413930016,
+  "ci95": [
+   -2.5414553838151805,
+   -0.3057841087541405
+  ],
+  "ci95_uncorrected": [
+   -2.3756689760674417,
+   -0.4617053644351499
+  ],
+  "ci95_scenes_only": [
+   -1.907237186755974,
+   -0.9026693003123412
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_selected_psnr_gtmean_novel": {
+  "mean": -0.9038141781676856,
+  "ci95": [
+   -2.5556230526662773,
+   0.43032623062739717
+  ],
+  "ci95_uncorrected": [
+   -2.252510476541861,
+   0.18550690409102444
+  ],
+  "ci95_scenes_only": [
+   -0.9038141781676856,
+   -0.9038141781676856
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_selected_psnr_gtmean_79_493": {
+  "mean": -1.9058973677723365,
+  "ci95": [
+   -3.917759094023424,
+   0.1224943237703009
+  ],
+  "ci95_uncorrected": [
+   -3.7307642672178254,
+   -0.06753380818344112
+  ],
+  "ci95_scenes_only": [
+   -2.898732703392799,
+   -0.9130620321518741
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_selected_psnr_gtmean": {
+  "mean": 0.16740104364098204,
+  "ci95": [
+   -1.8385151312904753,
+   2.053872084721665
+  ],
+  "ci95_uncorrected": [
+   -1.5097365946053547,
+   1.7377965649447586
+  ],
+  "ci95_scenes_only": [
+   -0.47396147326424093,
+   0.591170977025432
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_selected_psnr_gtmean_recaptured": {
+  "mean": 0.2013096026010524,
+  "ci95": [
+   -1.8257910625040525,
+   2.0954503640010684
+  ],
+  "ci95_uncorrected": [
+   -1.5006094249332396,
+   1.7688545423070126
+  ],
+  "ci95_scenes_only": [
+   -0.47318768868488503,
+   0.6411158852068416
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_selected_psnr_gtmean_novel": {
+  "mean": -0.30731878180000294,
+  "ci95": [
+   -2.495650033481823,
+   1.8810124698818207
+  ],
+  "ci95_uncorrected": [
+   -2.0940837667355012,
+   1.4794462031355025
+  ],
+  "ci95_scenes_only": [
+   -0.30731878180000294,
+   -0.30731878180000294
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_selected_psnr_gtmean_79_493": {
+  "mean": 0.022671437572331143,
+  "ci95": [
+   -2.500604001238079,
+   2.335128246102954
+  ],
+  "ci95_uncorrected": [
+   -2.0375743309552785,
+   1.9249351685880498
+  ],
+  "ci95_scenes_only": [
+   -0.05444240248016996,
+   0.09978527762483225
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_selected_psnr_gtmean": {
+  "mean": -0.284046401838269,
+  "ci95": [
+   -1.4353295823865644,
+   0.7743311534393895
+  ],
+  "ci95_uncorrected": [
+   -1.2477781533373935,
+   0.6160011986703524
+  ],
+  "ci95_scenes_only": [
+   -0.6519065686394605,
+   0.10527736152584954
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_selected_psnr_gtmean_recaptured": {
+  "mean": -0.2779454201024341,
+  "ci95": [
+   -1.438502288862815,
+   0.7930556590060794
+  ],
+  "ci95_uncorrected": [
+   -1.2564328817177408,
+   0.6314775952174477
+  ],
+  "ci95_scenes_only": [
+   -0.6858667743374203,
+   0.14338244317157633
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_selected_psnr_gtmean_novel": {
+  "mean": -0.36946014613995715,
+  "ci95": [
+   -1.9770465107119932,
+   0.8623933101932124
+  ],
+  "ci95_uncorrected": [
+   -1.682048916359058,
+   0.6363439891600784
+  ],
+  "ci95_scenes_only": [
+   -0.36946014613995715,
+   -0.36946014613995715
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_selected_psnr_gtmean_79_493": {
+  "mean": 0.601344750981486,
+  "ci95": [
+   -1.5635393307822234,
+   2.1944365112085826
+  ],
+  "ci95_uncorrected": [
+   -1.3592421564430666,
+   2.093996051405487
+  ],
+  "ci95_scenes_only": [
+   -0.4502239747414194,
+   1.6529134767043914
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_standard_final_psnr_per_seed": [
+  22.533,
+  22.636,
+  22.51
+ ],
+ "lolv1_sdval_final_psnr_per_seed": [
+  22.097,
+  22.842,
+  22.558
+ ],
+ "lolv1_sdtrain_final_psnr_per_seed": [
+  21.143,
+  21.885,
+  21.188
+ ],
+ "lolv1_released_final_psnr_per_seed": [
+  21.336,
+  21.945,
+  20.612
+ ],
+ "lolv1_released_minus_standard_final_psnr": {
+  "mean": -1.261725121440745,
+  "ci95": [
+   -3.0644991377422794,
+   0.22183168468360404
+  ],
+  "ci95_uncorrected": [
+   -2.927000637625004,
+   0.11689283556944281
+  ],
+  "ci95_scenes_only": [
+   -2.6498682045318995,
+   -0.13051362997521526
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_final_psnr_recaptured": {
+  "mean": -1.343126736734551,
+  "ci95": [
+   -3.1864072618124113,
+   0.14789067700229533
+  ],
+  "ci95_uncorrected": [
+   -3.08019879674784,
+   0.06102886315153547
+  ],
+  "ci95_scenes_only": [
+   -2.7934527843381773,
+   -0.10607095667747987
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_final_psnr_novel": {
+  "mean": -0.12210250732746175,
+  "ci95": [
+   -3.0139168117962,
+   3.068295999398007
+  ],
+  "ci95_uncorrected": [
+   -2.483258999604077,
+   2.482846965210806
+  ],
+  "ci95_scenes_only": [
+   -0.12210250732746175,
+   -0.12210250732746175
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_final_psnr_79_493": {
+  "mean": -2.8224281501703956,
+  "ci95": [
+   -9.150950611899209,
+   3.8288146331180286
+  ],
+  "ci95_uncorrected": [
+   -8.783354321236288,
+   3.401998060044818
+  ],
+  "ci95_scenes_only": [
+   -7.147738396446492,
+   1.5028820961057008
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_final_psnr": {
+  "mean": -1.2012928946828596,
+  "ci95": [
+   -3.0119326281694967,
+   0.433405819952821
+  ],
+  "ci95_uncorrected": [
+   -2.8804700082118715,
+   0.30806635199668586
+  ],
+  "ci95_scenes_only": [
+   -2.5696772064579942,
+   0.01014845089550287
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_final_psnr_recaptured": {
+  "mean": -1.31543652196644,
+  "ci95": [
+   -3.1260124637813123,
+   0.26223873218158766
+  ],
+  "ci95_uncorrected": [
+   -3.0142853641476988,
+   0.1494368194458417
+  ],
+  "ci95_scenes_only": [
+   -2.724468320713564,
+   -0.020741874263052268
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_final_psnr_novel": {
+  "mean": 0.396717887287263,
+  "ci95": [
+   -3.4788180282363026,
+   4.272253802810834
+  ],
+  "ci95_uncorrected": [
+   -2.7676439370003347,
+   3.5610797115748607
+  ],
+  "ci95_scenes_only": [
+   0.396717887287263,
+   0.396717887287263
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_final_psnr_79_493": {
+  "mean": -2.8125115281814814,
+  "ci95": [
+   -9.047582444215333,
+   3.472309340264381
+  ],
+  "ci95_uncorrected": [
+   -8.629895157508415,
+   3.0454927671911705
+  ],
+  "ci95_scenes_only": [
+   -6.771399859615016,
+   1.1463768032520534
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_final_psnr": {
+  "mean": -0.10744960499478194,
+  "ci95": [
+   -1.545559711548894,
+   1.5115543408513423
+  ],
+  "ci95_uncorrected": [
+   -1.3844289748648009,
+   1.3347997540103682
+  ],
+  "ci95_scenes_only": [
+   -1.0357931207909916,
+   0.9077637332725618
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_final_psnr_recaptured": {
+  "mean": -0.2888546365896474,
+  "ci95": [
+   -1.6763301369968513,
+   1.2089669146269386
+  ],
+  "ci95_uncorrected": [
+   -1.5395210603737648,
+   1.0664150256359444
+  ],
+  "ci95_scenes_only": [
+   -1.2052432251396832,
+   0.7127666548517372
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_final_psnr_novel": {
+  "mean": 2.4322208373333343,
+  "ci95": [
+   -0.8428850092753386,
+   5.769576350509576
+  ],
+  "ci95_uncorrected": [
+   -0.24189188859905464,
+   5.157160203182029
+  ],
+  "ci95_scenes_only": [
+   2.4322208373333343,
+   2.4322208373333343
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_final_psnr_79_493": {
+  "mean": 0.5063739220375929,
+  "ci95": [
+   -1.9423199412497176,
+   3.7303112226071455
+  ],
+  "ci95_uncorrected": [
+   -1.6570622928885967,
+   3.3034946495339312
+  ],
+  "ci95_scenes_only": [
+   -0.39163084151962835,
+   1.4043786855948142
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_standard_final_psnr_gtmean_per_seed": [
+  25.946,
+  26.203,
+  26.008
+ ],
+ "lolv1_sdval_final_psnr_gtmean_per_seed": [
+  26.036,
+  26.092,
+  26.002
+ ],
+ "lolv1_sdtrain_final_psnr_gtmean_per_seed": [
+  25.796,
+  25.563,
+  25.497
+ ],
+ "lolv1_released_final_psnr_gtmean_per_seed": [
+  25.238,
+  25.809,
+  25.166
+ ],
+ "lolv1_released_minus_standard_final_psnr_gtmean": {
+  "mean": -0.6481402173195919,
+  "ci95": [
+   -1.4234673959226412,
+   -0.06628620003001699
+  ],
+  "ci95_uncorrected": [
+   -1.3515622723870366,
+   -0.13680911589207254
+  ],
+  "ci95_scenes_only": [
+   -1.165663083473275,
+   -0.2770455622348273
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_final_psnr_gtmean_recaptured": {
+  "mean": -0.7047274742907804,
+  "ci95": [
+   -1.467563181624728,
+   -0.19615350288671302
+  ],
+  "ci95_uncorrected": [
+   -1.4014361644888214,
+   -0.2389671302044057
+  ],
+  "ci95_scenes_only": [
+   -1.2372812132678024,
+   -0.3120970507535657
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_final_psnr_gtmean_novel": {
+  "mean": 0.1440813802770471,
+  "ci95": [
+   -1.1024138578674858,
+   1.808287917373601
+  ],
+  "ci95_uncorrected": [
+   -0.8736777198106545,
+   1.502900327773954
+  ],
+  "ci95_scenes_only": [
+   0.1440813802770471,
+   0.1440813802770471
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_standard_final_psnr_gtmean_79_493": {
+  "mean": -0.7867549917127192,
+  "ci95": [
+   -2.608828110540532,
+   0.3628244843971533
+  ],
+  "ci95_uncorrected": [
+   -2.4113094762273164,
+   0.23578568767155694
+  ],
+  "ci95_scenes_only": [
+   -1.5324523388421056,
+   -0.04105764458333283
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_final_psnr_gtmean": {
+  "mean": -0.638945677334195,
+  "ci95": [
+   -1.4876018399409041,
+   -0.025670125200943927
+  ],
+  "ci95_uncorrected": [
+   -1.4197932198168313,
+   -0.08159415106850992
+  ],
+  "ci95_scenes_only": [
+   -1.2662109021538428,
+   -0.18340813343554446
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_final_psnr_gtmean_recaptured": {
+  "mean": -0.6733143870257344,
+  "ci95": [
+   -1.5219725419829904,
+   -0.09344200438717673
+  ],
+  "ci95_uncorrected": [
+   -1.46863715555405,
+   -0.11849127853054005
+  ],
+  "ci95_scenes_only": [
+   -1.3324334757736531,
+   -0.175894070659153
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_final_psnr_gtmean_novel": {
+  "mean": -0.15778374165264353,
+  "ci95": [
+   -1.9504155726571923,
+   1.6348480893519088
+  ],
+  "ci95_uncorrected": [
+   -1.6214615025300638,
+   1.3058940192247803
+  ],
+  "ci95_scenes_only": [
+   -0.15778374165264353,
+   -0.15778374165264353
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdval_final_psnr_gtmean_79_493": {
+  "mean": -1.0174110051638952,
+  "ci95": [
+   -2.6794745057693206,
+   0.20126981794671295
+  ],
+  "ci95_uncorrected": [
+   -2.5451669216657073,
+   0.14832447112082647
+  ],
+  "ci95_scenes_only": [
+   -1.9475667038186941,
+   -0.08725530650909619
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_final_psnr_gtmean": {
+  "mean": -0.21405770793484843,
+  "ci95": [
+   -0.7614973848665028,
+   0.422405136967578
+  ],
+  "ci95_uncorrected": [
+   -0.6875448153742755,
+   0.3300805077865761
+  ],
+  "ci95_scenes_only": [
+   -0.4715837867841371,
+   0.06644111959338778
+  ],
+  "n_images": 15,
+  "n_scenes": 14,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_final_psnr_gtmean_recaptured": {
+  "mean": -0.2828634881431921,
+  "ci95": [
+   -0.8329754570256597,
+   0.2919872677443386
+  ],
+  "ci95_uncorrected": [
+   -0.7542655795439251,
+   0.20564760984009053
+  ],
+  "ci95_scenes_only": [
+   -0.5207872478641628,
+   -0.020825615082711135
+  ],
+  "n_images": 14,
+  "n_scenes": 13,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_final_psnr_gtmean_novel": {
+  "mean": 0.7492232149819635,
+  "ci95": [
+   -0.7779496287876064,
+   2.4650794340154185
+  ],
+  "ci95_uncorrected": [
+   -0.4977081904415641,
+   2.1502139511863483
+  ],
+  "ci95_scenes_only": [
+   0.7492232149819635,
+   0.7492232149819635
+  ],
+  "n_images": 1,
+  "n_scenes": 1,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv1_released_minus_sdtrain_final_psnr_gtmean_79_493": {
+  "mean": 0.3789492303069135,
+  "ci95": [
+   -0.7541917194059984,
+   2.0503616199689176
+  ],
+  "ci95_uncorrected": [
+   -0.5145452600826275,
+   1.7545922482078442
+  ],
+  "ci95_scenes_only": [
+   0.1195443869192836,
+   0.6383540736945434
+  ],
+  "n_images": 2,
+  "n_scenes": 2,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv2_standard_selected_psnr_per_seed": [
+  19.632,
+  19.679,
+  19.418
+ ],
+ "lolv2_sdval_selected_psnr_per_seed": [
+  20.332,
+  20.59,
+  20.194
+ ],
+ "lolv2_released_selected_psnr_per_seed": [
+  20.202,
+  20.384,
+  18.653
+ ],
+ "lolv2_released_minus_standard_selected_psnr": {
+  "mean": 0.16988967037190755,
+  "ci95": [
+   -1.1521072408289328,
+   1.627299179026783
+  ],
+  "ci95_uncorrected": [
+   -0.9485030937552251,
+   1.4144852446254892
+  ],
+  "ci95_scenes_only": [
+   -0.3992539390092919,
+   0.7349124159473486
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv2_released_minus_sdval_selected_psnr": {
+  "mean": -0.6253103591876779,
+  "ci95": [
+   -2.0596618864475897,
+   0.7563980362146384
+  ],
+  "ci95_uncorrected": [
+   -1.8416324933931805,
+   0.5600242992009167
+  ],
+  "ci95_scenes_only": [
+   -1.2327914092719583,
+   -0.04966676666341264
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv2_standard_selected_psnr_gtmean_per_seed": [
+  27.477,
+  27.199,
+  27.6
+ ],
+ "lolv2_sdval_selected_psnr_gtmean_per_seed": [
+  27.627,
+  27.369,
+  27.041
+ ],
+ "lolv2_released_selected_psnr_gtmean_per_seed": [
+  27.528,
+  27.408,
+  27.331
+ ],
+ "lolv2_released_minus_standard_selected_psnr_gtmean": {
+  "mean": -0.0027567428798399617,
+  "ci95": [
+   -0.5021761038680485,
+   0.4645500723005978
+  ],
+  "ci95_uncorrected": [
+   -0.44674052975971873,
+   0.41018395222191645
+  ],
+  "ci95_scenes_only": [
+   -0.2996268390579704,
+   0.2546959266196591
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv2_released_minus_sdval_selected_psnr_gtmean": {
+  "mean": 0.07734695300043719,
+  "ci95": [
+   -0.5237752163280098,
+   0.6471742503964244
+  ],
+  "ci95_uncorrected": [
+   -0.45992383399869174,
+   0.5812961246812851
+  ],
+  "ci95_scenes_only": [
+   -0.2934039701821441,
+   0.42963118218133983
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv2_standard_final_psnr_per_seed": [
+  20.136,
+  20.216,
+  20.797
+ ],
+ "lolv2_sdval_final_psnr_per_seed": [
+  20.668,
+  20.932,
+  20.65
+ ],
+ "lolv2_released_final_psnr_per_seed": [
+  20.238,
+  20.169,
+  19.842
+ ],
+ "lolv2_released_minus_standard_final_psnr": {
+  "mean": -0.30012014882296606,
+  "ci95": [
+   -1.2159888001908283,
+   0.5700769007053949
+  ],
+  "ci95_uncorrected": [
+   -1.0844604764363992,
+   0.4590605434260374
+  ],
+  "ci95_scenes_only": [
+   -0.7661811369405246,
+   0.1939493077042111
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv2_released_minus_sdval_final_psnr": {
+  "mean": -0.6670067329968752,
+  "ci95": [
+   -1.6602455300345635,
+   0.28501708463742687
+  ],
+  "ci95_uncorrected": [
+   -1.5796916282330766,
+   0.20166448149841468
+  ],
+  "ci95_scenes_only": [
+   -1.374614477923498,
+   -0.004466872680318964
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv2_standard_final_psnr_gtmean_per_seed": [
+  27.287,
+  27.41,
+  27.84
+ ],
+ "lolv2_sdval_final_psnr_gtmean_per_seed": [
+  27.447,
+  27.62,
+  27.232
+ ],
+ "lolv2_released_final_psnr_gtmean_per_seed": [
+  27.305,
+  27.424,
+  27.574
+ ],
+ "lolv2_released_minus_standard_final_psnr_gtmean": {
+  "mean": -0.0781196267346703,
+  "ci95": [
+   -0.6366996091894027,
+   0.4488182847557362
+  ],
+  "ci95_uncorrected": [
+   -0.5555241692687063,
+   0.3767203499056814
+  ],
+  "ci95_scenes_only": [
+   -0.33848491093705724,
+   0.17008710667698113
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   3
+  ]
+ },
+ "lolv2_released_minus_sdval_final_psnr_gtmean": {
+  "mean": 0.0011740183231491485,
+  "ci95": [
+   -0.5543135663704335,
+   0.5182220206499629
+  ],
+  "ci95_uncorrected": [
+   -0.5041861626962143,
+   0.46934160067129144
+  ],
+  "ci95_scenes_only": [
+   -0.38155829331972657,
+   0.3572350386226923
+  ],
+  "n_images": 100,
+  "n_scenes": 43,
+  "n_seeds": [
+   3,
+   3
+  ]
+ }
+}
