@@ -1,0 +1,99 @@
+{
+ "test_mean": 0.3706293576470588,
+ "train_mean": 0.4465743906560374,
+ "draws": 100000,
+ "lolv2_viewpoint": {
+  "observed_shift": -0.07594503300897859,
+  "n_scenes_total": 282,
+  "n_test_scenes": 43,
+  "n_test_pairs": 100,
+  "same_number_of_scenes": {
+   "p_one_sided": 9.99990000099999e-06,
+   "null_mean": -2.8182804476370193e-05,
+   "null_sd": 0.01656600063273847,
+   "null_q01": -0.03864213887094297,
+   "null_min": -0.07197204978193816
+  },
+  "same_number_of_pairs": {
+   "p_one_sided": 1.999980000199998e-05,
+   "null_mean": -1.951685237039369e-06,
+   "null_sd": 0.01769229194686495,
+   "null_q01": -0.04137444182087124,
+   "null_min": -0.0765630294576451
+  }
+ },
+ "lolv2_thumbnail": {
+  "observed_shift": -0.07594503300897859,
+  "n_scenes_total": 357,
+  "n_test_scenes": 46,
+  "n_test_pairs": 100,
+  "same_number_of_scenes": {
+   "p_one_sided": 9.99990000099999e-06,
+   "null_mean": -8.135511309795037e-05,
+   "null_sd": 0.016327232276944957,
+   "null_q01": -0.0383888408186886,
+   "null_min": -0.07093924379940181
+  },
+  "same_number_of_pairs": {
+   "p_one_sided": 9.99990000099999e-06,
+   "null_mean": -1.2208546544847918e-05,
+   "null_sd": 0.016215634325603127,
+   "null_q01": -0.037578984106165676,
+   "null_min": -0.07419551357906329
+  }
+ },
+ "lolv2_test_by_origin": {
+  "lolv1_training_pairs": {
+   "n": 86,
+   "mean": 0.37400408986453115
+  },
+  "other": {
+   "n": 14,
+   "mean": 0.34989885973972923
+  }
+ },
+ "lolv1_viewpoint": {
+  "mean_86": 0.37400023957497347,
+  "mean_other": 0.47673133308508203,
+  "n_86": 86,
+  "the_86_are_whole_scenes": true,
+  "observed_difference": -0.10273109351010856,
+  "n_scenes_86": 40,
+  "same_number_of_scenes": {
+   "p_one_sided": 9.99990000099999e-06,
+   "null_mean": -0.00025888590903900985,
+   "null_sd": 0.017229180954683666,
+   "null_q01": -0.04029212769300853,
+   "null_min": -0.07326633070295546
+  },
+  "same_number_of_pairs": {
+   "p_one_sided": 9.99990000099999e-06,
+   "null_mean": 6.34438348729485e-05,
+   "null_sd": 0.017072528655075605,
+   "null_q01": -0.039134290974206946,
+   "null_min": -0.07723594542815038
+  }
+ },
+ "lolv1_thumbnail": {
+  "mean_86": 0.37400023957497347,
+  "mean_other": 0.47673133308508203,
+  "n_86": 86,
+  "the_86_are_whole_scenes": true,
+  "observed_difference": -0.10273109351010856,
+  "n_scenes_86": 41,
+  "same_number_of_scenes": {
+   "p_one_sided": 9.99990000099999e-06,
+   "null_mean": -0.00017887770326837035,
+   "null_sd": 0.01703021650397827,
+   "null_q01": -0.03936822173459227,
+   "null_min": -0.07438001732315558
+  },
+  "same_number_of_pairs": {
+   "p_one_sided": 9.99990000099999e-06,
+   "null_mean": 0.00012825671869220792,
+   "null_sd": 0.01621571124009613,
+   "null_q01": -0.036810793795812445,
+   "null_min": -0.06598413204784404
+  }
+ }
+}
