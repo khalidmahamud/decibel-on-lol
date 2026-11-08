@@ -1,0 +1,8 @@
+# LOLv1 on the released approximately scene-disjoint split (combined thumbnail and feature criterion,
+# audit/scene_clusters_lolv1_viewpoint.json): the 24 training pairs that share a viewpoint with a test image are
+# removed, and validation is 24 pairs of whole viewpoints that occur nowhere else in training (437 / 24 / 15)
+_base_: lolv1.yaml
+
+data:
+  val_list: audit/scene_clusters_lolv1_viewpoint.json:scene_disjoint_validation
+  train_list: audit/scene_clusters_lolv1_viewpoint.json:scene_disjoint_train

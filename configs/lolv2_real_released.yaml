@@ -1,0 +1,8 @@
+# LOLv2-Real on the released approximately scene-disjoint split (combined thumbnail and feature criterion,
+# audit/scene_clusters_lolv2_viewpoint.json): no training pair shares a viewpoint with a test pair, and validation is
+# 38 pairs of whole viewpoints that occur nowhere else in training (651 / 38 / 100)
+_base_: lolv2_real.yaml
+
+data:
+  val_list: audit/scene_clusters_lolv2_viewpoint.json:scene_disjoint_validation
+  train_list: audit/scene_clusters_lolv2_viewpoint.json:scene_disjoint_train
