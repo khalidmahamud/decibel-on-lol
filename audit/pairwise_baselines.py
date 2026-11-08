@@ -7,7 +7,8 @@ references, audit/bootstrap.py), under:
   LOLv1      PSNR, GT-mean PSNR, SSIM, LPIPS against the distributed references (per-image scores of the scorer), and
              the same four against LOLv2-Real's versions of the 15 test references (scored here with ddalfnet.metrics);
   LOLv2-Real PSNR, GT-mean PSNR, SSIM, LPIPS.
-A pair is resolved when its interval excludes zero. Also Kendall's tau between the method means against the two
+A pair is resolved when its interval excludes zero; also the number resolved after Holm's correction over the 36
+pairs of each row (two-sided bootstrap p-values). Also Kendall's tau between the method means against the two
 versions of the LOLv1 references, per metric (do the reference versions change SSIM or LPIPS orderings?).
 HVI-CIDNet enters with its raw output (without its test-set-specific factors), as in the paper's pooled analyses.
 
@@ -72,8 +73,19 @@ def pairwise(X, groups, n=10000, seed=0):
     out = {}
     for i, j in itertools.combinations(range(X.shape[0]), 2):
         d = M[:, i] - M[:, j]
-        out[(i, j)] = (float(full[i] - full[j]), float(np.quantile(d, 0.025)), float(np.quantile(d, 0.975)))
+        pval = min(1.0, 2 * min(float(np.mean(d <= 0)), float(np.mean(d >= 0))))
+        out[(i, j)] = (float(full[i] - full[j]), float(np.quantile(d, 0.025)), float(np.quantile(d, 0.975)), pval)
     return out
+
+
+def holm(ps, alpha=0.05):
+    """number of hypotheses rejected by Holm's step-down procedure"""
+    k = 0
+    for r, p in enumerate(sorted(ps)):
+        if p > alpha / (len(ps) - r):
+            break
+        k += 1
+    return k
 
 
 def summarise(X, groups, labels, metric):
@@ -81,14 +93,15 @@ def summarise(X, groups, labels, metric):
     sign = -1 if metric in LOWER_IS_BETTER else 1
     order = list(np.argsort(-sign * means))
     pw = pairwise(X, groups)
-    resolved = [(labels[i], labels[j]) for (i, j), (d, lo, hi) in pw.items() if lo > 0 or hi < 0]
+    resolved = [(labels[i], labels[j]) for (i, j), (d, lo, hi, _) in pw.items() if lo > 0 or hi < 0]
     top, second = order[0], order[1]
-    d, lo, hi = pw[(min(top, second), max(top, second))]
+    d, lo, hi, _ = pw[(min(top, second), max(top, second))]
     # methods not separable from the best: interval of (best - other) includes zero
     tied_with_best = [labels[k] for k in order[1:]
                       if (lambda r: r[1] <= 0 <= r[2])(pw[(min(top, k), max(top, k))])]
     return {'means': dict(zip(labels, means.round(4).tolist())), 'ranking': [labels[k] for k in order],
             'n_pairs': len(pw), 'n_resolved': len(resolved), 'resolved': resolved,
+            'n_resolved_holm': holm([v[3] for v in pw.values()]),
             'top_vs_second': {'top': labels[top], 'second': labels[second], 'difference': abs(d),
                               'ci95': sorted([lo, hi]) if top < second else sorted([-hi, -lo]),
                               'resolved': bool(lo > 0 or hi < 0)},
@@ -152,7 +165,7 @@ def main():
     out['conditions'] = conds
     for k, v in conds.items():
         tv = v['top_vs_second']
-        print(f"{k:24s} resolved {v['n_resolved']:2d}/36; best {tv['top']} vs {tv['second']} {tv['difference']:.3f} "
+        print(f"{k:24s} resolved {v['n_resolved']:2d}/36 (Holm {v['n_resolved_holm']:2d}); best {tv['top']} vs {tv['second']} {tv['difference']:.3f} "
               f"[{tv['ci95'][0]:+.3f}, {tv['ci95'][1]:+.3f}]; not separable from best {len(v['not_separable_from_best'])}"
               + (f"; tau with LOLv2-Real refs {v['tau_with_v2refs']:+.2f}" if 'tau_with_v2refs' in v else ''))
     json.dump(out, open(args.output, 'w'), indent=1)
