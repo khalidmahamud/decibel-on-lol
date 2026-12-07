@@ -16,8 +16,8 @@ import torch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'baselines')]
 import run_baselines as rb  # noqa: E402
-from ddalfnet.data import find_pairs, load_rgb, to_tensor  # noqa: E402
-from ddalfnet.metrics import gt_mean_scale, psnr, to_numpy  # noqa: E402
+from expospec.data import find_pairs, load_rgb, to_tensor  # noqa: E402
+from expospec.metrics import gt_mean_scale, psnr, to_numpy  # noqa: E402
 
 
 def main():

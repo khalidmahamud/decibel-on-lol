@@ -1,4 +1,4 @@
-"""Seed statistics of DDA-LFNet and DDA-LFNet-C quoted in the paper: per-seed values, mean, sample standard deviation
+"""Seed statistics of ExpoSpec and ExpoSpec-C quoted in the paper: per-seed values, mean, sample standard deviation
 (ddof=1) and, for reference, the population standard deviation, from the per-seed result files.
 
     python audit/seed_stats.py > audit/seed_stats.txt
@@ -44,7 +44,7 @@ def main():
 
 
 def latex():
-    names = {'A': 'DDA-LFNet', 'C': 'DDA-LFNet-C'}
+    names = {'A': 'ExpoSpec', 'C': 'ExpoSpec-C'}
     for (ds, model), (cfg, runs) in MODELS.items():
         for ck, sub, tag in (('selected', 'results', ''), ('final', 'results_final', '_final')):
             summ = [json.load(open(f'{RUNS}/{r}/{sub}/{cfg}{tag}_seed{s}_summary.json')) for r, s in runs]

@@ -23,8 +23,8 @@ import torch.nn.functional as F
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from ddalfnet.data import find_pairs, load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import split_train_val  # noqa: E402
+from expospec.data import find_pairs, load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import split_train_val  # noqa: E402
 
 THRESHOLD = 0.01
 

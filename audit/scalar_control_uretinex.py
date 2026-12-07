@@ -1,5 +1,5 @@
 """Brightness-controlled enhancement with URetinex-Net (CVPR 2022), whose illumination-adjustment network takes the
-amplification ratio as an input. As for DDA-LFNet (audit/scalar_control.py), the ratio is chosen so that the output's
+amplification ratio as an input. As for ExpoSpec (audit/scalar_control.py), the ratio is chosen so that the output's
 mean grey level is as close as possible to the reference's; the released LOL checkpoints (repository ckpt/) are used.
 The output brightness is not monotone in the ratio for some images, so the ratio is searched on a log-spaced grid
 (0.5-30) rather than by bisection; 'reachable' records whether the closest output is within 2% of the target.
@@ -18,9 +18,9 @@ import torch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from ddalfnet.data import load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
-from ddalfnet.metrics import paired_metrics  # noqa: E402
+from expospec.data import load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.metrics import paired_metrics  # noqa: E402
 from scalar_control import grey_mean  # noqa: E402
 
 

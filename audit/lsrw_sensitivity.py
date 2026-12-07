@@ -25,7 +25,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'audit'))
 from bootstrap import lolv1_groups  # noqa: E402
 from rank_transfer import SUPERVISED, DUPLICATES, read, find, summarise  # noqa: E402
-from ddalfnet.metrics import psnr, gt_mean_scale  # noqa: E402
+from expospec.metrics import psnr, gt_mean_scale  # noqa: E402
 
 OURS = [('run4', 42), ('run7a', 123), ('run7a', 456)]
 
@@ -77,7 +77,7 @@ def main():
                                                                        read(find(a.scores, f'{stem}_lolv1'), 'psnr_gtmean').values())})
         ls.append({c: score_folder(f'{a.scores}/baseline_outputs/{stem}/lsrw_{c.lower()}', f'{lsrw}/{c}/high')
                    for c in ('Huawei', 'Nikon')})
-    names.append('DDA-LFNet')
+    names.append('ExpoSpec')
     seeds_v1 = [{k: {'psnr': x, 'psnr_gtmean': y} for (k, x), y in zip(
         read(os.path.join(ROOT, 'kaggle_runs', r, 'results', f'lolv1_seed{s}_per_image.csv'), 'psnr').items(),
         read(os.path.join(ROOT, 'kaggle_runs', r, 'results', f'lolv1_seed{s}_per_image.csv'), 'psnr_gtmean').values())}

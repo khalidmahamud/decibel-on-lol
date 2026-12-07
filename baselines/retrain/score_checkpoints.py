@@ -20,9 +20,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'baselines'))
 import run_baselines as rb  # noqa: E402
-from ddalfnet.data import load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
-from ddalfnet.metrics import paired_metrics  # noqa: E402
+from expospec.data import load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.metrics import paired_metrics  # noqa: E402
 
 
 def number(path):

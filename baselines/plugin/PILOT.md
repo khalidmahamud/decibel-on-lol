@@ -1,4 +1,4 @@
-# Plug-in pilot: DDA-LFNet's global stage as a front-end for Retinexformer
+# Plug-in pilot: ExpoSpec's global stage as a front-end for Retinexformer
 
 Question: does the explicit global stage improve a strong backbone trained under the same protocol?
 
@@ -12,8 +12,8 @@ Baseline: the plain Retinexformer retrain (kaggle_runs/run12rf, same configurati
 10k-30k = 20.69 dB (sd 0.30 over the 21 checkpoints), best 21.25 dB at 18k.
 
 Decision rule, fixed before the pilot ran (2026-10-02): PASS if the plug-in's mean validation PSNR over 10k-30k is at
-least 21.09 dB (baseline + 0.4 dB, about the seed spread of DDA-LFNet on validation). PASS -> full runs (150k
-iterations, 3 seeds, LOLv1 as well) and a module-centred paper. FAIL -> one training-recipe run for DDA-LFNet, then
+least 21.09 dB (baseline + 0.4 dB, about the seed spread of ExpoSpec on validation). PASS -> full runs (150k
+iterations, 3 seeds, LOLv1 as well) and a module-centred paper. FAIL -> one training-recipe run for ExpoSpec, then
 submit the current paper. The test set is not used for this decision.
 
 ## Result (2026-10-03): FAIL

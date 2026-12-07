@@ -19,9 +19,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from evaluate import load_model  # noqa: E402
-from ddalfnet.data import load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
-from ddalfnet.models.tone import cdf_knots  # noqa: E402
+from expospec.data import load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.models.tone import cdf_knots  # noqa: E402
 
 
 def psnr(a, b):

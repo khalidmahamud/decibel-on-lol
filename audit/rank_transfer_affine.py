@@ -5,7 +5,7 @@ audit/rank_transfer.py compares the method means on the LOLv1 test set and on LS
 brightness scale). Here both test sets are scored after a per-image 3x3+bias affine colour fit to the reference (the
 "affine" column of the error decomposition, audit/error_decomposition_rgb.py), which removes global brightness and
 colour differences, so that the comparison is of what no global transform of this family corrects. Methods, LSRW
-pairs (the 39 size-matched pairs), statistics and intervals as in audit/rank_transfer.py; DDA-LFNet is the per-image
+pairs (the 39 size-matched pairs), statistics and intervals as in audit/rank_transfer.py; ExpoSpec is the per-image
 mean over its three seeds. The output also gives the median of the bootstrap distribution of tau and the share of
 resamples at or above the estimate: with near-tied method means, resampling reorders the ties and pulls tau towards
 zero, so the percentile interval can sit below the estimate.
@@ -67,12 +67,12 @@ def main():
         A.append(score(f'{base}/lolv1', v1_ref, v1, '.png'))
         L.append(sum((score(f'{base}/lsrw_{c.lower()}', f'{lsrw}/{c}/high', matched[c], ext[c]) for c in CAMS), []))
         print(f'{label:18s} LOLv1 {np.mean(A[-1]):.2f}  LSRW {np.mean(L[-1]):.2f}', flush=True)
-    names.append('DDA-LFNet')
+    names.append('ExpoSpec')
     A.append(np.mean([score(os.path.join(ROOT, 'kaggle_runs', r, 'results', f'lolv1_seed{s}'), v1_ref, v1, '.png')
                       for r, s in OURS], 0))
     L.append(np.mean([sum((score(f'{a.ours}/seed{s}/{c}', f'{lsrw}/{c}/high', matched[c], ext[c]) for c in CAMS), [])
                       for _, s in OURS], 0))
-    print(f'{"DDA-LFNet":18s} LOLv1 {np.mean(A[-1]):.2f}  LSRW {np.mean(L[-1]):.2f}')
+    print(f'{"ExpoSpec":18s} LOLv1 {np.mean(A[-1]):.2f}  LSRW {np.mean(L[-1]):.2f}')
     A, L, g = np.array(A), np.array(L), lolv1_groups([s + '.png' for s in v1])
     o = summarise(A, L, names, g)
     # where the estimate lies in the bootstrap distribution (same resampling and seed as summarise)

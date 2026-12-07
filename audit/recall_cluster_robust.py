@@ -16,7 +16,7 @@ the 43 scenes as clusters, and checked three ways:
 * the estimate with each of the 8 scenes that contain unseen pairs left out.
 
 y per image: released weights, (LOLv1 weights - LOLv2-Real weights) of each method, stacked over methods (pooled; the
-4 pairs DDA-LFNet held out for validation are left out of its rows); retraining, (mean over seeds with the 86 pairs -
+4 pairs ExpoSpec held out for validation are left out of its rows); retraining, (mean over seeds with the 86 pairs -
 mean without them; also the size-matched arm of part G4 in place of the arm with them; for Retinexformer at the selected
 and the final checkpoint). Seeds are averaged, so these checks cover the sampling of scenes only.
 
@@ -177,24 +177,24 @@ def main():
                       for k in keys] for s in (42, 123, 456)], 0)
         Bv = np.mean([[read(os.path.join(ROOT, 'kaggle_runs', r, 'results', f'lolv2_real_seed{s}_per_image.csv'), key)[k]
                        for k in keys] for r, s in (('run7a', 42), ('run7b', 123), ('run7b', 456))], 0)
-        rows.append(('DDA-LFNet', A - Bv, ~ours_val))
+        rows.append(('ExpoSpec', A - Bv, ~ours_val))
         res = out[key] = {}
-        for tag, sel in (('pooled_10_methods', rows), ('pooled_9_other_methods', [r for r in rows if r[0] != 'DDA-LFNet'])):
+        for tag, sel in (('pooled_10_methods', rows), ('pooled_9_other_methods', [r for r in rows if r[0] != 'ExpoSpec'])):
             y = np.concatenate([r[1][r[2]] for r in sel])
             s = np.concatenate([seen[r[2]] for r in sel])
             g = np.concatenate([groups[r[2]] for r in sel])
             res[tag] = check(y, s, g, unseen_scenes, args.B, 0, f'{key} released weights, {tag}')
-        # retraining DDA-LFNet (part G3; audit/recall_retrain.py) and IAT (audit/recall_retrain_iat.py), selected checkpoints
+        # retraining ExpoSpec (part G3; audit/recall_retrain.py) and IAT (audit/recall_retrain_iat.py), selected checkpoints
         g3 = os.path.join(ROOT, 'kaggle_runs', 'run22g3', 'results_lolv2_real')
         W = np.mean([[_read_file(os.path.join(g3, f'lolv1_v2val_seed{s}_per_image.csv'), key)[f] for f in files] for s in (42, 123, 456)], 0)
         O = np.mean([[_read_file(os.path.join(g3, f'lolv1_nov2test_seed{s}_per_image.csv'), key)[f] for f in files] for s in (42, 123, 456)], 0)
-        res['retrain_ddalfnet'] = check(W - O, seen, groups, unseen_scenes, args.B, 0, f'{key} retraining DDA-LFNet (3 seeds)')
+        res['retrain_expospec'] = check(W - O, seen, groups, unseen_scenes, args.B, 0, f'{key} retraining ExpoSpec (3 seeds)')
         # size-matched arm (part G4; audit/recall_split_sizematched.py): the 86 pairs kept, 86 other pairs left out, 379 pairs
         g4 = os.path.join(ROOT, 'kaggle_runs', 'run25g4', 'results_lolv2_real')
         if os.path.isdir(g4):
             S = np.mean([[_read_file(os.path.join(g4, f'lolv1_v2val_sized_seed{s}_per_image.csv'), key)[f] for f in files] for s in (42, 123, 456)], 0)
-            res['retrain_ddalfnet_size_matched'] = check(S - O, seen, groups, unseen_scenes, args.B, 0,
-                                                         f'{key} retraining DDA-LFNet, size-matched (3 seeds)')
+            res['retrain_expospec_size_matched'] = check(S - O, seen, groups, unseen_scenes, args.B, 0,
+                                                         f'{key} retraining ExpoSpec, size-matched (3 seeds)')
         iat = os.path.join(ROOT, 'kaggle_runs', 'run23iat', 'scores')
         W = np.mean([[read(os.path.join(iat, f'iat_with_selected_{r}_per_image.csv'), key)[k] for k in keys] for r in ('run1', 'run2')], 0)
         O = np.mean([[read(os.path.join(iat, f'iat_without_selected_{r}_per_image.csv'), key)[k] for k in keys] for r in ('run1', 'run2')], 0)

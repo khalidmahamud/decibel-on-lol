@@ -22,8 +22,8 @@ import torch
 import torchvision
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from ddalfnet.data import find_pairs, load_rgb, to_tensor  # noqa: E402
-from ddalfnet.models import histogram, rgb_to_ycbcr  # noqa: E402
+from expospec.data import find_pairs, load_rgb, to_tensor  # noqa: E402
+from expospec.models import histogram, rgb_to_ycbcr  # noqa: E402
 
 
 def scene_folds(names, k=5, seed=0):

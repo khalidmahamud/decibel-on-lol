@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Parameters and MACs of DDA-LFNet, Retinexformer and HVI-CIDNet, counted with one tool.
+"""Parameters and MACs of ExpoSpec, Retinexformer and HVI-CIDNet, counted with one tool.
 
     python audit/complexity.py --baselines_root ~/Downloads/DDA-LFNet-baselines
 """
@@ -13,7 +13,7 @@ import torch
 from torch.utils.flop_counter import FlopCounterMode
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from ddalfnet.models import DDALFNet  # noqa: E402
+from expospec.models import ExpoSpec  # noqa: E402
 
 
 def main():
@@ -29,7 +29,7 @@ def main():
     sys.path.insert(0, os.path.join(args.baselines_root, 'HVI-CIDNet'))
     from net.CIDNet import CIDNet
 
-    models = {'DDA-LFNet': DDALFNet(),
+    models = {'ExpoSpec': ExpoSpec(),
               'Retinexformer': rf.RetinexFormer(in_channels=3, out_channels=3, n_feat=40, stage=1, num_blocks=[1, 2, 2]),
               'HVI-CIDNet': CIDNet()}
     x = torch.rand(1, 3, args.size, args.size)

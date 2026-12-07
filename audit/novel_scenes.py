@@ -27,8 +27,8 @@ METHODS = [('zero_dce_pp', 'Zero-DCE++', 'zero-reference'), ('sci', 'SCI', 'zero
            ('hvi_cidnet_wperc_raw', 'HVI-CIDNet (raw)', 'supervised'),
            ('hvi_cidnet_wperc_official', 'HVI-CIDNet (official)', 'supervised'), ('snr_aware', 'SNR-Aware', 'supervised'),
            ('llflow', 'LLFlow', 'supervised'), ('glare', 'GLARE', 'supervised'), ('gsad', 'GSAD', 'supervised')]
-OURS = [('DDA-LFNet', 'lolv1', {42: 'run4', 123: 'run7a', 456: 'run7a'}),
-        ('DDA-LFNet-C', 'lolv1_tf_anneal', {42: 'run5', 123: 'run7a', 456: 'run7a'})]
+OURS = [('ExpoSpec', 'lolv1', {42: 'run4', 123: 'run7a', 456: 'run7a'}),
+        ('ExpoSpec-C', 'lolv1_tf_anneal', {42: 'run5', 123: 'run7a', 456: 'run7a'})]
 
 
 def per_image(path):

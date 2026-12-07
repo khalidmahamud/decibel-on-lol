@@ -2,7 +2,7 @@
 """Recall test with retraining for a second architecture: IAT trained on LOLv1 with and without the 86 pairs that
 are LOLv2-Real test pairs (notebook kaggle_recall_iat.ipynb; official LOLv1 recipe except the number of epochs and
 selection on our validation pairs), one run per arm per Kaggle session. Same statistics as audit/recall_retrain.py
-for DDA-LFNet: the advantage on the trained-on pairs (difference in differences), the change on each group, and the
+for ExpoSpec: the advantage on the trained-on pairs (difference in differences), the change on each group, and the
 exposure check against a darker prior (absolute log exposure error; PSNR gain adjusted for each pair's overexposure
 without the pairs). Checkpoints: best validation PSNR (IAT's criterion, best_Epoch.pth) and the last epoch. 95 %
 intervals resample the 43 LOLv2-Real test scenes and the runs of each arm.

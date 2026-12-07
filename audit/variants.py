@@ -21,8 +21,8 @@ import torch
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'scripts'))
 from evaluate import load_model  # noqa: E402
-from ddalfnet.data import find_pairs, load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import split_train_val  # noqa: E402
+from expospec.data import find_pairs, load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import split_train_val  # noqa: E402
 
 SETS = {'lolv1': ('LOLdataset', 'our485', 'low', 'high'), 'lolv2_real': ('LOL-v2/Real_captured', 'Train', 'Low', 'Normal')}
 TEST = {'lolv1': 'eval15', 'lolv2_real': 'Test'}
@@ -52,7 +52,7 @@ def main():
         val[ds] = [(to_tensor(load_rgb(a))[None], to_tensor(load_rgb(b))[None]) for a, b in v]
     test = {}
     if args.checkpoint != 'best.pth':
-        from ddalfnet.metrics import paired_metrics
+        from expospec.metrics import paired_metrics
         for ds, (root, _, lo, hi) in SETS.items():
             test[ds] = [(to_tensor(load_rgb(a))[None], to_tensor(load_rgb(b))[None])
                         for a, b in find_pairs(os.path.join(args.data, root), f'{TEST[ds]}/{lo}', f'{TEST[ds]}/{hi}')]

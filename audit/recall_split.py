@@ -37,7 +37,7 @@ def main():
     v2 = os.path.join(args.data, 'LOL-v2', 'Real_captured', 'Test')
     key = lambda f: int(os.path.splitext(f)[0])
     train = sorted(os.listdir(os.path.join(v1, 'our485', 'low')), key=key)
-    # the standard validation split of ddalfnet.data.datasets.split_train_val (pairs in sorted file-name order)
+    # the standard validation split of expospec.data.datasets.split_train_val (pairs in sorted file-name order)
     order = list(range(len(train)))
     names = sorted(train)
     random.Random(0).shuffle(order)

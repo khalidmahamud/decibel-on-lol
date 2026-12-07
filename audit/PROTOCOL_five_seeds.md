@@ -39,7 +39,7 @@ correspond to p = 0.125 one-sided) and that training is cheap enough for more. B
   correction sqrt(10/9); additionally a sign test over the ten seed pairs (seed-matched differences).
 - The five-seed analysis originally registered above is also reported, unchanged.
 - The exposure comparison of item 4 uses all seven new full-model seeds (789-2021).
-- Part E3 also times DDA-LFNet on the T4 at 600 x 400 (the LOLv1 resolution), so that the comparison with one
+- Part E3 also times ExpoSpec on the T4 at 600 x 400 (the LOLv1 resolution), so that the comparison with one
   CLE Diffusion sampling (timed at 600 x 400) uses one resolution.
 
 ## Second amendment (2026-10-09, after the part-D run finished but before any of its results were opened)

@@ -18,7 +18,7 @@ M = [('Zero-DCE++', 'zero_dce_pp', 'zero_dce_pp'), ('SCI', 'sci', 'sci'), ('RUAS
      ('HVI-CIDNet (raw)', 'hvi_cidnet_wperc_raw', 'hvi_cidnet_bestPSNR_raw'),
      ('HVI-CIDNet (official)', 'hvi_cidnet_wperc_official', 'hvi_cidnet_bestPSNR_official'),
      ('SNR-Aware', 'snr_aware', 'snr_aware'), ('LLFlow', 'llflow', 'llflow'), ('GLARE', 'glare', 'glare'), ('GSAD', 'gsad', 'gsad')]
-OURS = [('DDA-LFNet', 'lolv1', 'lolv2_real'), ('DDA-LFNet-C', 'lolv1_tf_anneal', 'lolv2_real_tf_anneal')]
+OURS = [('ExpoSpec', 'lolv1', 'lolv2_real'), ('ExpoSpec-C', 'lolv1_tf_anneal', 'lolv2_real_tf_anneal')]
 DIRS = sys.argv[1:]
 K = ['psnr', 'ssim', 'lpips', 'psnr_gtmean']
 

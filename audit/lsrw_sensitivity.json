@@ -9,7 +9,7 @@
   "LLFlow",
   "GLARE",
   "GSAD",
-  "DDA-LFNet"
+  "ExpoSpec"
  ],
  "n_pairs": {
   "matched_39": 39,
@@ -28,7 +28,7 @@
    "LLFlow",
    "GLARE",
    "GSAD",
-   "DDA-LFNet"
+   "ExpoSpec"
   ],
   "lolv1_means": [
    23.381379072047586,
@@ -110,7 +110,7 @@
    "LLFlow",
    "GLARE",
    "GSAD",
-   "DDA-LFNet"
+   "ExpoSpec"
   ],
   "lolv1_means": [
    23.381379072047586,
@@ -192,7 +192,7 @@
    "LLFlow",
    "GLARE",
    "GSAD",
-   "DDA-LFNet"
+   "ExpoSpec"
   ],
   "lolv1_means": [
    23.381379072047586,
@@ -274,7 +274,7 @@
    "LLFlow",
    "GLARE",
    "GSAD",
-   "DDA-LFNet"
+   "ExpoSpec"
   ],
   "lolv1_means": [
    23.381379072047586,
@@ -356,7 +356,7 @@
    "LLFlow",
    "GLARE",
    "GSAD",
-   "DDA-LFNet"
+   "ExpoSpec"
   ],
   "lolv1_means": [
    25.273340432608006,
@@ -438,7 +438,7 @@
    "LLFlow",
    "GLARE",
    "GSAD",
-   "DDA-LFNet"
+   "ExpoSpec"
   ],
   "lolv1_means": [
    25.273340432608006,
@@ -520,7 +520,7 @@
    "LLFlow",
    "GLARE",
    "GSAD",
-   "DDA-LFNet"
+   "ExpoSpec"
   ],
   "lolv1_means": [
    25.273340432608006,
@@ -602,7 +602,7 @@
    "LLFlow",
    "GLARE",
    "GSAD",
-   "DDA-LFNet"
+   "ExpoSpec"
   ],
   "lolv1_means": [
    25.273340432608006,

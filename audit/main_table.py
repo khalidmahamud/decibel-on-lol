@@ -20,9 +20,9 @@ BASELINES = [  # (label, file stem, params M, GMACs) -- complexity from audit/co
     ('HVI-CIDNet (official)', {'lolv1': 'hvi_cidnet_wperc_official', 'lolv2_real': 'hvi_cidnet_bestPSNR_official'}, 1.976, 8.18),
     ('SNR-Aware', 'snr_aware', 39.124, 24.34), ('LLFlow', 'llflow', 38.859, 398.54),
     ('GLARE', 'glare', 134.623, 1284.81), ('GSAD', 'gsad', 17.434, 1548.09)]
-OURS = [('DDA-LFNet', {'lolv1': ('lolv1', {42: 'run4', 123: 'run7a', 456: 'run7a'}),
+OURS = [('ExpoSpec', {'lolv1': ('lolv1', {42: 'run4', 123: 'run7a', 456: 'run7a'}),
                        'lolv2_real': ('lolv2_real', {42: 'run7a', 123: 'run7b', 456: 'run7b'})}),
-        ('DDA-LFNet-C', {'lolv1': ('lolv1_tf_anneal', {42: 'run5', 123: 'run7a', 456: 'run7a'}),
+        ('ExpoSpec-C', {'lolv1': ('lolv1_tf_anneal', {42: 'run5', 123: 'run7a', 456: 'run7a'}),
                          'lolv2_real': ('lolv2_real_tf_anneal', {42: 'run7a', 123: 'run7b', 456: 'run7b'})})]
 KEYS = ['psnr', 'ssim', 'lpips', 'psnr_gtmean']
 # Baselines retrained by us under our protocol: (label, summary file stem without the dataset, params, GMACs), found

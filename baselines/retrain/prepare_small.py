@@ -4,7 +4,7 @@
 Both official training configurations select the checkpoint on the LOL test set (IAT: best PSNR on eval15 /
 the LOLv2-Real test set, kept in a variable named SSIM_mean because its validation() returns SSIM, PSNR and the
 training scripts unpack PSNR, SSIM; MobileIE: best PSNR on eval15). Here they train on OUR training part and select on OUR
-held-out validation part (5 % of the official training pairs, split_seed 0, as for DDA-LFNet); everything else is
+held-out validation part (5 % of the official training pairs, split_seed 0, as for ExpoSpec); everything else is
 the official recipe. To measure what test-set selection is worth, every run also keeps its weights at regular
 intervals (IAT every epoch, MobileIE every 10 epochs), which are scored on the test set afterwards
 (baselines/retrain/score_checkpoints.py, analysis only).
@@ -14,7 +14,7 @@ intervals (IAT every epoch, MobileIE every 10 epochs), which are scored on the t
 
 Recall test with retraining (notebook kaggle_recall_iat.ipynb): IAT alone on the training/validation lists of
 audit/recall_split_lolv1.json, with (--arm with) or without (--arm without) the 86 LOLv1 training pairs that are
-LOLv2-Real test pairs, as configs/lolv1_v2val.yaml and configs/lolv1_nov2test.yaml for DDA-LFNet:
+LOLv2-Real test pairs, as configs/lolv1_v2val.yaml and configs/lolv1_nov2test.yaml for ExpoSpec:
 
     python baselines/retrain/prepare_small.py --dataset lolv1 --data <LOLdataset> --repos ... --out <work>/with \
         --split audit/recall_split_lolv1.json --arm with --iat_only --epochs 150
@@ -34,8 +34,8 @@ import sys
 import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from ddalfnet.data import find_pairs  # noqa: E402
-from ddalfnet.data.datasets import split_train_val  # noqa: E402
+from expospec.data import find_pairs  # noqa: E402
+from expospec.data.datasets import split_train_val  # noqa: E402
 
 LAYOUT = {'lolv1': ('our485/low', 'our485/high'), 'lolv2_real': ('Train/Low', 'Train/Normal')}
 
@@ -97,7 +97,7 @@ def main():
         assert len(val) == len(rs['validation']) and (args.arm == 'with' or len(train) == len(keep)), 'split mismatch'
     else:
         train, val = split_train_val(find_pairs(args.data, low, high), 0.05, 0)
-    print(f'{args.dataset}: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
+    print(f'{args.dataset}: {len(train)} training / {len(val)} validation pairs (seed 0, as for ExpoSpec)')
     root = os.path.join(args.out, args.dataset)
     # folder names contain 'low'/'high' (LOLv1) or 'Low'/'Normal' (LOLv2) exactly once: IAT derives the reference
     # path by replacing them

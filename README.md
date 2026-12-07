@@ -1,9 +1,12 @@
-# DDA-LFNet
+# What Does a Decibel Mean on LOL?
 
-Low-light image enhancement by **differentiable distribution alignment** in a decoupled
+Code, splits and analysis scripts for *What Does a Decibel Mean on LOL? Auditing Low-Light Enhancement
+Benchmarks*: the benchmark audit and its probe model, **ExpoSpec**.
+
+ExpoSpec enhances low-light images by **differentiable distribution alignment** in a decoupled
 **luminance-frequency** space. About 1.08M parameters and 7.26 GMACs at 256×256.
 
-![DDA-LFNet architecture](assets/architecture.png)
+![ExpoSpec architecture](assets/architecture.png)
 
 *Status: manuscript in preparation. This repository replaces the code of the SSRN preprint
 (FreqGAN); see [Changes from the SSRN preprint](#changes-from-the-ssrn-preprint-freqgan).*
@@ -28,8 +31,8 @@ distribution. There is no adversarial loss.
 ## Installation
 
 ```bash
-git clone https://github.com/khalidmahamud/DDA-LFNet-v2.git
-cd DDA-LFNet-v2
+git clone https://github.com/khalidmahamud/decibel-on-lol.git
+cd decibel-on-lol
 pip install -r requirements.txt
 ```
 
@@ -62,12 +65,12 @@ python scripts/train.py --config configs/lolv2_real.yaml --seed 42 --data_root /
 python scripts/train.py --config configs/lolv1.yaml --seed 42 --resume runs/lolv1_seed42/latest.pth
 ```
 
-### Controllable variant (DDA-LFNet-C)
+### Controllable variant (ExpoSpec-C)
 
 `configs/*_tf_anneal.yaml` trains with teacher forcing of the global stage. For each
 training sample, the global parameters are replaced by their closed-form targets (the
 ground truth's base-layer distribution and a least-squares chroma fit,
-`DDALFNet.global_targets`) with a probability that decays linearly from 0.5 to 0 at two
+`ExpoSpec.global_targets`) with a probability that decays linearly from 0.5 to 0 at two
 thirds of training; the global head is then trained only against its own targets. The
 model runs automatically at test time, and follows a supplied target distribution much
 more closely than the default model. `configs/*_tf.yaml` and `*_tf25.yaml` use a constant
@@ -93,7 +96,7 @@ python scripts/evaluate.py --checkpoint runs/lolv1_seed42/best.pth \
 python scripts/evaluate.py --checkpoint runs/lolv1_seed42/best.pth --low data/DICM --name dicm  # NIQE/BRISQUE
 ```
 
-The weights of DDA-LFNet and DDA-LFNet-C on LOLv1 and LOLv2-Real (seeds 42, 123 and 456), at the validation-selected
+The weights of ExpoSpec and ExpoSpec-C on LOLv1 and LOLv2-Real (seeds 42, 123 and 456), at the validation-selected
 epoch (`pretrained/<config>_seed<seed>.pth`) and the final epoch (`pretrained/<config>_seed<seed>_final.pth`, the
 "final" rows), are exported by `scripts/export_weights.py` (weights and model configuration only; not tracked by git)
 and load with `--checkpoint` in the same way.

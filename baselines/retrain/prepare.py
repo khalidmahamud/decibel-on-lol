@@ -10,11 +10,11 @@ workers, checkpoint frequency and, for quick tests only, the number of iteration
     python baselines/retrain/prepare.py --lolv2 <.../Real_captured> --repos <dir with the three repos> --out <work dir> [--gpus 2] [--quick]
 
 With --lolv1 <.../LOLdataset> instead, only Retinexformer is prepared, on LOLv1 (its official RetinexFormer_LOL_v1.yml;
-our split of our485: 461 training / 24 validation pairs, split_seed 0, as for DDA-LFNet). With --split
+our split of our485: 461 training / 24 validation pairs, split_seed 0, as for ExpoSpec). With --split
 audit/recall_split_lolv1.json and --arm, the recall split instead: its 20 validation pairs, and training with
 (--arm with, 465 pairs) or without (--arm without, 379 pairs) the 86 LOLv1 training pairs that are LOLv2-Real test pairs.
 
-Also writes retinexformer_dda.yml: the Retinexformer configuration with DDA-LFNet's global stage as a front-end
+Also writes retinexformer_dda.yml: the Retinexformer configuration with ExpoSpec's global stage as a front-end
 (network RetinexFormerDDA, model ImageCleanDDAModel adding the distribution loss; files in baselines/plugin/), stopped
 after --dda_iters iterations (the learning-rate schedule is unchanged, so the first iterations are identical in
 setting to the plain Retinexformer run).
@@ -27,8 +27,8 @@ import sys
 import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from ddalfnet.data import find_pairs  # noqa: E402
-from ddalfnet.data.datasets import split_train_val  # noqa: E402
+from expospec.data import find_pairs  # noqa: E402
+from expospec.data.datasets import split_train_val  # noqa: E402
 
 
 def link(src, dst):
@@ -74,7 +74,7 @@ def prepare_lolv1(args):
         print(f'LOLv1 recall split, arm {args.arm}: {len(train)} training / {len(val)} validation pairs')
     else:
         train, val = split_train_val(pairs, 0.05, 0)
-        print(f'LOLv1 split: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
+        print(f'LOLv1 split: {len(train)} training / {len(val)} validation pairs (seed 0, as for ExpoSpec)')
     same = os.path.join(args.out, 'data_samename')     # basicsr layout of LOLv2 (Low/Normal), identical names
     for part, pairs in (('Train', train), ('Val', val)):
         for lo, hi in pairs:
@@ -103,7 +103,7 @@ def main():
     if args.lolv1:
         return prepare_lolv1(args)
     train, val = split_train_val(find_pairs(args.lolv2, 'Train/Low', 'Train/Normal'), 0.05, 0)
-    print(f'split: {len(train)} training / {len(val)} validation pairs (seed 0, as for DDA-LFNet)')
+    print(f'split: {len(train)} training / {len(val)} validation pairs (seed 0, as for ExpoSpec)')
     same = os.path.join(args.out, 'data_samename')     # basicsr: identical names in Low and Normal
     orig = os.path.join(args.out, 'data_iat')          # IAT: original low*/normal* names
     for part, pairs in (('Train', train), ('Val', val)):

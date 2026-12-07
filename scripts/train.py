@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Train DDA-LFNet.
+"""Train ExpoSpec.
 
     python scripts/train.py --config configs/lolv1.yaml --seed 42
     python scripts/train.py --config configs/lolv1.yaml --seed 42 --resume runs/lolv1_seed42/latest.pth
@@ -13,14 +13,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import torch  # noqa: E402
 
-from ddalfnet import DDALFNet  # noqa: E402
-from ddalfnet.data import create_dataloaders  # noqa: E402
-from ddalfnet.engine import Trainer  # noqa: E402
-from ddalfnet.utils import load_config, set_seed  # noqa: E402
+from expospec import ExpoSpec  # noqa: E402
+from expospec.data import create_dataloaders  # noqa: E402
+from expospec.engine import Trainer  # noqa: E402
+from expospec.utils import load_config, set_seed  # noqa: E402
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Train DDA-LFNet')
+    parser = argparse.ArgumentParser(description='Train ExpoSpec')
     parser.add_argument('--config', required=True)
     parser.add_argument('--seed', type=int, default=None, help='overrides the config seed')
     parser.add_argument('--data_root', default=None, help='overrides data.root')
@@ -66,7 +66,7 @@ def main():
         val_list=d.get('val_list'), train_list=d.get('train_list'),
     )
 
-    model = DDALFNet(**config['model'])
+    model = ExpoSpec(**config['model'])
     print(f"Parameters: {sum(p.numel() for p in model.parameters()) / 1e6:.3f}M")
 
     trainer = Trainer(model, train_loader, val_loader, config, output_dir, device,

@@ -2,7 +2,7 @@
 k in {0.7, 0.85, 1, 1.2, 1.4}, on the LOLv1 test set.
 
 CLE Diffusion: its outputs for each k (baselines/control/cle_diffusion.py, conditioned in one pass) are compared with
-the requested level. DDA-LFNet: the output brightness over a grid of exponents gamma in [0.2, 5] (the range searched by
+the requested level. ExpoSpec: the output brightness over a grid of exponents gamma in [0.2, 5] (the range searched by
 audit/scalar_control.py) gives the brightness range of the control and whether it is monotone; a level is reached if
 it lies inside that range (bisection then finds it, as in audit/scalar_control.py).
 
@@ -23,9 +23,9 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 sys.path.insert(0, os.path.join(ROOT, 'audit'))
 from evaluate import load_model  # noqa: E402
-from ddalfnet.data import load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
-from ddalfnet.models import histogram  # noqa: E402
+from expospec.data import load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.models import histogram  # noqa: E402
 from scalar_control import grey_mean  # noqa: E402
 
 LEVELS = [0.7, 0.85, 1.0, 1.2, 1.4]
@@ -79,7 +79,7 @@ def main():
         ours.append({'checkpoint': ckpt, 'reached': reached,
                      'monotone_fraction': float(np.mean([per[k]['monotone'] for k in keys])), 'per_image': per})
         print(os.path.basename(os.path.dirname(ckpt)), reached, 'monotone', ours[-1]['monotone_fraction'], flush=True)
-    result['ddalfnet'] = ours
+    result['expospec'] = ours
     result['gammas'] = GAMMAS.tolist()
     with open(args.output, 'w') as fh:
         json.dump(result, fh, indent=1)
@@ -87,7 +87,7 @@ def main():
         c = result['cle']['per_level'][str(lvl)]
         print(f"k={lvl:g}: CLE reached {c['reached']:.2f}, |rel err| mean {c['mean_abs_rel_error']:.3f} "
               f"max {c['max_abs_rel_error']:.3f}, bias {c['mean_rel_error']:+.3f}; "
-              f"DDA-LFNet reached {np.mean([o['reached'][str(lvl)] for o in ours]):.2f}")
+              f"ExpoSpec reached {np.mean([o['reached'][str(lvl)] for o in ours]):.2f}")
     print('CLE monotone in k:', result['cle']['monotone_fraction'])
 
 

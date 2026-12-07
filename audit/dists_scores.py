@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""An independent perceptual metric for Table 1. DDA-LFNet is trained with an LPIPS (AlexNet) term and LPIPS is also
+"""An independent perceptual metric for Table 1. ExpoSpec is trained with an LPIPS (AlexNet) term and LPIPS is also
 one of our metrics, which may favour our LPIPS scores; DISTS (Ding et al., VGG16 features; pyiqa implementation) is
 computed here for every method's stored test outputs (baselines: run_baselines.py outputs; ours: the images written by
 scripts/evaluate.py, three seeds), with the method ranking by DISTS compared with that by LPIPS.
@@ -18,8 +18,8 @@ import torch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from ddalfnet.data import load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.data import load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
 
 GT = {'lolv1': 'LOLdataset/eval15/high', 'lolv2_real': 'LOL-v2/Real_captured/Test/Normal'}
 BASELINES = [('Zero-DCE++', 'zero_dce_pp', 'zero_dce_pp'), ('SCI', 'sci', 'sci'), ('RUAS', 'ruas', 'ruas'),
@@ -29,9 +29,9 @@ BASELINES = [('Zero-DCE++', 'zero_dce_pp', 'zero_dce_pp'), ('SCI', 'sci', 'sci')
              ('HVI-CIDNet (official)', {'lolv1': 'hvi_cidnet_wperc_official', 'lolv2_real': 'hvi_cidnet_bestPSNR_official'}, None),
              ('SNR-Aware', 'snr_aware', 'snr_aware'), ('LLFlow', 'llflow', 'llflow'), ('GLARE', 'glare', 'glare'),
              ('GSAD', 'gsad', 'gsad')]
-OURS = [('DDA-LFNet', {'lolv1': [('run4', 'lolv1_seed42'), ('run7a', 'lolv1_seed123'), ('run7a', 'lolv1_seed456')],
+OURS = [('ExpoSpec', {'lolv1': [('run4', 'lolv1_seed42'), ('run7a', 'lolv1_seed123'), ('run7a', 'lolv1_seed456')],
                        'lolv2_real': [('run7a', 'lolv2_real_seed42'), ('run7b', 'lolv2_real_seed123'), ('run7b', 'lolv2_real_seed456')]}),
-        ('DDA-LFNet-C', {'lolv1': [('run5', 'lolv1_tf_anneal_seed42'), ('run7a', 'lolv1_tf_anneal_seed123'), ('run7a', 'lolv1_tf_anneal_seed456')],
+        ('ExpoSpec-C', {'lolv1': [('run5', 'lolv1_tf_anneal_seed42'), ('run7a', 'lolv1_tf_anneal_seed123'), ('run7a', 'lolv1_tf_anneal_seed456')],
                          'lolv2_real': [('run7a', 'lolv2_real_tf_anneal_seed42'), ('run7b', 'lolv2_real_tf_anneal_seed123'), ('run7b', 'lolv2_real_tf_anneal_seed456')]})]
 
 
@@ -85,7 +85,7 @@ def main():
         rank = lambda key, m: 1 + sorted(r[key] for r in ok).index(next(r[key] for r in ok if r['method'] == m))
         out[ds] = {'rows': rows, 'spearman_dists_lpips': rho,
                    'rank_of_ours': {m: {'dists': rank('dists', m), 'lpips': rank('lpips', m), 'of': len(ok)}
-                                    for m in ('DDA-LFNet', 'DDA-LFNet-C')}}
+                                    for m in ('ExpoSpec', 'ExpoSpec-C')}}
         print(ds, 'Spearman(DISTS, LPIPS) over methods', round(rho, 3), out[ds]['rank_of_ours'])
     if args.output:
         json.dump(out, open(args.output, 'w'), indent=1)

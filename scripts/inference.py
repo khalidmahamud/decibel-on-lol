@@ -12,13 +12,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import torch  # noqa: E402
 
-from ddalfnet.data import UnpairedImageDataset, load_rgb, to_tensor  # noqa: E402
+from expospec.data import UnpairedImageDataset, load_rgb, to_tensor  # noqa: E402
 
 from evaluate import load_model, save_image  # noqa: E402
 
 
 def main():
-    parser = argparse.ArgumentParser(description='DDA-LFNet inference')
+    parser = argparse.ArgumentParser(description='ExpoSpec inference')
     parser.add_argument('--checkpoint', required=True)
     parser.add_argument('--input', required=True, help='image file or folder')
     parser.add_argument('--output', default='./output')

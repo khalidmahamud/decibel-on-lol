@@ -1,6 +1,6 @@
-"""The global stage of DDA-LFNet as a front-end for another enhancement backbone.
+"""The global stage of ExpoSpec as a front-end for another enhancement backbone.
 
-The front-end brightens the input exactly as DDA-LFNet's global stage does -- predicted target distribution of the
+The front-end brightens the input exactly as ExpoSpec's global stage does -- predicted target distribution of the
 illumination layer imposed by histogram specification, global chroma transform, and the resulting gain transferred
 to the detail bands and chroma -- and hands the pre-enhanced image to the backbone, which restores it. Without a
 local stage, the gain is transferred in full; attenuating it where it would amplify noise is left to the backbone.
@@ -56,7 +56,7 @@ class GlobalFrontEnd(nn.Module):
 
     def distribution_loss(self, out: Dict[str, torch.Tensor], gt: torch.Tensor) -> torch.Tensor:
         """L1 distance between the CDF knots of the predicted distribution and of the reference's illumination layer
-        (the 1-Wasserstein term of DDA-LFNet's loss)."""
+        (the 1-Wasserstein term of ExpoSpec's loss)."""
         h, w = gt.shape[-2:]
         base = self._base(F.pad(gt, (0, -w % 4, 0, -h % 4), mode='replicate'))
         k = self.predictor.num_bins

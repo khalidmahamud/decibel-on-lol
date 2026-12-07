@@ -1,11 +1,11 @@
-"""DDA-LFNet model components."""
+"""ExpoSpec model components."""
 
-from .network import DDALFNet, LocalNet
+from .network import ExpoSpec, LocalNet
 from .tone import DistributionPredictor, histogram, specify
 from .color import LaplacianSplit, rgb_to_ycbcr, ycbcr_to_rgb
 
 __all__ = [
-    "DDALFNet",
+    "ExpoSpec",
     "LocalNet",
     "DistributionPredictor",
     "histogram",

@@ -1,12 +1,12 @@
-"""Retinexformer with the global stage of DDA-LFNet as a front-end (copied into basicsr/models/archs/).
+"""Retinexformer with the global stage of ExpoSpec as a front-end (copied into basicsr/models/archs/).
 
 The front-end pre-enhances the input (predicted target distribution -> histogram specification, chroma transform,
-gain transfer); Retinexformer, unchanged, restores the pre-enhanced image. Requires the DDA-LFNet code on PYTHONPATH.
+gain transfer); Retinexformer, unchanged, restores the pre-enhanced image. Requires the ExpoSpec code on PYTHONPATH.
 """
 import torch.nn as nn
 
 from basicsr.models.archs.RetinexFormer_arch import RetinexFormer
-from ddalfnet.models.plugin import GlobalFrontEnd
+from expospec.models.plugin import GlobalFrontEnd
 
 
 class RetinexFormerDDA(nn.Module):

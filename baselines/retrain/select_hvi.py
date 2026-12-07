@@ -24,9 +24,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'baselines'))
 import run_baselines as rb  # noqa: E402
-from ddalfnet.data import find_pairs, load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import split_train_val  # noqa: E402
-from ddalfnet.metrics import paired_metrics  # noqa: E402
+from expospec.data import find_pairs, load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import split_train_val  # noqa: E402
+from expospec.metrics import paired_metrics  # noqa: E402
 
 SETS = {'lolv1': ('LOLdataset', 'our485/low', 'our485/high', 'eval15/low', 'eval15/high'),
         'lolv2_real': ('LOL-v2/Real_captured', 'Train/Low', 'Train/Normal', 'Test/Low', 'Test/Normal')}

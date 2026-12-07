@@ -1,4 +1,4 @@
-"""DDA-LFNet: distribution alignment in a decoupled luminance-frequency space."""
+"""ExpoSpec: distribution alignment in a decoupled luminance-frequency space."""
 
 import math
 from typing import Dict, Optional
@@ -106,7 +106,7 @@ class LocalNet(nn.Module):
         return maps, self.exposure_head(context.flatten(1))[:, 0]
 
 
-class DDALFNet(nn.Module):
+class ExpoSpec(nn.Module):
     """Low-light enhancement by distribution alignment of the illumination layer.
 
     1. RGB -> fixed YCbCr; Y is split into detail bands and a smooth base layer.

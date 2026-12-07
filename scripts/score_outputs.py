@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Score a folder of enhanced images against ground truth with the DDA-LFNet protocol.
+"""Score a folder of enhanced images against ground truth with the ExpoSpec protocol.
 
 Works for any method: outputs are matched to ground truths by filename (a
 low/normal/high prefix is ignored) and every metric is computed per image at
@@ -20,9 +20,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from ddalfnet.data import load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
-from ddalfnet.metrics import paired_metrics  # noqa: E402
+from expospec.data import load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.metrics import paired_metrics  # noqa: E402
 
 
 def score_no_reference(args):

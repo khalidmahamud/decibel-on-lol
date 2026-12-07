@@ -21,14 +21,14 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from ddalfnet import DDALFNet  # noqa: E402
-from ddalfnet.data import PairedImageDataset, UnpairedImageDataset, find_pairs  # noqa: E402
-from ddalfnet.metrics import paired_metrics  # noqa: E402
+from expospec import ExpoSpec  # noqa: E402
+from expospec.data import PairedImageDataset, UnpairedImageDataset, find_pairs  # noqa: E402
+from expospec.metrics import paired_metrics  # noqa: E402
 
 
-def load_model(path: str, device: str) -> DDALFNet:
+def load_model(path: str, device: str) -> ExpoSpec:
     ckpt = torch.load(path, map_location=device, weights_only=False)
-    model = DDALFNet(**ckpt['config']['model'])
+    model = ExpoSpec(**ckpt['config']['model'])
     model.load_state_dict(ckpt['model'])
     return model.to(device).eval()
 
@@ -39,7 +39,7 @@ def save_image(tensor: torch.Tensor, path: str) -> None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Evaluate DDA-LFNet')
+    parser = argparse.ArgumentParser(description='Evaluate ExpoSpec')
     parser.add_argument('--checkpoint', required=True)
     parser.add_argument('--low', required=True, help='folder of low-light images')
     parser.add_argument('--high', default=None, help='folder of targets (omit for unpaired data)')

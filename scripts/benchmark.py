@@ -16,11 +16,11 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 from torch.utils.flop_counter import FlopCounterMode  # noqa: E402
 
-from ddalfnet import DDALFNet  # noqa: E402
+from expospec import ExpoSpec  # noqa: E402
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Benchmark DDA-LFNet')
+    parser = argparse.ArgumentParser(description='Benchmark ExpoSpec')
     parser.add_argument('--checkpoint', default=None, help='optional; architecture is read from it')
     parser.add_argument('--height', type=int, default=256)
     parser.add_argument('--width', type=int, default=256)
@@ -32,10 +32,10 @@ def main():
     device = f'cuda:{args.gpu}' if torch.cuda.is_available() else 'cpu'
     if args.checkpoint:
         ckpt = torch.load(args.checkpoint, map_location='cpu', weights_only=False)
-        model = DDALFNet(**ckpt['config']['model'])
+        model = ExpoSpec(**ckpt['config']['model'])
         model.load_state_dict(ckpt['model'])
     else:
-        model = DDALFNet()
+        model = ExpoSpec()
     model = model.to(device).eval()
     x = torch.rand(1, 3, args.height, args.width, device=device)
 

@@ -4,7 +4,7 @@
 The official training script validates on the test set (data/options.py: --data_val_lol_v1 / --data_val_lolv2_real
 default to the test inputs) and the released LOLv2-Real checkpoints are named after the best test PSNR / SSIM. Here
 training uses our training part and validation our held-out part (5 % of the official training pairs, split_seed 0,
-as for DDA-LFNet: LOLv1 461 / 24, LOLv2-Real 655 / 34); everything else is the default of data/options.py, because
+as for ExpoSpec: LOLv1 461 / 24, LOLv2-Real 655 / 34); everything else is the default of data/options.py, because
 the authors state that some of the training parameters of the released weights are no longer available
 (Readme.md, "Train"). The script saves weights every 10 epochs and measures them on the validation pairs
 (train.py), but its validation applies the official test-set-specific factors (saturation x1.3 for LOLv1, output
@@ -24,8 +24,8 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from ddalfnet.data import find_pairs  # noqa: E402
-from ddalfnet.data.datasets import split_train_val  # noqa: E402
+from expospec.data import find_pairs  # noqa: E402
+from expospec.data.datasets import split_train_val  # noqa: E402
 
 
 def link(src, dst):

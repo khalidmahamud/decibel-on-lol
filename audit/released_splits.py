@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""DDA-LFNet trained on the released approximately scene-disjoint splits (configs/lolv1_released.yaml,
+"""ExpoSpec trained on the released approximately scene-disjoint splits (configs/lolv1_released.yaml,
 configs/lolv2_real_released.yaml; viewpoint clusters, audit/scene_clusters_lolv1_viewpoint.json and its LOLv2-Real
 counterpart), three seeds each, against the earlier runs: the standard split, scene-disjoint validation by thumbnails
 (sdval) and, on LOLv1, training without the 21 pairs re-capturing test scenes by thumbnails (sdtrain). The released

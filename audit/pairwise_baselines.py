@@ -5,7 +5,7 @@ For every pair of methods, the paired difference of the per-image mean, with a 9
 test scenes (LOLv1: 14 scene clusters of audit/scene_clusters_lolv1.json; LOLv2-Real: 43 scenes of identical
 references, audit/bootstrap.py), under:
   LOLv1      PSNR, GT-mean PSNR, SSIM, LPIPS against the distributed references (per-image scores of the scorer), and
-             the same four against LOLv2-Real's versions of the 15 test references (scored here with ddalfnet.metrics);
+             the same four against LOLv2-Real's versions of the 15 test references (scored here with expospec.metrics);
   LOLv2-Real PSNR, GT-mean PSNR, SSIM, LPIPS.
 A pair is resolved when its interval excludes zero; also the number resolved after Holm's correction over the 36
 pairs of each row (two-sided bootstrap p-values). Also Kendall's tau between the method means against the two
@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'audit'))
 from bootstrap import lolv1_groups, scene_groups  # noqa: E402
-from ddalfnet.metrics import gt_mean_scale, psnr, ssim  # noqa: E402
+from expospec.metrics import gt_mean_scale, psnr, ssim  # noqa: E402
 
 METHODS = [('IAT', 'iat', 'iat'), ('MobileIE', 'mobileie', 'mobileie'), ('Multinex', 'multinex', 'multinex'),
            ('Retinexformer', 'retinexformer', 'retinexformer'),

@@ -13,10 +13,10 @@ inputs are, so
 is negative when having trained on an image helps beyond its difficulty. The unseen pairs are split further by their
 reference: re-captures, whose reference is identical to a LOLv1 training reference (same scene, another input
 exposure; 5), and novel scenes, whose reference is not (9). Three of the unseen inputs are LOLv1 test inputs, on which
-released LOLv1 checkpoints may have been selected; the effect is also given without them. DDA-LFNet held 4 of the 86
-pairs out for validation, so they are left out of its seen set (and of the pooled estimate for DDA-LFNet). Metrics: PSNR and PSNR after GT-mean (which removes the darker LOLv2-Real references' brightness offset,
+released LOLv1 checkpoints may have been selected; the effect is also given without them. ExpoSpec held 4 of the 86
+pairs out for validation, so they are left out of its seen set (and of the pooled estimate for ExpoSpec). Metrics: PSNR and PSNR after GT-mean (which removes the darker LOLv2-Real references' brightness offset,
 the same for both weights). 95 % intervals resample the 43 LOLv2-Real test scenes (identical references, as in
-audit/bootstrap.py), 10000 times; for DDA-LFNet also its three seeds.
+audit/bootstrap.py), 10000 times; for ExpoSpec also its three seeds.
 
     python audit/recall_crossdataset.py --data <LLIE_DATASETS> --scores <eval_state> --output audit/recall_crossdataset.json
     python audit/recall_crossdataset.py --latex audit/recall_crossdataset.json      # table rows of the paper
@@ -84,7 +84,7 @@ def main():
     cat = np.where(exact, 'seen', np.where(ref_seen, 'recapture', 'novel'))
     lolv1_test = np.array([f in split['lolv2_test_input_is_lolv1_test'] for f in files])
     held_out = {f for f, m in split['lolv2_test_input_identical'].items() if set(m) & set(split['standard_validation_in_removed'])}
-    ours_val = np.array([f in held_out for f in files])          # DDA-LFNet's validation pairs (not trained on)
+    ours_val = np.array([f in held_out for f in files])          # ExpoSpec's validation pairs (not trained on)
     # scenes as in audit/bootstrap.py: test pairs whose references are identical are one scene (43)
     from bootstrap import scene_groups
     v2_high = os.path.join(args.data, 'LOL-v2', 'Real_captured', 'Test', 'Normal')
@@ -95,7 +95,7 @@ def main():
            'n_unseen_novel': int((cat == 'novel').sum()),
            'unseen_files': [f for f, c in zip(files, cat) if c != 'seen'],
            'categories': dict(zip(files, cat.tolist())), 'unseen_lolv1_test': [f for f, t in zip(files, lolv1_test) if t],
-           'ddalfnet_validation_pairs': sorted(held_out),
+           'expospec_validation_pairs': sorted(held_out),
            'n_scenes': int(len(np.unique(groups))), 'methods': {}}
     print(f"seen {out['n_seen']}, unseen {100 - out['n_seen']} (re-captures of a LOLv1 training scene "
           f"{out['n_unseen_recapture']}, novel scenes {out['n_unseen_novel']}); {out['n_scenes']} scenes")
@@ -134,7 +134,7 @@ def main():
     ours2 = [os.path.join(ROOT, 'kaggle_runs', r, 'results', f'lolv2_real_seed{s}_per_image.csv')
              for r, s in (('run7a', 42), ('run7b', 123), ('run7b', 456))]
     if all(os.path.isfile(f) for f in ours1 + ours2):
-        entries['DDA-LFNet'] = (ours1, ours2)
+        entries['ExpoSpec'] = (ours1, ours2)
 
     seen, unseen = cat == 'seen', cat != 'seen'
     rng = np.random.default_rng(1)
@@ -148,7 +148,7 @@ def main():
         for key in ('psnr', 'psnr_gtmean'):
             A = np.array([[read(f, key)[k] for k in keys] for f in f1])     # (seeds, images), LOLv1 weights
             B = np.array([[read(f, key)[k] for k in keys] for f in f2])     # LOLv2-Real weights
-            if label == 'DDA-LFNet':
+            if label == 'ExpoSpec':
                 A[:, ours_val] = np.nan
                 B[:, ours_val] = np.nan
 
@@ -167,7 +167,7 @@ def main():
                 'recall_effect_recapture_only': did(A, B, cat == 'recapture', seen),
                 'recall_effect_without_lolv1_test': did(A, B, unseen & ~lolv1_test, seen),
                 'n_seeds': [len(A), len(B)]}
-            with warnings.catch_warnings():   # DDA-LFNet's validation pairs are NaN for every seed
+            with warnings.catch_warnings():   # ExpoSpec's validation pairs are NaN for every seed
                 warnings.simplefilter('ignore', RuntimeWarning)
                 pooled.setdefault(key, []).append((np.nanmean(A, 0), np.nanmean(B, 0), label))
         out['methods'][label] = res
@@ -181,17 +181,17 @@ def main():
         D = (A - B)                                                          # (methods, images)
         # the nine other methods alone: is our model, whose global stage is supervised with each pair's reference
         # histogram, more prone to recall than the rest?
-        others = np.array([m != 'DDA-LFNet' for _, _, m in pairs])
+        others = np.array([m != 'ExpoSpec' for _, _, m in pairs])
 
         def pooled_stat(u_mask, rows=slice(None)):
             return lambda idx: float(np.nanmean(D[rows][:, idx[u_mask[idx]]]) - np.nanmean(D[rows][:, idx[seen[idx]]])) \
                 if u_mask[idx].any() and seen[idx].any() else None
         o = out[f'pooled_{key}'] = {'n_methods': len(pairs)}
         if not others.all():
-            o['recall_effect_without_ddalfnet'] = float(np.nanmean(D[others][:, unseen]) - np.nanmean(D[others][:, seen]))
-            o['ci95_without_ddalfnet'] = boot(pooled_stat(unseen, others), groups)
-            print(f"pooled over the {int(others.sum())} other methods, {key}: {o['recall_effect_without_ddalfnet']:+.2f} "
-                  f"[{o['ci95_without_ddalfnet'][0]:+.2f}, {o['ci95_without_ddalfnet'][1]:+.2f}]")
+            o['recall_effect_without_expospec'] = float(np.nanmean(D[others][:, unseen]) - np.nanmean(D[others][:, seen]))
+            o['ci95_without_expospec'] = boot(pooled_stat(unseen, others), groups)
+            print(f"pooled over the {int(others.sum())} other methods, {key}: {o['recall_effect_without_expospec']:+.2f} "
+                  f"[{o['ci95_without_expospec'][0]:+.2f}, {o['ci95_without_expospec'][1]:+.2f}]")
         # without MobileIE, whose LOLv2-Real training configuration is not published (its control weights may have
         # seen LOLv1 pairs) and whose LOLv2-Real output nearly matches the darker test references
         keep = np.array([m != 'MobileIE' for _, _, m in pairs])

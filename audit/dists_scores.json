@@ -67,7 +67,7 @@
     "lpips": 0.10212886730829875
    },
    {
-    "method": "DDA-LFNet",
+    "method": "ExpoSpec",
     "dists": 0.1346613539589776,
     "dists_sd": 0.003220870815346902,
     "dists_per_seed": [
@@ -78,7 +78,7 @@
     "lpips": 0.14139020889997483
    },
    {
-    "method": "DDA-LFNet-C",
+    "method": "ExpoSpec-C",
     "dists": 0.12891745302412247,
     "dists_sd": 0.00771934770854494,
     "dists_per_seed": [
@@ -91,12 +91,12 @@
   ],
   "spearman_dists_lpips": 0.982142857142857,
   "rank_of_ours": {
-   "DDA-LFNet": {
+   "ExpoSpec": {
     "dists": 9,
     "lpips": 10,
     "of": 15
    },
-   "DDA-LFNet-C": {
+   "ExpoSpec-C": {
     "dists": 8,
     "lpips": 9,
     "of": 15
@@ -171,7 +171,7 @@
     "lpips": 0.11639693010598422
    },
    {
-    "method": "DDA-LFNet",
+    "method": "ExpoSpec",
     "dists": 0.1574901529153188,
     "dists_sd": 0.004048888151100557,
     "dists_per_seed": [
@@ -182,7 +182,7 @@
     "lpips": 0.16899964055667324
    },
    {
-    "method": "DDA-LFNet-C",
+    "method": "ExpoSpec-C",
     "dists": 0.15006852467854817,
     "dists_sd": 0.0020961875739452995,
     "dists_per_seed": [
@@ -195,12 +195,12 @@
   ],
   "spearman_dists_lpips": 0.8999999999999999,
   "rank_of_ours": {
-   "DDA-LFNet": {
+   "ExpoSpec": {
     "dists": 10,
     "lpips": 7,
     "of": 15
    },
-   "DDA-LFNet-C": {
+   "ExpoSpec-C": {
     "dists": 7,
     "lpips": 6,
     "of": 15

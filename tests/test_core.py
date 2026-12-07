@@ -9,11 +9,11 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from ddalfnet import DDALFNet  # noqa: E402
-from ddalfnet.data import find_pairs, split_train_val  # noqa: E402
-from ddalfnet.losses import distribution_loss  # noqa: E402
-from ddalfnet.models import LaplacianSplit, histogram, rgb_to_ycbcr, specify, ycbcr_to_rgb  # noqa: E402
-from ddalfnet.models.tone import apply_cdf, apply_quantile, cdf_knots  # noqa: E402
+from expospec import ExpoSpec  # noqa: E402
+from expospec.data import find_pairs, split_train_val  # noqa: E402
+from expospec.losses import distribution_loss  # noqa: E402
+from expospec.models import LaplacianSplit, histogram, rgb_to_ycbcr, specify, ycbcr_to_rgb  # noqa: E402
+from expospec.models.tone import apply_cdf, apply_quantile, cdf_knots  # noqa: E402
 
 
 def test_ycbcr_round_trip():
@@ -56,7 +56,7 @@ def test_distribution_loss_zero_for_matching_distribution():
 
 @pytest.mark.parametrize('size', [(5, 7), (67, 93), (128, 128)])
 def test_model_any_size(size):
-    model = DDALFNet().eval()
+    model = ExpoSpec().eval()
     with torch.no_grad():
         out = model(torch.rand(1, 3, *size))
     assert out['output'].shape == (1, 3, *size)
@@ -68,8 +68,8 @@ def test_chroma_split_reduces_to_plain_model_when_all_gains_are_one():
     """With a zero head, every gain is exactly 1 and every correction 0: splitting
     chroma into base + detail bands must then give the same output."""
     torch.manual_seed(0)
-    plain = DDALFNet().eval()
-    split = DDALFNet(chroma_split=True).eval()
+    plain = ExpoSpec().eval()
+    split = ExpoSpec(chroma_split=True).eval()
     state = split.state_dict()
     for k, v in plain.state_dict().items():
         state[k] = v.clone() if state[k].shape == v.shape else state[k]
@@ -116,7 +116,7 @@ def test_validation_split_is_fixed_and_disjoint():
 def test_global_targets_identity_pair():
     """If the ground truth equals the input, the targets are the identity."""
     torch.manual_seed(0)
-    model = DDALFNet().eval()
+    model = ExpoSpec().eval()
     x = torch.rand(2, 3, 64, 80) * 0.5
     t = model.global_targets(x, x)
     assert torch.allclose(t['chroma_matrix'], torch.eye(2).expand(2, 2, 2), atol=0.02)
@@ -128,7 +128,7 @@ def test_global_targets_identity_pair():
 
 def test_global_targets_recover_known_chroma_transform():
     torch.manual_seed(0)
-    model = DDALFNet().eval()
+    model = ExpoSpec().eval()
     x = torch.rand(1, 3, 64, 64)
     ycc = rgb_to_ycbcr(x)
     a = torch.tensor([[1.2, 0.1], [-0.05, 0.9]])
@@ -141,19 +141,19 @@ def test_global_targets_recover_known_chroma_transform():
 
 def test_teacher_forcing_matches_target_distribution():
     torch.manual_seed(0)
-    model = DDALFNet().eval()
+    model = ExpoSpec().eval()
     x, gt = torch.rand(1, 3, 96, 96) * 0.1, torch.rand(1, 3, 96, 96) * 0.6 + 0.2
     t = model.global_targets(x, gt)
     with torch.no_grad():
         out = model(x, teacher=t)
-    from ddalfnet.losses import distribution_loss
+    from expospec.losses import distribution_loss
     gt_base = model.split(rgb_to_ycbcr(gt)[:, :1])[-1]
     assert distribution_loss(histogram(out['base_out'], 64) + 1e-6, gt_base) < 0.02
 
 
 def test_detached_predictor_gets_no_image_gradient():
     torch.manual_seed(0)
-    model = DDALFNet()
+    model = ExpoSpec()
     x, gt = torch.rand(2, 3, 32, 32), torch.rand(2, 3, 32, 32)
     t = model.global_targets(x, gt)
     t['mask'] = torch.tensor([True, False])
@@ -164,7 +164,7 @@ def test_detached_predictor_gets_no_image_gradient():
 
 
 def test_teacher_forcing_anneal_schedule():
-    from ddalfnet.engine.trainer import Trainer
+    from expospec.engine.trainer import Trainer
     t = Trainer.__new__(Trainer)
     t.teacher_forcing, t.teacher_forcing_anneal, t.epochs = 0.5, 0.5, 100
     assert t.teacher_forcing_prob(0) == 0.5
@@ -175,13 +175,13 @@ def test_teacher_forcing_anneal_schedule():
 
 
 def test_tile_histograms_single_tile_equals_global():
-    from ddalfnet.models.tone import tile_histograms
+    from expospec.models.tone import tile_histograms
     v = torch.rand(2, 1, 40, 60)
     assert torch.allclose(tile_histograms(v, 1, 1, 64)[:, 0], histogram(v, 64), atol=1e-6)
 
 
 def test_local_specify_single_tile_equals_global_and_identity():
-    from ddalfnet.models.tone import local_specify, tile_histograms
+    from expospec.models.tone import local_specify, tile_histograms
     base = torch.rand(2, 1, 48, 64) * 0.3
     target = torch.softmax(torch.randn(2, 64), 1)
     assert torch.allclose(local_specify(base, target[:, None], 1, 1), specify(base, target), atol=1e-5)
@@ -191,12 +191,12 @@ def test_local_specify_single_tile_equals_global_and_identity():
 
 def test_local_specify_monotone_per_pixel():
     """Raising the base value everywhere must never lower the output anywhere."""
-    from ddalfnet.models.tone import local_specify
+    from expospec.models.tone import local_specify
     torch.manual_seed(0)
     base = torch.rand(1, 1, 64, 96) * 0.4
     target = torch.softmax(torch.randn(1, 6, 64), -1)
     # same tile histograms for both inputs: shift only inside one bin-free direction via fixed CDFs
-    from ddalfnet.models.tone import tile_histograms, cdf_knots, apply_cdf, apply_quantile, interpolation_weights
+    from expospec.models.tone import tile_histograms, cdf_knots, apply_cdf, apply_quantile, interpolation_weights
     in_knots = cdf_knots((tile_histograms(base, 2, 3, 64) + 1e-6).reshape(6, 64))
     tgt_knots = cdf_knots(target.reshape(6, 64))
     wts = interpolation_weights(64, 96, 2, 3, base.device, base.dtype)
@@ -207,9 +207,9 @@ def test_local_specify_monotone_per_pixel():
 
 
 def test_tiled_model_shapes_teacher_and_loss():
-    from ddalfnet.losses import distribution_loss
+    from expospec.losses import distribution_loss
     torch.manual_seed(0)
-    model = DDALFNet(tile_size=32)
+    model = ExpoSpec(tile_size=32)
     x, gt = torch.rand(2, 3, 64, 96) * 0.2, torch.rand(2, 3, 64, 96)
     out = model(x)
     assert out['grid'] == (2, 3) and out['target_dist'].shape == (2, 6, 64)
@@ -226,27 +226,27 @@ def test_tiled_model_shapes_teacher_and_loss():
 
 
 def test_global_model_state_dict_unchanged_by_tiling_code():
-    keys = set(DDALFNet().state_dict())
+    keys = set(ExpoSpec().state_dict())
     assert not any('tile_head' in k for k in keys)
 
 
 def test_lit_local_input_runs_and_trains():
     torch.manual_seed(0)
-    model = DDALFNet(local_input='lit')
+    model = ExpoSpec(local_input='lit')
     x = torch.rand(2, 3, 40, 56) * 0.1
     out = model(x)
     assert out['output'].shape == (2, 3, 40, 56)
     out['output'].mean().backward()
     assert model.local.encoder1[0].weight.grad.abs().sum() > 0
     with pytest.raises(ValueError):
-        DDALFNet(local_input='other')
+        ExpoSpec(local_input='other')
 
 
 def test_predictor_options_shapes_and_default_state_dict():
     torch.manual_seed(0)
-    default_keys = set(DDALFNet().state_dict())
-    assert set(DDALFNet(predictor_keep_aspect=True, predictor_size=128).state_dict()) == default_keys
-    model = DDALFNet(predictor_size=192, predictor_width=48, predictor_keep_aspect=True, predictor_extra_blocks=1)
+    default_keys = set(ExpoSpec().state_dict())
+    assert set(ExpoSpec(predictor_keep_aspect=True, predictor_size=128).state_dict()) == default_keys
+    model = ExpoSpec(predictor_size=192, predictor_width=48, predictor_keep_aspect=True, predictor_extra_blocks=1)
     for shape in [(1, 3, 40, 96), (1, 3, 96, 40)]:
         out = model(torch.rand(*shape) * 0.1)
         assert out['output'].shape == shape
@@ -254,9 +254,9 @@ def test_predictor_options_shapes_and_default_state_dict():
 
 
 def test_ema_tracks_weights_and_resumes(tmp_path):
-    from ddalfnet.engine.trainer import Trainer
+    from expospec.engine.trainer import Trainer
     torch.manual_seed(0)
-    model = DDALFNet()
+    model = ExpoSpec()
     batch = {'low': torch.rand(2, 3, 32, 32) * 0.1, 'high': torch.rand(2, 3, 32, 32)}
     config = {'training': {'epochs': 1, 'lr': 1e-3, 'warmup_steps': 1, 'ema_decay': 0.5},
               'loss': {'lpips': 0.0}}
@@ -267,7 +267,7 @@ def test_ema_tracks_weights_and_resumes(tmp_path):
     assert moved   # EMA follows the trained weights ...
     assert any(not torch.equal(e, p) for e, p in zip(trainer.ema.parameters(), model.parameters()))  # ... with lag
     trainer.save('latest.pth', 0)
-    other = Trainer(DDALFNet(), [batch], None, config, str(tmp_path), device='cpu')
+    other = Trainer(ExpoSpec(), [batch], None, config, str(tmp_path), device='cpu')
     other.resume(str(tmp_path / 'latest.pth'))
     for a, b in zip(other.model.parameters(), model.parameters()):
         assert torch.equal(a, b)
@@ -277,8 +277,8 @@ def test_ema_tracks_weights_and_resumes(tmp_path):
 
 def test_exposure_refine_starts_as_identity_and_learns():
     torch.manual_seed(0)
-    refined = DDALFNet(exposure_refine=True)
-    plain = DDALFNet()
+    refined = ExpoSpec(exposure_refine=True)
+    plain = ExpoSpec()
     plain.load_state_dict({k: v for k, v in refined.state_dict().items() if 'exposure_head' not in k})
     x = torch.rand(2, 3, 40, 56) * 0.1
     out = refined(x)
@@ -286,11 +286,11 @@ def test_exposure_refine_starts_as_identity_and_learns():
     assert torch.allclose(out['exposure'], torch.ones(2))
     out['output'].mean().backward()
     assert refined.local.exposure_head.bias.grad.abs() > 0
-    assert set(plain.state_dict()) == set(DDALFNet().state_dict())
+    assert set(plain.state_dict()) == set(ExpoSpec().state_dict())
 
 
 def test_soft_histogram_is_normalised_and_differentiable():
-    from ddalfnet.models.tone import soft_histogram
+    from expospec.models.tone import soft_histogram
     v = torch.rand(2, 1, 8, 8, requires_grad=True)
     h = soft_histogram(v, 64)
     assert h.shape == (2, 64) and torch.allclose(h.sum(1), torch.ones(2))
@@ -299,9 +299,9 @@ def test_soft_histogram_is_normalised_and_differentiable():
 
 
 def test_dense_predictor_model_and_loss():
-    from ddalfnet.losses import EnhancementLoss
+    from expospec.losses import EnhancementLoss
     torch.manual_seed(0)
-    model = DDALFNet(predictor_mode='dense')
+    model = ExpoSpec(predictor_mode='dense')
     x, y = torch.rand(2, 3, 64, 96) * 0.1, torch.rand(2, 3, 64, 96)
     out = model(x)
     assert out['output'].shape == x.shape
@@ -312,13 +312,13 @@ def test_dense_predictor_model_and_loss():
     terms['dense'].backward()
     assert model.predictor.map_head[-1].bias.grad.abs() > 0
     with pytest.raises(ValueError):
-        DDALFNet(predictor_mode='other')
-    assert set(DDALFNet().state_dict()) == set(DDALFNet(predictor_mode='hist').state_dict())
+        ExpoSpec(predictor_mode='other')
+    assert set(ExpoSpec().state_dict()) == set(ExpoSpec(predictor_mode='hist').state_dict())
 
 
 @pytest.mark.parametrize('mode', ['affine', 'monotone'])
 def test_photometric_align_recovers_global_distortion_and_passes_gradient(mode):
-    from ddalfnet.losses import photometric_align
+    from expospec.losses import photometric_align
     torch.manual_seed(0)
     target = F.avg_pool2d(torch.rand(2, 3, 64, 64), 5, 1, 2) * 0.8 + 0.1     # smooth, in-gamut
     pred = (0.55 * target + 0.02).requires_grad_(True)                           # global photometric distortion
@@ -332,8 +332,8 @@ def test_photometric_align_recovers_global_distortion_and_passes_gradient(mode):
 
 
 def test_pal_term_in_loss():
-    from ddalfnet.losses import EnhancementLoss
-    model = DDALFNet()
+    from expospec.losses import EnhancementLoss
+    model = ExpoSpec()
     x, y = torch.rand(2, 3, 32, 32) * 0.1, torch.rand(2, 3, 32, 32)
     for mode in ('affine', 'monotone'):
         terms = EnhancementLoss(model.split, lpips=0.0, pal=0.6, pal_mode=mode)(model(x), y)
@@ -343,9 +343,9 @@ def test_pal_term_in_loss():
 @pytest.mark.parametrize('kwargs', [dict(gain_transfer=False), dict(chroma_transform=False),
                                     dict(predictor_mode='curve'), dict(num_bands=1)])
 def test_component_ablations_run_and_train(kwargs):
-    from ddalfnet.losses import EnhancementLoss
+    from expospec.losses import EnhancementLoss
     torch.manual_seed(0)
-    model = DDALFNet(**kwargs)
+    model = ExpoSpec(**kwargs)
     x, y = torch.rand(2, 3, 48, 64) * 0.1, torch.rand(2, 3, 48, 64)
     out = model(x)
     assert out['output'].shape == x.shape and torch.isfinite(out['output']).all()
@@ -357,14 +357,14 @@ def test_component_ablations_run_and_train(kwargs):
 
 
 def test_ablation_defaults_leave_model_unchanged():
-    assert set(DDALFNet().state_dict()) == set(DDALFNet(gain_transfer=True, chroma_transform=True).state_dict())
+    assert set(ExpoSpec().state_dict()) == set(ExpoSpec(gain_transfer=True, chroma_transform=True).state_dict())
 
 
 def test_plugin_front_end_identity_and_shapes():
     """With the input's own distribution, an identity chroma transform and no offset, the front-end returns the
     input; its outputs keep the input size for sizes that are not multiples of 4."""
-    from ddalfnet.models.plugin import GlobalFrontEnd
-    from ddalfnet.models import histogram, rgb_to_ycbcr
+    from expospec.models.plugin import GlobalFrontEnd
+    from expospec.models import histogram, rgb_to_ycbcr
     torch.manual_seed(0)
     front = GlobalFrontEnd().eval()
     x = torch.rand(2, 3, 30, 42) * 0.3 + 0.05
@@ -384,8 +384,8 @@ def test_zero_mean_dy_removes_a_constant_luminance_shift():
     """With zero_mean_dy, a constant correction dY (here from the bias of the local head) has no effect: the output
     equals that of the same model without the correction."""
     torch.manual_seed(0)
-    a = DDALFNet(zero_mean_dy=True).eval()
-    b = DDALFNet().eval()
+    a = ExpoSpec(zero_mean_dy=True).eval()
+    b = ExpoSpec().eval()
     b.load_state_dict(a.state_dict())
     with torch.no_grad():
         a.local.head.weight[a.num_details + 3].zero_()      # dY = 0.2 tanh(bias), constant over the image

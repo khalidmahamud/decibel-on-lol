@@ -1,4 +1,4 @@
-# DDA-LFNet default configuration. Dataset configs inherit from this file.
+# ExpoSpec default configuration. Dataset configs inherit from this file.
 
 model:
   num_bands: 3        # Laplacian bands of Y: 2 detail bands + 1 base layer

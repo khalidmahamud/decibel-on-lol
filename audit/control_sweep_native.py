@@ -1,4 +1,4 @@
-"""Brightness reached by DDA-LFNet's control at k times the reference brightness (k in 0.7-1.4) on the LOLv1 test
+"""Brightness reached by ExpoSpec's control at k times the reference brightness (k in 0.7-1.4) on the LOLv1 test
 set: gamma is found by bisection as in audit/scalar_control.py and the output brightness is recorded (no image
 metrics, since there is no reference at k != 1). Complements audit/control_sweep.py, which records only whether
 each level lies within the range of the control.
@@ -18,9 +18,9 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 sys.path.insert(0, os.path.join(ROOT, 'audit'))
 from evaluate import load_model  # noqa: E402
-from ddalfnet.data import load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
-from ddalfnet.models import histogram  # noqa: E402
+from expospec.data import load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.models import histogram  # noqa: E402
 from scalar_control import bisect_gamma, grey_mean  # noqa: E402
 
 LEVELS = [0.7, 0.85, 1.0, 1.2, 1.4]

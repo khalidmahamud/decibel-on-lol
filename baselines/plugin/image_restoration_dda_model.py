@@ -1,7 +1,7 @@
-"""ImageCleanModel plus DDA-LFNet's distribution loss on the front-end's prediction (copied into basicsr/models/).
+"""ImageCleanModel plus ExpoSpec's distribution loss on the front-end's prediction (copied into basicsr/models/).
 
 Identical to Retinexformer's training step except for the added term ``dist_weight * L_dist``
-(option ``train: dist_weight``, default 1.0, as in DDA-LFNet).
+(option ``train: dist_weight``, default 1.0, as in ExpoSpec).
 """
 from collections import OrderedDict
 

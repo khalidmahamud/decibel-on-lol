@@ -288,7 +288,7 @@
    }
   },
   {
-   "method": "DDA-LFNet",
+   "method": "ExpoSpec",
    "kind": "ours",
    "recaptured": {
     "psnr": 23.550813745895443,
@@ -308,7 +308,7 @@
    }
   },
   {
-   "method": "DDA-LFNet-C",
+   "method": "ExpoSpec-C",
    "kind": "ours",
    "recaptured": {
     "psnr": 22.313336706423286,

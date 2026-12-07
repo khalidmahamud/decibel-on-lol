@@ -12,8 +12,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from ddalfnet.data import find_pairs, load_rgb  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.data import find_pairs, load_rgb  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
 
 R = os.environ.get('LLIE_DATA', './data')
 SETS = {'lolv1': ('LOLdataset', 'eval15/low', 'eval15/high'), 'lolv2_real': ('LOL-v2/Real_captured', 'Test/Low', 'Test/Normal')}
@@ -53,7 +53,7 @@ def main(base, runs='kaggle_runs'):
             s = stem[ds] if isinstance(stem, dict) else stem
             out.setdefault(name, {})[ds] = method_scores(os.path.join(base, s, ds), pairs)
         seeds = [method_scores(os.path.join(runs, r, 'results', f'{ds}_seed{sd}'), pairs) for r, sd in OURS[ds]]
-        out.setdefault('DDA-LFNet', {})[ds] = np.mean(seeds, 0)
+        out.setdefault('ExpoSpec', {})[ds] = np.mean(seeds, 0)
     for name, d in out.items():
         cells = []
         for ds in SETS:

@@ -145,7 +145,7 @@
    }
   }
  },
- "ddalfnet": [
+ "expospec": [
   {
    "checkpoint": "kaggle_runs/run4/runs/lolv1_seed42/best.pth",
    "reached": {

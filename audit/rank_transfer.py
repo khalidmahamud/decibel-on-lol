@@ -2,11 +2,11 @@
 """Does the ranking of LOLv1-trained methods on the LOLv1 test set carry over to LSRW (other cameras), and how much
 does the spread between them shrink? With bootstrap intervals.
 
-For the supervised methods trained on LOLv1 (released weights; DDA-LFNet and DDA-LFNet-C as the mean of three seeds),
+For the supervised methods trained on LOLv1 (released weights; ExpoSpec and ExpoSpec-C as the mean of three seeds),
 per-image PSNR (and GT-mean PSNR) on the LOLv1 test set and on the 39 size-matched LSRW pairs. Statistics: Kendall's
 tau between the method means on the two test sets, the spread of the method means (max - min) on each, and their
 ratio. 95 % intervals resample the 14 LOLv1 test scenes and the 39 LSRW pairs independently, 10000 times. The
-statistics are also given with one entry per network (without HVI-CIDNet's official-script outputs and DDA-LFNet-C).
+statistics are also given with one entry per network (without HVI-CIDNet's official-script outputs and ExpoSpec-C).
 
     python audit/rank_transfer.py --scores <eval_state> --output audit/rank_transfer.json
 """
@@ -26,8 +26,8 @@ from bootstrap import lolv1_groups  # noqa: E402
 SUPERVISED = [('IAT', 'iat'), ('MobileIE', 'mobileie'), ('Multinex', 'multinex'), ('Retinexformer', 'retinexformer'),
               ('HVI-CIDNet (raw)', 'hvi_cidnet_wperc_raw'), ('HVI-CIDNet (official)', 'hvi_cidnet_wperc_official'),
               ('SNR-Aware', 'snr_aware'), ('LLFlow', 'llflow'), ('GLARE', 'glare'), ('GSAD', 'gsad')]
-OURS = [('DDA-LFNet', [('run4', 'lolv1', 42), ('run7a', 'lolv1', 123), ('run7a', 'lolv1', 456)]),
-        ('DDA-LFNet-C', [('run5', 'lolv1_tf_anneal', 42), ('run7a', 'lolv1_tf_anneal', 123), ('run7a', 'lolv1_tf_anneal', 456)])]
+OURS = [('ExpoSpec', [('run4', 'lolv1', 42), ('run7a', 'lolv1', 123), ('run7a', 'lolv1', 456)]),
+        ('ExpoSpec-C', [('run5', 'lolv1_tf_anneal', 42), ('run7a', 'lolv1_tf_anneal', 123), ('run7a', 'lolv1_tf_anneal', 456)])]
 DIRS = ('scores_all', 'scores_lsrw', 'scores_ours', 'scores_x', 'scores')
 
 
@@ -44,7 +44,7 @@ def find(scores, name):
     raise FileNotFoundError(name)
 
 
-DUPLICATES = ('HVI-CIDNet (official)', 'DDA-LFNet-C')
+DUPLICATES = ('HVI-CIDNet (official)', 'ExpoSpec-C')
 
 
 def summarise(A, L, names, g):
@@ -101,7 +101,7 @@ def main():
         L = np.array([[d[f] for f in fl] for d in LS])        # (methods, 39)
         g = lolv1_groups([f.replace('low', '') for f in f1])
         out[key] = summarise(A, L, names, g)
-        # one entry per network: HVI-CIDNet's official-script outputs and DDA-LFNet-C are left out (two entries of
+        # one entry per network: HVI-CIDNet's official-script outputs and ExpoSpec-C are left out (two entries of
         # one network are not independent ranks)
         keep = [i for i, n in enumerate(names) if n not in DUPLICATES]
         out[key]['one_per_network'] = summarise(A[keep], L[keep], [names[i] for i in keep], g)

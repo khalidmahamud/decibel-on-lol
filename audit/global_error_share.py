@@ -15,8 +15,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ddalfnet.data import find_pairs, load_rgb  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.data import find_pairs, load_rgb  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
 from error_decomposition_rgb import METHODS, OURS, R, SETS, fits  # noqa: E402
 
 STAGES = ['output', 'GT-mean', 'gains', 'affine', 'curves+affine']
@@ -44,7 +44,7 @@ def main():
         for name, stem in METHODS:
             s = stem[ds] if isinstance(stem, dict) else stem
             out.setdefault(name, {})[ds] = per_image(os.path.join(base, s, ds), pairs)
-        out.setdefault('DDA-LFNet', {})[ds] = np.mean([per_image(os.path.join(runs, r, 'results', f'{ds}_seed{sd}'), pairs)
+        out.setdefault('ExpoSpec', {})[ds] = np.mean([per_image(os.path.join(runs, r, 'results', f'{ds}_seed{sd}'), pairs)
                                                        for r, sd in OURS[ds]], 0)
     res = {}
     for name, d in out.items():
@@ -64,7 +64,7 @@ def main():
             for ds, r in res[name].items()), flush=True)
     for ds in SETS:
         for k in ('share_brightness', 'share_global', 'geometric_share_brightness', 'geometric_share_global'):
-            v = [r[ds][k] for n, r in res.items() if n != 'DDA-LFNet']
+            v = [r[ds][k] for n, r in res.items() if n != 'ExpoSpec']
             print(f'{ds} {k}: supervised baselines {min(v):.0%}-{max(v):.0%}')
     if output:
         json.dump(res, open(output, 'w'), indent=1)

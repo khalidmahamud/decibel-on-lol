@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Export the 24 checkpoints of DDA-LFNet and DDA-LFNet-C (LOLv1 and LOLv2-Real, seeds 42, 123 and 456; the runs of
+"""Export the 24 checkpoints of ExpoSpec and ExpoSpec-C (LOLv1 and LOLv2-Real, seeds 42, 123 and 456; the runs of
 audit/seed_stats.py) to pretrained/: for each run, the validation-selected checkpoint (best.pth) as
 <config>_seed<seed>.pth and the final-epoch checkpoint (latest.pth, the "final" rows) as <config>_seed<seed>_final.pth,
 holding only the weights and the model configuration (no optimiser, scheduler, history or data paths). They load with

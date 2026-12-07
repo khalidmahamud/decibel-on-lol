@@ -5,8 +5,8 @@ sigma 1 and 4): high (< sigma 1), mid, low (> sigma 4). Reported as PSNR-equival
 (higher = smaller error)."""
 import sys, os, numpy as np, torch, torch.nn.functional as F
 sys.path.insert(0, '.')
-from ddalfnet.data import find_pairs, load_rgb
-from ddalfnet.models import rgb_to_ycbcr
+from expospec.data import find_pairs, load_rgb
+from expospec.models import rgb_to_ycbcr
 R = os.environ.get('LLIE_DATA', './data')
 stem = lambda p: os.path.splitext(os.path.basename(p))[0]
 p = lambda mse: -10 * np.log10(max(mse, 1e-12))

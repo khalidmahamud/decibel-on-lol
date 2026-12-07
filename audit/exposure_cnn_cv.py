@@ -3,9 +3,9 @@ SCALAR supervision (one number per image)? Same backbone, same input, same data;
 Exposure = log mean luminance of the reference; dense prediction -> log mean of exp(predicted map)."""
 import os, sys, time, numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 sys.path.insert(0, '.')
-from ddalfnet.data import find_pairs, load_rgb, to_tensor
-from ddalfnet.data.datasets import split_train_val
-from ddalfnet.models import rgb_to_ycbcr
+from expospec.data import find_pairs, load_rgb, to_tensor
+from expospec.data.datasets import split_train_val
+from expospec.models import rgb_to_ycbcr
 
 torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", 8)))
 R = os.path.join(os.environ.get('LLIE_DATA', './data'), 'LOLdataset')

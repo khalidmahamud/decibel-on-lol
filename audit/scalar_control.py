@@ -1,7 +1,7 @@
 """Brightness-controlled enhancement: every method is given one number, the mean grey level of the reference, and
 renders the image at that brightness. Quality is then compared at matched exposure.
 
-For DDA-LFNet the number is reached through the global stage: the predicted target distribution with every quantile
+For ExpoSpec the number is reached through the global stage: the predicted target distribution with every quantile
 raised to the power gamma (as in the control figure), gamma found by bisection so that the output's mean grey level
 equals the requested one; the local stage then restores the image at that exposure. For comparison, the automatic
 output is brought to the same brightness after the fact, by a gain (the GT-mean protocol) or by a gamma curve.
@@ -21,10 +21,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from evaluate import load_model  # noqa: E402
-from ddalfnet.data import load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
-from ddalfnet.metrics import paired_metrics  # noqa: E402
-from ddalfnet.models import histogram  # noqa: E402
+from expospec.data import load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.metrics import paired_metrics  # noqa: E402
+from expospec.models import histogram  # noqa: E402
 
 GREY = torch.tensor([0.299, 0.587, 0.114]).view(1, 3, 1, 1)
 

@@ -31,7 +31,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'audit'))
-from ddalfnet.data import find_pairs  # noqa: E402
+from expospec.data import find_pairs  # noqa: E402
 from scene_recapture import THRESHOLD, thumbnail  # noqa: E402
 
 LAYOUT = {'lolv1': ('LOLdataset', 'our485/low', 'our485/high', 'eval15/low', 'eval15/high'),

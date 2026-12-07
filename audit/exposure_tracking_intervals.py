@@ -15,13 +15,13 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'audit')]
 from bootstrap import lolv1_groups  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
 from exposure_tracking import lum  # noqa: E402
 
 METHODS = {'Retinexformer': 'retinexformer', 'IAT': 'iat', 'MobileIE': 'mobileie', 'Multinex': 'multinex', 'SNR-Aware': 'snr_aware',
            'LLFlow': 'llflow', 'GSAD': 'gsad', 'GLARE': 'glare', 'HVI-CIDNet (raw)': 'hvi_cidnet_wperc_raw'}
-OURS = {'DDA-LFNet seed 42': 'run4/results/lolv1_seed42', 'DDA-LFNet seed 123': 'run7a/results/lolv1_seed123',
-        'DDA-LFNet seed 456': 'run7a/results/lolv1_seed456'}
+OURS = {'ExpoSpec seed 42': 'run4/results/lolv1_seed42', 'ExpoSpec seed 123': 'run7a/results/lolv1_seed123',
+        'ExpoSpec seed 456': 'run7a/results/lolv1_seed456'}
 
 
 def r2(o, y):

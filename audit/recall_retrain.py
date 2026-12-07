@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Recall test with retraining (notebook part G3): DDA-LFNet trained on LOLv1 with and without the 86 pairs that are
+"""Recall test with retraining (notebook part G3): ExpoSpec trained on LOLv1 with and without the 86 pairs that are
 LOLv2-Real test pairs, three seeds each, scored on the LOLv2-Real test set.
 
 Both arms are trained on LOLv1 with one validation split (configs/lolv1_v2val.yaml, configs/lolv1_nov2test.yaml;
@@ -11,7 +11,7 @@ pairs (every LOLv1 training image of their scenes) were trained on. Then
 is the advantage on the trained-on test pairs that training on them causes. 'seen' are the 86 pairs, 'unseen' the
 other 14 (none trained on in either arm). The change on each group (with minus without) is reported too: on the
 unseen pairs it is the effect of the 86 extra pairs on scenes neither arm saw. For comparison with the released-weight
-test (audit/recall_crossdataset.py) the arm without the 86 pairs is also set against DDA-LFNet trained on LOLv2-Real
+test (audit/recall_crossdataset.py) the arm without the 86 pairs is also set against ExpoSpec trained on LOLv2-Real
 (runs 7a/7b): with no test pair trained on, any remaining unseen-seen difference is not recall. Checkpoints: the
 validation-selected (best.pth) and the last (latest.pth). 95 % intervals resample the 43 LOLv2-Real test scenes and the
 seeds of each arm, 10000 times.

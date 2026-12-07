@@ -1,4 +1,4 @@
-"""Setup script for DDA-LFNet."""
+"""Setup script for ExpoSpec."""
 
 from setuptools import find_packages, setup
 
@@ -6,13 +6,13 @@ with open("README.md", encoding="utf-8") as fh:
     long_description = fh.read()
 
 setup(
-    name="ddalfnet",
+    name="expospec",
     version="2.0.0",
     author="Khalid Bin Mahamud Bhuiya",
-    description="DDA-LFNet: distribution alignment in a decoupled luminance-frequency space for low-light image enhancement",
+    description="Auditing low-light enhancement benchmarks (LOL), with the probe model ExpoSpec",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/khalidmahamud/DDA-LFNet-v2",
+    url="https://github.com/khalidmahamud/decibel-on-lol",
     packages=find_packages(exclude=("tests", "audit", "scripts")),
     python_requires=">=3.9",
     install_requires=[

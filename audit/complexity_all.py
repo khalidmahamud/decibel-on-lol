@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'baselines'))
 import run_baselines as rb  # noqa: E402
-from ddalfnet import DDALFNet  # noqa: E402
+from expospec import ExpoSpec  # noqa: E402
 
 
 def modules_of(fn, seen=None):
@@ -53,8 +53,8 @@ def main():
     args = p.parse_args()
     torch.set_grad_enabled(False)
     x = torch.rand(1, 3, 256, 256) * 0.2
-    ours = DDALFNet().eval()
-    print(f"{'ddalfnet':14s} params {sum(q.numel() for q in ours.parameters()) / 1e6:7.3f} M   GMACs {count(lambda z: ours(z)['output'], x):8.2f}")
+    ours = ExpoSpec().eval()
+    print(f"{'expospec':14s} params {sum(q.numel() for q in ours.parameters()) / 1e6:7.3f} M   GMACs {count(lambda z: ours(z)['output'], x):8.2f}")
     for m in args.methods:
         try:
             fn = next(iter(rb.METHODS[m](args.baselines_root, 'lolv1').values()))

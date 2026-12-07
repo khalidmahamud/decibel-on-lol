@@ -1,4 +1,4 @@
-"""Open-loop (single-pass) brightness control for DDA-LFNet: the exponent gamma is chosen from the predicted target
+"""Open-loop (single-pass) brightness control for ExpoSpec: the exponent gamma is chosen from the predicted target
 distribution alone, so that the mean level of the illumination layer it specifies equals the requested brightness
 (the mean grey level of the reference, times k); the network is then run once. No output brightness is measured
 before rendering, unlike the closed-loop search of audit/scalar_control.py. Also records how often the bounded chroma
@@ -22,10 +22,10 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 sys.path.insert(0, os.path.join(ROOT, 'audit'))
 from evaluate import load_model  # noqa: E402
-from ddalfnet.data import load_rgb, to_tensor  # noqa: E402
-from ddalfnet.data.datasets import list_images, pair_key  # noqa: E402
-from ddalfnet.metrics import paired_metrics  # noqa: E402
-from ddalfnet.models import histogram, rgb_to_ycbcr  # noqa: E402
+from expospec.data import load_rgb, to_tensor  # noqa: E402
+from expospec.data.datasets import list_images, pair_key  # noqa: E402
+from expospec.metrics import paired_metrics  # noqa: E402
+from expospec.models import histogram, rgb_to_ycbcr  # noqa: E402
 from scalar_control import grey_mean  # noqa: E402
 
 

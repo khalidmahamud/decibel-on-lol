@@ -2,7 +2,7 @@
 """How stable is the ranking of the supervised methods on the LOLv1 test set itself? A ceiling for reading the rank
 correlation with LSRW (audit/rank_transfer.py), which an unstable LOLv1 ranking attenuates.
 
-One entry per network, as in rank_transfer.py (ten networks, DDA-LFNet as the mean of three seeds). Split-half: Kendall's
+One entry per network, as in rank_transfer.py (ten networks, ExpoSpec as the mean of three seeds). Split-half: Kendall's
 tau between the method means on two disjoint halves of the 14 scenes, over random splits; half the scenes, so a lower
 bound on the stability of the full set. Bootstrap: tau between the method means on resampled scenes and on all of them,
 which shares scenes with the full set, so an upper bound. Also tau with LSRW for the nine released networks, scored
@@ -35,7 +35,7 @@ def main():
     for key in ('psnr', 'psnr_gtmean'):
         V = [rt.read(rt.find(args.scores, f'{n}_lolv1'), key) for label, n in rt.SUPERVISED if label not in rt.DUPLICATES]
         seeds = [rt.read(os.path.join(ROOT, 'kaggle_runs', r, 'results', f'{c}_seed{s}_per_image.csv'), key)
-                 for r, c, s in dict(rt.OURS)['DDA-LFNet']]
+                 for r, c, s in dict(rt.OURS)['ExpoSpec']]
         V.append({f: np.mean([d[f] for d in seeds]) for f in seeds[0]})
         files = sorted(V[0])
         A = np.array([[d[f] for f in files] for d in V])

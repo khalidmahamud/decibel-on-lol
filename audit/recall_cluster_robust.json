@@ -59,7 +59,7 @@
     4.568425826299183
    ]
   },
-  "retrain_ddalfnet": {
+  "retrain_expospec": {
    "estimate": 5.149580857863155,
    "cr2_se": 1.6685275746230799,
    "bm_df": 6.465005321952272,
@@ -87,7 +87,7 @@
     5.749967860558125
    ]
   },
-  "retrain_ddalfnet_size_matched": {
+  "retrain_expospec_size_matched": {
    "estimate": 4.152792518694698,
    "cr2_se": 1.2721944213545182,
    "bm_df": 6.465005321952272,
@@ -257,7 +257,7 @@
     1.493168431918631
    ]
   },
-  "retrain_ddalfnet": {
+  "retrain_expospec": {
    "estimate": 1.2098736929236606,
    "cr2_se": 0.5655908568788361,
    "bm_df": 6.465005321952272,
@@ -285,7 +285,7 @@
     1.5489818005755063
    ]
   },
-  "retrain_ddalfnet_size_matched": {
+  "retrain_expospec_size_matched": {
    "estimate": 1.0479866882118893,
    "cr2_se": 0.5658642179563634,
    "bm_df": 6.465005321952272,

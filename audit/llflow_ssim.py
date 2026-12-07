@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """LLFlow reports SSIM 0.93 on LOLv1 (GT-mean); our protocol gives 0.872 for the same released weights. LLFlow's
 Measure.py computes SSIM on grayscale uint8 images with skimage's defaults (7 x 7 uniform window), ours per RGB
-channel with a Gaussian window (ddalfnet metrics). This recomputes both on the saved LLFlow outputs.
+channel with a Gaussian window (expospec metrics). This recomputes both on the saved LLFlow outputs.
 
     python audit/llflow_ssim.py --outputs <eval_state>/baseline_outputs/llflow/lolv1 --data <LLIE_DATASETS>
 """

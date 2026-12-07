@@ -95,7 +95,7 @@ def main():
     args = p.parse_args()
     out = {}
 
-    # LOLv2-Real test: DDA-LFNet-C vs DDA-LFNet; DDA-LFNet vs retrained Retinexformer (one run each: validation-selected
+    # LOLv2-Real test: ExpoSpec-C vs ExpoSpec; ExpoSpec vs retrained Retinexformer (one run each: validation-selected
     # and final checkpoint), on every metric
     seeds = [('run7a', 42), ('run7b', 123), ('run7b', 456)]
     a, files = runs_csv(seeds, 'lolv2_real')
@@ -105,7 +105,7 @@ def main():
     scene = scene_groups(args.lolv2_high, [highs[f] for f in files])
     groups = [scene[highs[f]] for f in files]
     out['lolv2_C_minus_A_psnr'] = boot(c, a, groups)
-    # DDA-LFNet-C minus DDA-LFNet: exposure-conditioned (reference targets supplied) and automatic, selected and final
+    # ExpoSpec-C minus ExpoSpec: exposure-conditioned (reference targets supplied) and automatic, selected and final
     seeds_v1 = {'A': [('run4', 42), ('run7a', 123), ('run7a', 456)], 'C': [('run5', 42), ('run7a', 123), ('run7a', 456)]}
     a1, files1 = runs_csv(seeds_v1['A'], 'lolv1')
     g1 = lolv1_groups(files1)
@@ -128,7 +128,7 @@ def main():
             ours, _ = runs_csv(seeds, 'lolv2_real', files, key)
             rf = per_image_csv(f'{RUNS}/run12c/retrained/{name}_per_image.csv', key)
             out[f'lolv2_A_minus_retinexformer_{tag}_{key}'] = boot(ours, [[rf[f] for f in files]], groups)
-    # the same rule for both: final checkpoints (no selection), when DDA-LFNet's final checkpoints have been scored
+    # the same rule for both: final checkpoints (no selection), when ExpoSpec's final checkpoints have been scored
     final = [f'{RUNS}/{r}/results_final/lolv2_real_final_seed{s}_per_image.csv' for r, s in seeds]
     if all(os.path.isfile(f) for f in final):
         for key in ('psnr', 'ssim', 'lpips', 'psnr_gtmean'):
@@ -137,8 +137,8 @@ def main():
             out[f'lolv2_A_final_minus_retinexformer_final_{key}'] = boot(ours, [[rf[f] for f in files]], groups)
     # baselines retrained under our protocol in notebooks/kaggle_protocol_retrain.ipynb (one run each), scored by
     # scripts/score_outputs.py into kaggle_runs/run24protocol/retrained/scores: HVI-CIDNet without its test-set factor
-    # on both test sets, Retinexformer on LOLv1; DDA-LFNet validation-selected against their validation-selected
-    # checkpoints, DDA-LFNet final against their final checkpoints
+    # on both test sets, Retinexformer on LOLv1; ExpoSpec validation-selected against their validation-selected
+    # checkpoints, ExpoSpec final against their final checkpoints
     rt = f'{RUNS}/run24protocol/retrained/scores'
     ours_final = {'lolv1': lambda key: np.array([[per_image_csv(f'{RUNS}/{r}/results_final/lolv1_final_seed{s}_per_image.csv', key)[f]
                                                    for f in files1] for r, s in seeds_v1['A']]),
@@ -359,7 +359,7 @@ def main():
                                                                      runs_csv(seeds, 'lolv2_real', files_v2, key)[0], groups)
             out[f'lolv2_sdval_minus_standard_final_{key}'] = boot(finals(three('run21g2'), 'lolv2_real_sdval', files_v2, key),
                                                                   finals(seeds, 'lolv2_real', files_v2, key), groups)
-    # zero-mean luminance correction (DDA-LFNet-C with the mean of dY removed) minus DDA-LFNet-C
+    # zero-mean luminance correction (ExpoSpec-C with the mean of dY removed) minus ExpoSpec-C
     if os.path.isfile(f'{RUNS}/run21h/results/lolv1_tf_anneal_zmdy_seed42_per_image.csv'):
         for key in keys4 + ('oracle_psnr',):
             out[f'lolv1_zmdy_minus_C_selected_{key}'] = boot(runs_csv(three('run21h'), 'lolv1_tf_anneal_zmdy', files1, key)[0],
